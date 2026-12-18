@@ -46,7 +46,7 @@ export function SiteHeader() {
       <div className="container-x header-inner">
         <a className="brand" href="#inicio" aria-label="Venecoland Remaster — Inicio">
           <span className="brand-logo" aria-hidden="true">
-            <Pickaxe className="icon icon-sm" />
+            <img src="/images/logo-shield-128.png" alt="" width={40} height={40} />
           </span>
           <span className="brand-name">
             Venecoland <span className="brand-muted">Remaster</span>

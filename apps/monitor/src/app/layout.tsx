@@ -20,8 +20,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://monitor.delfostrading.com"),
   icons: {
-    icon: "/images/server-icon.png",
-    shortcut: "/images/server-icon.png",
+    icon: "/images/logo-shield-128.png",
+    shortcut: "/images/logo-shield-128.png",
   },
   title: "Venecoland Remaster — Monitor del servidor",
   description:

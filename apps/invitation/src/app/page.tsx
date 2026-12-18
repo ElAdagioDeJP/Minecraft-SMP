@@ -17,7 +17,6 @@ import {
   MapPin,
   MessageCircle,
   Monitor,
-  Pickaxe,
   Scale,
   ScrollText,
   ShieldCheck,
@@ -99,6 +98,9 @@ export default function Page() {
               <p className="hero-sub">
                 Survival vanilla · Pranks con lore · Eventos y comunidad <span aria-hidden="true">|</span> Java 26.4
               </p>
+              <p className="hero-status">
+                <span className="status-dot" aria-hidden="true" /> Servidor en línea · 20 plazas · Java 26.4 · Acceso libre
+              </p>
               <CopyIpHero />
               <div className="hero-cta" style={{ marginTop: "1.1rem", marginBottom: "1.3rem" }}>
                 <a className="btn btn-secondary" href="#invitacion">
@@ -135,44 +137,58 @@ export default function Page() {
             </div>
 
             <div className="modes-grid">
-              <article className="card mode-card" data-reveal>
-                <span className="icon-box" aria-hidden="true">
-                  <Pickaxe className="icon" />
-                </span>
-                <div>
+              <article className="card mode-card-v" data-reveal>
+                <div className="mode-art" style={{ backgroundPosition: "14% 28%" }}>
+                  <span className="badge mode-ribbon" style={{ background: "#f6c445", color: "#181410" }}>
+                    Desde el día 1
+                  </span>
+                </div>
+                <div className="mode-body">
                   <h3>Supervivencia vanilla</h3>
                   <p>Economía desde el día 30, bases protegidas, eventos y comunidad en un mundo pre-generado de 8k.</p>
-                  <span className="badge badge-secondary">Desde el día 1</span>
+                  <a className="btn btn-primary btn-block" href="#invitacion">
+                    Jugar ahora
+                  </a>
                 </div>
               </article>
-              <article className="card mode-card" data-reveal>
-                <span className="icon-box" aria-hidden="true">
-                  <Flame className="icon" />
-                </span>
-                <div>
+              <article className="card mode-card-v" data-reveal>
+                <div className="mode-art" style={{ backgroundPosition: "44% 10%" }}>
+                  <span className="badge mode-ribbon" style={{ background: "#38bdf8", color: "#082f49" }}>
+                    A tu medida
+                  </span>
+                </div>
+                <div className="mode-body">
                   <h3>Pranks con lore</h3>
                   <p>Escala de Perfil 1–5: tú eliges cuánto vacile aguantas, siempre con diversión para todos.</p>
-                  <span className="badge badge-outline">A tu medida</span>
+                  <a className="btn btn-secondary btn-block" href="#pranks">
+                    Ver niveles
+                  </a>
                 </div>
               </article>
-              <article className="card mode-card" data-reveal>
-                <span className="icon-box" aria-hidden="true">
-                  <Map className="icon" />
-                </span>
-                <div>
+              <article className="card mode-card-v" data-reveal>
+                <div className="mode-art" style={{ backgroundPosition: "72% 30%" }}>
+                  <span className="badge badge-secondary mode-ribbon">8.000 bloques</span>
+                </div>
+                <div className="mode-body">
                   <h3>Exploración y Nether</h3>
-                  <p>8.000 bloques listos para explorar, Nether abierto desde el día 1 y estructuras protegidas.</p>
-                  <span className="badge badge-outline">8.000 bloques</span>
+                  <p>Mundo de 8.000 bloques listo para explorar, Nether abierto desde el día 1 y estructuras protegidas.</p>
+                  <a className="btn btn-outline btn-block" href="#reglas">
+                    Ver reglas
+                  </a>
                 </div>
               </article>
-              <article className="card mode-card" data-reveal>
-                <span className="icon-box" aria-hidden="true">
-                  <Users className="icon" />
-                </span>
-                <div>
+              <article className="card mode-card-v" data-reveal>
+                <div className="mode-art" style={{ backgroundPosition: "96% 42%" }}>
+                  <span className="badge mode-ribbon" style={{ background: "#a855f7", color: "#ffffff" }}>
+                    Sin mínimo
+                  </span>
+                </div>
+                <div className="mode-body">
                   <h3>Comunidad chill</h3>
                   <p>Sin mínimo de horas ni obligación de crear contenido. Día de Élite los sábados 6 PM VET.</p>
-                  <span className="badge badge-secondary">Sin mínimo</span>
+                  <a className="btn btn-secondary btn-block" href="#invitacion">
+                    Solicitar invitación
+                  </a>
                 </div>
               </article>
             </div>
@@ -593,7 +609,7 @@ export default function Page() {
           <div className="foot-brand">
             <a className="brand" href="#inicio" aria-label="Venecoland Remaster — Inicio">
               <span className="brand-logo" aria-hidden="true">
-                <Pickaxe className="icon icon-sm" />
+                <img src="/images/logo-shield-128.png" alt="" width={40} height={40} />
               </span>
               <span className="brand-name">
                 Venecoland <span className="brand-muted">Remaster</span>

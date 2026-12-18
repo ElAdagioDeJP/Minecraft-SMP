@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         }`}
       >
         <div className="flex items-center gap-3 border-b border-zinc-800 px-4 py-4">
-          <img src="/images/server-icon.png" alt="" className="h-9 w-9 rounded-md border border-zinc-800 object-cover" />
+          <img src="/images/logo-shield-128.png" alt="" className="h-9 w-9 rounded-md border border-zinc-800 object-cover" />
           <div className="min-w-0">
             <p className="font-press truncate text-[13px] leading-5 text-white">VENECOLAND</p>
             <p className="font-silk text-sm font-bold tracking-[0.14em] text-[#e4e4e7]">REMASTER</p>
@@ -249,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
             <div>
               <p className="flex items-center gap-3">
-                <img src="/images/grass-block.svg" alt="" className="h-10 w-10 [image-rendering:pixelated]" />
+                <img src="/images/logo-shield-128.png" alt="" className="h-10 w-10 rounded-md border border-zinc-800 object-cover" />
                 <span className="font-press text-sm text-white">VENECOLAND REMASTER</span>
               </p>
               <p className="mt-3 max-w-md text-sm leading-6 text-[#a1a1aa]">
