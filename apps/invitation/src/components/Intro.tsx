@@ -4,7 +4,33 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pickaxe, X } from "lucide-react";
 
 const SEEN_KEY = "venecoland_intro_seen_v1";
-const MAX_STAGE = 6;
+/** Etapas vanilla destroy_stage_0..9: 10 golpes/grietas acumulativas. */
+const MAX_STAGE = 10;
+
+const CRACK_LAYERS: string[] = [
+  "M95 95 L88 62 L96 38",
+  "M92 78 L70 60 L52 58",
+  "M95 95 L66 118 L44 128",
+  "M95 95 L124 116 L142 140",
+  "M88 62 L112 44 L128 30",
+  "M66 118 L58 142 L62 166",
+  "M124 116 L138 138 L132 164",
+  "M70 60 L58 36 M140 55 L162 48 M44 128 L24 136 M142 140 L164 150",
+  "M95 95 L95 168 M52 58 L30 34 M112 44 L138 22 M58 142 L40 162 M138 138 L158 168",
+  "M38 78 L66 88 M152 78 L124 90 M78 152 L88 124 M116 152 L106 124 M34 100 L58 104 M128 58 L156 62",
+];
+
+function CrackOverlay({ stage, opacity }: { stage: number; opacity: number }) {
+  return (
+    <svg className="intro-cracks" viewBox="0 0 190 190" style={{ opacity }} aria-hidden="true">
+      <g fill="none" stroke="#160b04" strokeWidth="4" strokeLinecap="square">
+        {CRACK_LAYERS.slice(0, Math.max(0, Math.min(MAX_STAGE, stage))).map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+    </svg>
+  );
+}
 
 interface Particle {
   id: number;
@@ -103,7 +129,7 @@ export function Intro() {
     if (reduced) return; // directo a la web
     setVisible(true);
     document.body.style.overflow = "hidden";
-    const iv = window.setInterval(() => hitRef.current(), 650);
+    const iv = window.setInterval(() => hitRef.current(), 420);
     timers.current.push(iv);
     return () => {
       window.clearInterval(iv);
@@ -143,15 +169,14 @@ export function Intro() {
 
         <div className="intro-cube-wrap">
           <div className={`intro-cube${shaking ? " shaking" : ""}${broken ? " broken" : ""}`} aria-hidden="true">
-            <div className="cube-face cube-top" />
-            <div className="cube-face cube-right" />
+            <div className="cube-face cube-top">
+              <CrackOverlay stage={stage} opacity={0.45} />
+            </div>
+            <div className="cube-face cube-right">
+              <CrackOverlay stage={stage} opacity={0.8} />
+            </div>
             <div className="cube-face cube-front">
-              <svg className="intro-cracks" viewBox="0 0 190 190" style={{ opacity: stage / MAX_STAGE }} aria-hidden="true">
-                <g fill="none" stroke="#1c0f08" strokeWidth="4" strokeLinecap="square">
-                  <path d="M95 95 L55 50 M95 95 L140 55 M95 95 L50 140 M95 95 L142 138 M95 95 L95 35 M95 95 L95 158" />
-                  <path d="M55 50 L34 42 M140 55 L162 44 M50 140 L32 158 M142 138 L164 154" strokeWidth="3" />
-                </g>
-              </svg>
+              <CrackOverlay stage={stage} opacity={0.95} />
             </div>
           </div>
 
