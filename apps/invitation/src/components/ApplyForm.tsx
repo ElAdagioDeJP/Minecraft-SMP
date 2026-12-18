@@ -63,6 +63,69 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
   const [code, setCode] = useState("#000000");
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [step, setStep] = useState(1);
+
+  const STEP_KEYS: Record<number, string[]> = {
+    1: ["name", "mc_nick", "discord", "age", "country"],
+    2: ["prank_level"],
+    3: [...ANSWER_KEYS, "hours_week", "accept_rules", "accept_contact"],
+  };
+
+  const getValue = (id: string) =>
+    String((document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null)?.value ?? "").trim();
+
+  const validateCurrentStep = (): Record<string, string> => {
+    const errs: Record<string, string> = {};
+    if (step === 1) {
+      const name = getValue("f-name");
+      const nick = getValue("f-nick");
+      const discord = getValue("f-discord");
+      const age = getValue("f-age");
+      const country = getValue("f-country");
+      if (name.length < 2) errs.name = "Escribe tu nombre (mínimo 2 caracteres).";
+      else if (name.length > 80) errs.name = "Máximo 80 caracteres.";
+      if (!nick) errs.mc_nick = "Escribe tu usuario de Minecraft.";
+      else if (!NICK_RE.test(nick)) errs.mc_nick = "Debe tener 3–16 caracteres: letras, números o guion bajo (_), sin espacios.";
+      if (discord.length < 2) errs.discord = "Escribe tu usuario de Discord para que el admin pueda contactarte.";
+      else if (discord.length > 64) errs.discord = "Máximo 64 caracteres.";
+      if (age && (!/^\d{1,3}$/.test(age) || Number(age) < 5 || Number(age) > 99)) errs.age = "Edad inválida (o déjala vacía).";
+      if (country.length > 60) errs.country = "Máximo 60 caracteres.";
+    } else if (step === 2) {
+      const lvlEl = formRef.current?.querySelector<HTMLInputElement>('input[name="prank_level"]:checked');
+      const level = lvlEl ? Number(lvlEl.value) : null;
+      if (level === null || Number.isNaN(level) || level < 1 || level > 5) errs.prank_level = "Elige tu nivel de prank.";
+    }
+    return errs;
+  };
+
+  const goNext = () => {
+    setAlert(null);
+    const errs = validateCurrentStep();
+    if (Object.keys(errs).length > 0) {
+      setErrors((prev) => ({ ...prev, ...errs }));
+      const keys = ORDER.filter((k) => k in errs);
+      setAlert({
+        msg: keys.length === 1 ? "Revisa el campo marcado antes de continuar." : `Revisa los ${keys.length} campos marcados antes de continuar.`,
+        ok: false,
+      });
+      focusField(keys[0]);
+      return;
+    }
+    setErrors((prev) => {
+      const next = { ...prev };
+      STEP_KEYS[step].forEach((k) => delete next[k]);
+      return next;
+    });
+    setStep((s) => Math.min(3, s + 1));
+    requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  const goBack = () => {
+    setAlert(null);
+    setStep((s) => Math.max(1, s - 1));
+  };
 
   const clearError = (key: string) =>
     setErrors((prev) => {
@@ -138,6 +201,8 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
         msg: keys.length === 1 ? "Revisa el campo marcado antes de enviar." : `Revisa los ${keys.length} campos marcados antes de enviar.`,
         ok: false,
       });
+      const firstStep = STEP_KEYS[1].some((k) => k in errs) ? 1 : STEP_KEYS[2].some((k) => k in errs) ? 2 : 3;
+      if (firstStep !== step) setStep(firstStep);
       focusField(keys[0]);
       return;
     }
@@ -206,6 +271,27 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
           <p className="noscript">Activa JavaScript en tu navegador para poder enviar la solicitud.</p>
         </noscript>
 
+        <div className="form-stepper" aria-label="Pasos del formulario">
+          {["Paso 1: Sobre ti", "Paso 2: Nivel de prank", "Paso 3: Entrevista y envío"].map((label, i) => {
+            const n = i + 1;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-current={n === step ? "step" : undefined}
+                className={`step-tab${n === step ? " is-active" : ""}${n < step ? " is-done" : ""}`}
+                disabled={n > step}
+                onClick={() => {
+                  if (n < step) setStep(n);
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div hidden={step !== 1}>
         <fieldset className="fset">
           <legend className="fset-legend">
             <span className="step-badge">1</span> Sobre ti
@@ -298,7 +384,9 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
             </p>
           </div>
         </fieldset>
+        </div>
 
+        <div hidden={step !== 2}>
         <fieldset className="fset" id="prank-picker">
           <legend className="fset-legend">
             <span className="step-badge">2</span> Elige tu nivel de prank <span className="req" aria-hidden="true">*</span>
@@ -344,7 +432,9 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
             <blockquote>{waiver}</blockquote>
           </div>
         </fieldset>
+        </div>
 
+        <div hidden={step !== 3}>
         <fieldset className="fset">
           <legend className="fset-legend">
             <span className="step-badge">3</span> Entrevista
@@ -437,6 +527,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
             <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
         </fieldset>
+        </div>
 
         {alert ? (
           <div className={`form-alert${alert.ok ? " is-ok" : ""}`} id="formAlert" role="alert">
@@ -445,11 +536,27 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
         ) : (
           <div className="form-alert" id="formAlert" role="alert" hidden />
         )}
-        <button type="submit" className={`btn btn-primary btn-lg btn-block btn-submit${loading ? " is-loading" : ""}`} id="submitBtn" disabled={loading}>
-          <span className="btn-label">{loading ? "Enviando…" : "Enviar solicitud"}</span>
-          <span className="btn-sub">Recibirás la respuesta por Discord si eres aceptado</span>
-          <Loader2 className="spinner icon" aria-hidden="true" />
-        </button>
+        <div className="wizard-nav">
+          {step > 1 ? (
+            <button type="button" className="btn btn-outline" id="wizard-back" onClick={goBack}>
+              Atrás
+            </button>
+          ) : (
+            <span className="wizard-step-label">Paso {step} de 3</span>
+          )}
+          {step > 1 ? <span className="wizard-step-label">Paso {step} de 3</span> : null}
+          {step < 3 ? (
+            <button type="button" className="btn btn-primary" id="wizard-next" onClick={goNext}>
+              Siguiente
+            </button>
+          ) : (
+            <button type="submit" className={`btn btn-primary btn-lg btn-submit wizard-submit${loading ? " is-loading" : ""}`} id="submitBtn" disabled={loading}>
+              <span className="btn-label">{loading ? "Enviando…" : "Enviar solicitud"}</span>
+              <span className="btn-sub">Recibirás la respuesta por Discord si eres aceptado</span>
+              <Loader2 className="spinner icon" aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <p className="form-fine">Tus respuestas solo las ve el admin para revisar tu invitación. No se comparten con terceros ni se usan para spam.</p>
       </form>
 

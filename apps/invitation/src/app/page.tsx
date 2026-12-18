@@ -487,17 +487,6 @@ export default function Page() {
 
             <div className="form-layout">
               <div className="card form-card" id="formCard" data-reveal>
-                <div className="form-stepper" aria-label="Pasos del formulario">
-                  <a className="step-tab is-active" href="#f-nick">
-                    Paso 1: Sobre ti
-                  </a>
-                  <a className="step-tab" href="#prank-picker">
-                    Paso 2: Nivel de prank
-                  </a>
-                  <a className="step-tab" href="#f-about">
-                    Paso 3: Entrevista y envío
-                  </a>
-                </div>
                 <ApplyForm levels={pranks.levels} hoursOptions={form.hours_options} />
               </div>
 
