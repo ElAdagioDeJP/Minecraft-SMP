@@ -1,0 +1,76 @@
+# Venecoland Remaster — stack web de producción
+# -----------------------------------------------------------------------------
+# - Sin `version:` (obsoleto en Compose v2).
+# - Ambos servicios usan `network_mode: host` para escuchar en 127.0.0.1:8770
+#   y 127.0.0.1:8771 del host; Caddy (proceso del host) hace el reverse proxy.
+#   Por eso NO se definen `ports:`.
+# - Los bind mounts de archivos individuales (p. ej. end_state.json) deben
+#   existir en el host antes de `docker compose up`; si no, Docker crea un
+#   directorio vacío en su lugar y el contenedor falla al leerlo.
+# -----------------------------------------------------------------------------
+
+services:
+  invitation:
+    build:
+      context: ./apps/invitation
+    container_name: venecoland-invitation
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      NODE_ENV: production
+      PORT: "8771"
+      HOSTNAME: 127.0.0.1
+      INVITE_DB: /opt/venecoland-invite/applications.sqlite
+      INVITE_ADMIN_TOKEN_FILE: /opt/venecoland-invite/admin_token.txt
+      INVITE_IP_SALT_FILE: /opt/venecoland-invite/ip_salt.txt
+    volumes:
+      # Lectura/escritura: SQLite (applications.sqlite + WAL), token y salt.
+      - /opt/venecoland-invite:/opt/venecoland-invite
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8771/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  monitor:
+    build:
+      context: ./apps/monitor
+    container_name: venecoland-monitor
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      NODE_ENV: production
+      PORT: "8770"
+      HOSTNAME: 127.0.0.1
+      # Reglas v2.2 y clave Staff (archivo, nunca la clave en claro)
+      RULES_FILE: /opt/venecoland-web/rules.json
+      REQUESTS_TOKEN_FILE: /opt/venecoland-web/requests_token.txt
+      # SQLite de solicitudes y token admin de invitación (solo lectura)
+      INVITE_DB: /opt/venecoland-invite/applications.sqlite
+      INVITE_TOKEN_FILE: /opt/venecoland-invite/admin_token.txt
+      # Datos del servidor Minecraft y plugins
+      AUDIT_DB: /opt/minecraft/server/audit/audit.sqlite
+      LEDGER_DB: /opt/minecraft/server/ledger-data/ledger.sqlite
+      END_STATE_FILE: /opt/minecraft/end_state.json
+      # Servicios locales del host (stats4us, API de invitación y RCON)
+      STATS4US_URL: http://127.0.0.1:8765/api/stats
+      INVITE_ADMIN_URL: http://127.0.0.1:8771
+      RCON_HOST: 127.0.0.1
+      RCON_PORT: "25575"
+      RCON_PASSWORD_FILE: /root/.mc-rcon
+    volumes:
+      # Todos los montajes del monitor son de solo lectura (:ro).
+      - /opt/minecraft/server/audit:/opt/minecraft/server/audit:ro
+      - /opt/minecraft/server/ledger-data:/opt/minecraft/server/ledger-data:ro
+      - /opt/minecraft/end_state.json:/opt/minecraft/end_state.json:ro
+      - /opt/minecraft/reports:/opt/minecraft/reports:ro
+      - /opt/venecoland-web:/opt/venecoland-web:ro
+      - /opt/venecoland-invite:/opt/venecoland-invite:ro
+      - /root/.mc-rcon:/root/.mc-rcon:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8770/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

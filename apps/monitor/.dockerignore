@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+data
+public/uploads
+*.log
+.env*
+pnpm-debug.log
+.DS_Store
+next-env.d.ts
+Dockerfile
+.dockerignore

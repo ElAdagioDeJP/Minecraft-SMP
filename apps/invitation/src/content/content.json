@@ -1,0 +1,477 @@
+{
+  "version": "1.1",
+  "updated": "2026-12-18",
+  "rules_aligned_with": "/opt/venecoland-web/rules.json v2.1",
+  "site": {
+    "title": "Venecoland Remaster — Invitación",
+    "name": "Venecoland Remaster",
+    "tagline": "SMP vanilla 26.4 · chill con amigos · inspirado en EliteCraft 4",
+    "description": "Servidor SMP vanilla 26.4 chill con amigos, inspirado en EliteCraft 4. Sin mínimo de horas. Elige tu nivel de prank (Escala de Perfil 1-5) y envía tu solicitud: el admin revisa cada entrevista y te contacta por Discord.",
+    "url": "https://invitacion.delfostrading.com",
+    "monitor_url": "https://monitor.delfostrading.com",
+    "ip": "62.171.130.185:25565",
+    "mc_version": "26.4",
+    "seed": "5634506169931827248",
+    "timezone": "America/Caracas",
+    "og_image": "https://invitacion.delfostrading.com/og-image.png",
+    "share_image": "https://invitacion.delfostrading.com/share.png"
+  },
+  "hero": {
+    "eyebrow": "Invitación abierta · SMP vanilla 26.4",
+    "title": "Venecoland Remaster",
+    "subtitle": "Un SMP vanilla para jugar chill con amigos. Inspirado en EliteCraft 4, con humor sano, pranks con lore y reglas claras.",
+    "chips": [
+      "Java 26.4",
+      "Mundo pre-generado 8k",
+      "Auditoría Ledger",
+      "Discord",
+      "Sin mínimo de horas"
+    ]
+  },
+  "philosophy": {
+    "title": "Chill con amigos, no una obligación",
+    "intro": "Venecoland Remaster es un SMP vanilla (Fabric 26.4, sin mods obligatorios ni chat de voz obligatorio) con una comunidad basada en el respeto, el humor y los eventos. Aquí las reglas son claras: 5 niveles de prank economía en el día 30, auditoría transparente y consecuencias justas. La idea es disfrutar, no cumplir horarios.",
+    "pillars": [
+      {
+        "icon": "🌴",
+        "title": "Sin mínimo de horas",
+        "text": "No hay obligación de horas semanales ni de crear contenido. Entras cuando quieres y juegas a tu ritmo. Si un creador quiere participar, bienvenido; si no, también."
+      },
+      {
+        "icon": "🫓",
+        "title": "Humor sano, pranks con lore",
+        "text": "Las bromas son parte de la comunidad, pero se ríen todos: cada quien elige su nivel de prank, de El Pacifista a El Extremista, y se respeta el nivel propio y el de la víctima."
+      },
+      {
+        "icon": "📜",
+        "title": "Reglas claras y justas",
+        "text": "Pocas reglas, bien explicadas: territorio, robos, PvP, guerras, End y amonestaciones. Si algo se sale de tono, se revisa con calma y se corrige."
+      },
+      {
+        "icon": "🔎",
+        "title": "Auditoría transparente",
+        "text": "Ledger registra bloques, cofres y entidades para poder revertir daños con rollback cuando hace falta. Las decisiones se explican y se pueden apelar con evidencia."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "n": "1",
+      "title": "Llena tu solicitud-entrevista",
+      "text": "Cuéntanos quién eres, cómo juegas, qué te gusta hacer y qué nivel de prank eliges. Tómate tu tiempo: son unas pocas preguntas."
+    },
+    {
+      "n": "2",
+      "title": "El admin la revisa con calma",
+      "text": "Cada solicitud se lee a mano. No es una postulación masiva ni hay prisa: el admin valora tu entrevista y tu buena onda."
+    },
+    {
+      "n": "3",
+      "title": "Si eres aceptado, te escribe por Discord",
+      "text": "El admin te contacta por Discord para darte la bienvenida y añadirte. Si aún no es el momento, también te lo hará saber."
+    }
+  ],
+  "pranks": {
+    "title": "Escala de Perfil: 5 niveles de prank",
+    "intro": "Cada miembro elige su nivel de consentimiento al entrar: en la invitación eliges el tuyo. Cinco niveles, de El Pacifista a El Extremista, cada uno con su icono y su color. Las bromas son parte del humor del servidor, pero siempre dentro de límites claros. El día 1 no se permiten pranks.",
+    "general_rules": [
+      "No puedes hacerle a nadie una prank de nivel superior al tuyo ni al de tu víctima.",
+      "La víctima puede pedir que se retire la prank y se retira.",
+      "Los niveles 4 (El Anarquista) y 5 (El Extremista) requieren aprobación previa del admin.",
+      "Las pranks deben tener lore y diversión para todos; nunca deben afectar el rendimiento del servidor.",
+      "La obsidiana y los bloques difíciles de quitar están prohibidos salvo aprobación del Staff (niveles 4 y 5).",
+      "Robar solo está permitido dentro de pranks de nivel 4 o 5 aprobadas, o en guerras si sus normas lo permiten, con compensación o reparación.",
+      "El día 1 del servidor no se permiten pranks."
+    ],
+    "levels": [
+      {
+        "id": 1,
+        "slug": "el-pacifista",
+        "name": "El Pacifista",
+        "tag": "Cero drama",
+        "color": "#E9D8A6",
+        "color_dark": "#B89B62",
+        "sigil": "shield",
+        "limit": "Solo bromas visuales, carteles o detalles que se arreglan en segundos",
+        "desc": "Cero drama. Solo bromas visuales, carteles o detalles que se arreglan en segundos.",
+        "allowed": [
+          "Bromas visuales y carteles",
+          "Detalles que se arreglan en segundos"
+        ],
+        "not_allowed": [
+          "Cualquier broma que dañe tu base o tu progreso",
+          "Cosas que no se arreglen en segundos"
+        ]
+      },
+      {
+        "id": 2,
+        "slug": "el-bromista",
+        "name": "El Bromista",
+        "tag": "Aguanta el vacile",
+        "color": "#F6C445",
+        "color_dark": "#C98F1C",
+        "sigil": "party",
+        "limit": "Sustos rápidos, animales sueltos o pequeños obstáculos",
+        "desc": "Aguanta el vacile. Sustos rápidos, animales sueltos o pequeños obstáculos.",
+        "allowed": [
+          "Sustos rápidos",
+          "Animales sueltos",
+          "Pequeños obstáculos"
+        ],
+        "not_allowed": [
+          "Destruir construcciones o progreso",
+          "Usar ítems de valor",
+          "Obsidiana o bloques difíciles de quitar",
+          "Obstruir zonas de juego o granjas"
+        ]
+      },
+      {
+        "id": 3,
+        "slug": "el-saboteador",
+        "name": "El Saboteador",
+        "tag": "Ya molesta de verdad",
+        "color": "#6FCF6A",
+        "color_dark": "#3E9B45",
+        "sigil": "wrench",
+        "limit": "Trampas de redstone, esconder cofres o arruinar rutinas sin destruir construcciones",
+        "desc": "Ya molesta de verdad. Trampas de redstone, esconder cofres o arruinar rutinas sin destruir construcciones.",
+        "allowed": [
+          "Trampas de redstone",
+          "Esconder cofres",
+          "Arruinar rutinas sin destruir construcciones",
+          "Todo con lore y diversión para todos"
+        ],
+        "not_allowed": [
+          "Destruir construcciones o progreso",
+          "Obsidiana o bloques difíciles de quitar",
+          "Afectar el TPS o el rendimiento del servidor"
+        ]
+      },
+      {
+        "id": 4,
+        "slug": "el-anarquista",
+        "name": "El Anarquista",
+        "tag": "Caos pesado",
+        "color": "#E14B3B",
+        "color_dark": "#8F241B",
+        "sigil": "bomb",
+        "limit": "Trampas letales y sabotaje complejo · aprobación del admin",
+        "desc": "Caos pesado. Trampas letales, sabotaje complejo y cero respeto por tu paz mental.",
+        "allowed": [
+          "Trampas letales",
+          "Sabotaje complejo",
+          "Cero respeto por tu paz mental, siempre con aprobación del admin",
+          "Con lore integrado en la historia del servidor"
+        ],
+        "not_allowed": [
+          "Hacerla sin aprobación previa del admin",
+          "Incumplir la compensación o reparación pedida por la víctima",
+          "Salirse de lo aprobado o del lore acordado"
+        ]
+      },
+      {
+        "id": 5,
+        "slug": "el-extremista",
+        "name": "El Extremista",
+        "tag": "Guerra total · Cuidado",
+        "color": "#A855F7",
+        "color_dark": "#4C1D95",
+        "sigil": "skull",
+        "limit": "TNT, Withers, destrucción de base y consecuencias reales · aprobación del admin",
+        "desc": "Guerra total. TNT, Withers, destrucción de base y consecuencias reales.",
+        "waiver": "Acepto bromas destructivas, nocivas y hostiles. Al elegir este nivel, renuncio a responsabilizar a la Administración por los daños causados por terceros durante una prank. Debo disponer de una compensación inmediata equivalente en importancia a la broma, por si la víctima la considera necesaria. También mantengo la obligación de reparar los daños causados si la víctima lo solicita. Cuidado.",
+        "allowed": [
+          "TNT y Withers",
+          "Destrucción de base",
+          "Consecuencias reales, con aprobación del admin",
+          "Compensación inmediata equivalente si la víctima la considera necesaria"
+        ],
+        "not_allowed": [
+          "Hacerla sin aprobación de la Administración",
+          "Incumplir la compensación o la reparación pedida por la víctima",
+          "Usarla para acosar de verdad o fuera del juego"
+        ]
+      }
+    ]
+  },
+  "calendar": [
+    {
+      "icon": "🚪",
+      "title": "Día 1 · Inauguración",
+      "text": "Comienza la aventura: Nether abierto desde el día 1, End sellado y sin pranks durante el día 1."
+    },
+    {
+      "icon": "🎁",
+      "title": "Día 5 · Regalos e intercambio",
+      "text": "Se permite regalar e intercambiar objetos entre jugadores, siempre con acuerdo mutuo."
+    },
+    {
+      "icon": "🪙",
+      "title": "Día 30 · Economía y mercado",
+      "text": "Se abre la economía / mercado del servidor. Sin sistema de medallas ni encargos."
+    },
+    {
+      "icon": "⭐",
+      "title": "Sábados · Día de Élite",
+      "text": "6:00 PM VET (opcional): punto de encuentro para coincidir, jugar y grabar en comunidad."
+    },
+    {
+      "icon": "🌀",
+      "title": "Después del 7 de enero · Expedición al End",
+      "text": "El End está sellado. Se abrirá con una expedición especial organizada por la Administración; los requisitos se revelan en su momento."
+    }
+  ],
+  "rules": [
+    {
+      "id": "convivencia",
+      "icon": "🤝",
+      "title": "Convivencia y respeto",
+      "rules": [
+        "Respeto siempre: prohibido el acoso, la discriminación, el doxxing, las amenazas o la toxicidad grave.",
+        "Humor sí, bullying no. Las bromas deben ser divertidas para todos, nunca humillantes de verdad.",
+        "Prohibido el uso de hacks, cheats, X-ray, macros, exploits o dupes. Mods de rendimiento y shaders (Sodium, Lithium, Iris) permitidos.",
+        "No compartas datos personales tuyos ni de otros jugadores.",
+        "La voz por Discord es opcional; no hace falta hablar si no quieres.",
+        "Las decisiones del Staff se respetan; si hay inconformidad, se apela con calma y evidencia."
+      ]
+    },
+    {
+      "id": "mundo",
+      "icon": "🗺️",
+      "title": "Mundo, territorio y exploración",
+      "rules": [
+        "No explores más allá de 8.000 bloques del centro (0,0) en el Overworld. El Nether es libre, pero recuerda respetar el límite al volver al Overworld.",
+        "Distancias: reclama tu base a más de 500 bloques del spawn y mantén al menos 200 bloques entre bases.",
+        "Señaliza tus zonas reclamadas con bloques y carteles. Una base reclamada y señalizada se respeta.",
+        "Estructuras protegidas: la fortaleza del Nether más cercana al spawn, la trial chamber más cercana, el templo más cercano y los strongholds / portal del End. Las aldeas no están protegidas.",
+        "Nether wart: máximo 5 por plantación en las fortalezas.",
+        "No talar ni quemar bosques enteros sin necesidad, ni dejar el terreno arrasado.",
+        "Las granjas deben ser razonables: nada de TNT o entidades masivas que afecten el rendimiento del servidor."
+      ]
+    },
+    {
+      "id": "juego",
+      "icon": "⚔️",
+      "title": "Juego, PvP, robos y guerras",
+      "rules": [
+        "El PvP es voluntario (con consentimiento), salvo en guerras o eventos aprobados y en pranks de nivel 5 aprobadas.",
+        "Las guerras deben declararse y acordar sus normas: sin explosivos ni TNT, zonas delimitadas, los neutrales no se tocan y se respeta la tregua. La Administración puede revertir daños con Ledger.",
+        "Robar está prohibido. Única excepción: dentro de una prank de nivel 4 o 5 aprobada por la Administración (con compensación, reparación o rollback con Ledger) o en una guerra si sus normas lo permiten expresamente.",
+        "El griefing y la destrucción de bases están prohibidos fuera de pranks o guerras aprobadas, y se revierten con Ledger.",
+        "El intercambio y los regalos entre jugadores están permitidos desde el día 5 del servidor, siempre con acuerdo mutuo."
+      ]
+    },
+    {
+      "id": "actividad",
+      "icon": "🎮",
+      "title": "Actividad, Día de Élite y economía",
+      "rules": [
+        "No hay mínimo obligatorio de horas semanales: la idea es disfrutar del servidor sin presión.",
+        "Día de Élite (opcional): sábados a las 6:00 PM (hora Venezuela), para coincidir, jugar y grabar en comunidad.",
+        "La inactividad prolongada sin aviso puede hacer perder la plaza o el rango.",
+        "Calendario del servidor: día 1 inauguración; día 5 se permite regalar e intercambiar; día 30 se abre la economía.",
+        "No hay sistema de medallas ni encargos: la economía y los eventos son las dinámicas principales."
+      ]
+    },
+    {
+      "id": "end",
+      "icon": "🌀",
+      "title": "El End",
+      "rules": [
+        "El portal del End está BLOQUEADO absolutamente: no se puede colocar ningún ojo de ender mientras esté cerrado.",
+        "El Nether está abierto desde el día 1.",
+        "La apertura del End será mediante una expedición especial organizada por la Administración después del 7 de enero de 2027.",
+        "Los requisitos y detalles de la expedición se revelan en su momento por la Administración."
+      ]
+    },
+    {
+      "id": "sanciones",
+      "icon": "⚖️",
+      "title": "Amonestaciones y sanciones",
+      "rules": [
+        "1er warn: amonestación. 2º warn: sanción proporcional (por ejemplo, bajar temporalmente tu nivel de prank).",
+        "3er warn: EN REVISIÓN + aviso al Staff. No hay expulsión automática: el Staff decide si se confirma y qué sanción aplica.",
+        "Los warns caducan a los 60 días.",
+        "Faltas graves como hacks, X-ray, dupes, doxxing, amenazas o griefing masivo pueden ir directo a expulsión.",
+        "Cada amonestación se registra con fecha, motivo y evidencia (Ledger / auditoría). El registro es privado del Staff.",
+        "Las amonestaciones se pueden apelar con evidencia; una amonestación puede anularse si la revisión del Staff demuestra que no procede."
+      ]
+    }
+  ],
+  "ranks": {
+    "note": "Solo existen dos rangos, ambos cosméticos. En esta invitación eliges tu nivel de prank, no un rango.",
+    "items": [
+      {
+        "name": "Miembro",
+        "tag": "Comunidad",
+        "color": "#34d399",
+        "req": "Solicitud y entrevista aprobadas + aceptar las reglas",
+        "perks": [
+          "Acceso completo al SMP",
+          "Elige su nivel de prank al entrar",
+          "Participa en eventos, economía y cosméticos"
+        ]
+      },
+      {
+        "name": "Admin",
+        "tag": "Administración",
+        "color": "#f87171",
+        "req": "Designación del dueño",
+        "perks": [
+          "Gestiona eventos, sanciones y auditoría",
+          "Organiza la expedición del End y la economía",
+          "Cosméticos de Staff"
+        ]
+      }
+    ]
+  },
+  "warnings": {
+    "max_valid": 2,
+    "text": "Solo son válidas 2 amonestaciones. Al superar ese límite, la nueva amonestación queda EN REVISIÓN por el Staff: es un aviso al Staff, que decide si cuenta como amonestación/sanción o se anula. El registro es privado y se puede apelar.",
+    "examples": [
+      "Robar fuera de una prank nivel 3/4 aprobada o de una guerra con reglas: amonestación.",
+      "Griefing o prank fuera de nivel: amonestación + rollback con Ledger.",
+      "Al llegar a la 3.ª: AVISO AL STAFF; queda EN REVISIÓN hasta que el Staff decida si se confirma o se anula.",
+      "Faltas graves (hacks, X-ray, dupes, acoso, doxxing): revisión directa del Staff."
+    ]
+  },
+  "events": [
+    {
+      "name": "Día 1 · Inauguración",
+      "when": "Día 1 del servidor",
+      "reward": "Comienza la aventura: el End bloqueado absolutamente, el Nether abierto y sin pranks durante el día 1."
+    },
+    {
+      "name": "Día 5 · Regalos e intercambio",
+      "when": "Día 5 del servidor",
+      "reward": "Se permite regalar e intercambiar objetos entre jugadores."
+    },
+    {
+      "name": "Día 30 · Economía",
+      "when": "Día 30 del servidor",
+      "reward": "Se abre la economía / mercado del servidor."
+    },
+    {
+      "name": "Expedición al End",
+      "when": "Después del 7 de enero · organizada por la Administración",
+      "reward": "Apertura del End en una expedición especial. Los requisitos se revelan en su momento."
+    },
+    {
+      "name": "Día de Élite (opcional)",
+      "when": "Sábados · 6:00 PM VET",
+      "reward": "Punto de encuentro opcional para jugar, grabar y coincidir con la comunidad."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Necesito jugar un mínimo de horas a la semana?",
+      "a": "No. La idea es disfrutar, no cumplir horarios. No hay mínimo de horas semanales ni obligación de crear contenido. El Día de Élite de los sábados a las 6:00 PM VET es completamente opcional."
+    },
+    {
+      "q": "¿Tengo que ser creador de contenido para entrar?",
+      "a": "No. Si te gusta crear contenido, bienvenido; si no, también. Lo que importa es que te guste jugar y tengas buena onda con la comunidad."
+    },
+    {
+      "q": "¿Cómo funciona la invitación?",
+      "a": "Llenas el formulario-entrevista de esta página y el admin revisa tu solicitud con calma. Si eres aceptado, te contacta por Discord. No es una postulación masiva: cada solicitud se lee a mano."
+    },
+    {
+      "q": "¿Puedo elegir cualquier nivel de prank?",
+      "a": "Sí, del 1 al 5. El Pacifista (1) es cero drama; El Bromista (2) aguanta el vacile; El Saboteador (3) ya molesta de verdad; El Anarquista (4) es caos pesado y El Extremista (5) es guerra total. Los niveles 4 y 5 requieren aprobación del admin antes de ejecutarse."
+    },
+    {
+      "q": "¿Qué implica elegir El Extremista (nivel 5)?",
+      "a": "Es el nivel maníaco: aceptas bromas destructivas, nocivas y hostiles y el juramento EC4 que aparece al elegirlo en el formulario. Eso sí: cada prank necesita aprobación del admin y tú también puedes pedir que se retire cualquier prank que te hagan."
+    },
+    {
+      "q": "¿Necesito mods para jugar?",
+      "a": "No. Es un SMP vanilla Fabric 26.4 con optimizaciones en el servidor; puedes entrar con Java vanilla. Los mods de rendimiento o cosméticos (Sodium, Iris, Lithium...) están permitidos. El acceso es libre: entran cuentas premium y no premium, y no hay límite de tiempo AFK (sin kick por inactividad)."
+    },
+    {
+      "q": "¿Cuándo se abre el End?",
+      "a": "El End está sellado por ahora. Después del 7 de enero de 2027 se abrirá con una expedición especial organizada por la Administración. Los requisitos se revelan en su momento. El Nether, eso sí, está abierto desde el día 1."
+    },
+    {
+      "q": "¿Qué pasa cuando me aceptan?",
+      "a": "El admin te contacta por Discord para darte la bienvenida y añadirte. La IP del servidor es 62.171.130.185:25565 (Java 26.4, acceso libre premium y no premium)."
+    },
+    {
+      "q": "¿Qué pasa si rompo las reglas?",
+      "a": "1er warn: amonestación. 2º warn: sanción proporcional. 3er warn: EN REVISIÓN + aviso al Staff, que decide qué hacer (no hay expulsión automática). Los warns caducan a los 60 días y las faltas graves pueden ir directo a expulsión. Siempre se puede apelar con evidencia."
+    }
+  ],
+  "form": {
+    "hours_note": "Solo es informativo: no hay mínimo de horas.",
+    "hours_options": [
+      "Menos de 2 h",
+      "2 a 5 h",
+      "5 a 10 h",
+      "10 a 20 h",
+      "Más de 20 h",
+      "No estoy seguro/a"
+    ],
+    "questions": [
+      {
+        "key": "about",
+        "label": "Cuéntanos de ti y de tu estilo de juego",
+        "required": true,
+        "max": 1500,
+        "placeholder": "Edad, gustos, cómo te gusta jugar (tranquilo, técnico, constructor, explorador...), si sueles jugar en grupo..."
+      },
+      {
+        "key": "play",
+        "label": "¿Qué te gusta hacer en Minecraft?",
+        "required": true,
+        "max": 1200,
+        "placeholder": "Construir, redstone, granjas, explorar, coleccionar, hacer bromas..."
+      },
+      {
+        "key": "build",
+        "label": "¿Qué planeas construir o aportar al servidor?",
+        "required": true,
+        "max": 1500,
+        "placeholder": "Tu base, proyectos comunitarios, ayuda a otros jugadores, buen ambiente..."
+      },
+      {
+        "key": "ideas",
+        "label": "¿Qué ideas o proyectos traes?",
+        "required": true,
+        "max": 1500,
+        "placeholder": "Eventos, zonas comunes, historias, retos, colaboraciones..."
+      },
+      {
+        "key": "prank_why",
+        "label": "¿Por qué elegiste ese nivel de prank?",
+        "required": false,
+        "max": 1000,
+        "placeholder": "Opcional, pero nos ayuda a conocerte mejor."
+      },
+      {
+        "key": "how_found",
+        "label": "¿Cómo nos conociste?",
+        "required": false,
+        "max": 300,
+        "placeholder": "Opcional: un amigo, una comunidad, una publicación..."
+      },
+      {
+        "key": "anything",
+        "label": "¿Algo más que quieras contarnos?",
+        "required": false,
+        "max": 1000,
+        "placeholder": "Opcional: lo que quieras que el admin sepa."
+      }
+    ],
+    "limits": {
+      "name_min": 2,
+      "name_max": 80,
+      "discord_min": 2,
+      "discord_max": 64,
+      "age_max": 3,
+      "age_min": 5,
+      "age_max_value": 99,
+      "country_max": 60,
+      "answer_required_min": 10,
+      "max_body": 32768
+    }
+  }
+}

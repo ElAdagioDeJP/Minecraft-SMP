@@ -1,0 +1,232 @@
+{
+  "version": "2.2",
+  "updated": "2026-12-18",
+  "scale_name": "Escala de Perfil",
+  "tagline": "SMP Vanilla · Comunidad · Humor sano · Reglas claras",
+  "philosophy": "Venecoland Remaster es un SMP vanilla (Fabric 26.4, sin mods obligatorios ni chat de voz obligatorio) con una comunidad basada en el respeto, el humor y los eventos. Aquí las reglas son claras: 5 niveles de la Escala de Perfil (El Pacifista, El Bromista, El Saboteador, El Anarquista y El Extremista), economía en el día 30, auditoría transparente y consecuencias justas. La idea es disfrutar, no cumplir horarios.",
+  "highlights": [
+    {"icon": "flame", "title": "Escala de Perfil (5 niveles)", "text": "El Pacifista, El Bromista, El Saboteador, El Anarquista y El Extremista. Cada miembro elige su nivel de prank al entrar."},
+    {"icon": "lock", "title": "End bloqueado", "text": "El portal del End permanece cerrado. Se abrirá con una expedición especial organizada por la Administración; los requisitos se revelan en su momento."},
+    {"icon": "shield", "title": "Máximo 2 amonestaciones", "text": "Solo son válidas 2 amonestaciones. La 3.ª queda EN REVISIÓN por el Staff, que decide si cuenta o no."},
+    {"icon": "calendar", "title": "Sin mínimo de horas", "text": "No hay obligación de horas semanales: la idea es disfrutar. Día de Élite opcional: sábados 6:00 PM VET."}
+  ],
+  "sections": [
+    {
+      "id": "convivencia",
+      "icon": "users",
+      "title": "Convivencia y respeto",
+      "rules": [
+        "Respeto siempre: prohibido el acoso, la discriminación, el doxxing, las amenazas o la toxicidad grave.",
+        "Humor sí, bullying no. Las bromas deben ser divertidas para todos, nunca humillantes de verdad.",
+        "Prohibido el uso de hacks, cheats, X-ray, macros, exploits o dupes. Mods de rendimiento y shaders (Sodium, Lithium, Iris) permitidos.",
+        "No compartas datos personales tuyos ni de otros jugadores.",
+        "Las decisiones del Staff se respetan; si hay inconformidad, se apela con calma y evidencia."
+      ]
+    },
+    {
+      "id": "mundo",
+      "icon": "map",
+      "title": "Mundo, territorio y exploración",
+      "rules": [
+        "No explores más allá de 8.000 bloques del centro (0,0) en el Overworld. El Nether es libre, pero recuerda respetar el límite al volver al Overworld.",
+        "Distancias: reclama tu base a más de 500 bloques del spawn y mantén al menos 200 bloques entre bases.",
+        "Señaliza tus zonas reclamadas con bloques y carteles. Una base reclamada y señalizada se respeta.",
+        "Estructuras protegidas: la fortaleza del Nether más cercana al spawn, la trial chamber más cercana, el templo más cercano y los strongholds / portal del End. Las aldeas no están protegidas.",
+        "Nether wart: máximo 5 por plantación en las fortalezas.",
+        "No talar ni quemar bosques enteros sin necesidad, ni dejar el terreno arrasado.",
+        "Las granjas deben ser razonables: nada de TNT o entidades masivas que afecten el rendimiento del servidor."
+      ]
+    },
+    {
+      "id": "juego",
+      "icon": "swords",
+      "title": "Juego, PvP, robos y guerras",
+      "rules": [
+        "El PvP es voluntario (con consentimiento), salvo en guerras o eventos aprobados y en pranks de nivel 4 o 5 aprobadas.",
+        "Las guerras deben declararse y acordar sus normas: sin explosivos ni TNT, zonas delimitadas, los neutrales no se tocan y se respeta la tregua. La Administración puede revertir daños con Ledger.",
+        "Robar está prohibido. Única excepción: dentro de una prank de nivel 4 o 5 aprobada por la Administración (con compensación, reparación o rollback con Ledger) o en una guerra si sus normas lo permiten expresamente.",
+        "El griefing y la destrucción de bases están prohibidos fuera de pranks o guerras aprobadas, y se revierten con Ledger.",
+        "Las pranks de nivel 4 (El Anarquista) y nivel 5 (El Extremista) requieren aprobación previa de la Administración; la de nivel 5 exige además el waiver EC4.",
+        "El intercambio y los regalos entre jugadores están permitidos desde el día 5 del servidor, siempre con acuerdo mutuo."
+      ]
+    },
+    {
+      "id": "actividad",
+      "icon": "activity",
+      "title": "Actividad, día de Élite y economía",
+      "rules": [
+        "No hay mínimo obligatorio de horas semanales: la idea es disfrutar del servidor sin presión.",
+        "Día de Élite (opcional): sábados a las 6:00 PM (hora Venezuela), para coincidir, jugar y grabar en comunidad.",
+        "La inactividad prolongada sin aviso puede hacer perder la plaza o el rango.",
+        "Calendario del servidor: día 1 inauguración; día 5 se permite regalar e intercambiar; día 30 se abre la economía.",
+        "No hay sistema de medallas ni encargos: la economía y los eventos son las dinámicas principales."
+      ]
+    },
+    {
+      "id": "end",
+      "icon": "lock",
+      "title": "El End",
+      "rules": [
+        "El portal del End está BLOQUEADO absolutamente: no se puede colocar ningún ojo de ender mientras esté cerrado.",
+        "El Nether está abierto desde el día 1.",
+        "La apertura del End será mediante una expedición especial organizada por la Administración después del 7 de enero.",
+        "Los requisitos y detalles de la expedición se revelan en su momento por la Administración."
+      ]
+    },
+    {
+      "id": "sanciones",
+      "icon": "scale",
+      "title": "Amonestaciones y sanciones",
+      "rules": [
+        "Solo son válidas 2 amonestaciones. Al superar ese límite, la nueva amonestación queda EN REVISIÓN por el Staff: es un aviso al Staff, que decide si cuenta como amonestación/sanción o se anula.",
+        "Cada amonestación se registra con fecha, motivo y evidencia (Ledger / auditoría). El registro es privado del Staff.",
+        "Faltas graves como griefing masivo, robo organizado, hacks, X-ray, dupes, doxxing o amenazas se escalan directamente al Staff para revisión y sanción.",
+        "Las amonestaciones se pueden apelar con evidencia; una amonestación puede anularse si la revisión del Staff demuestra que no procede."
+      ]
+    }
+  ],
+  "pranks": {
+    "intro": "Cada miembro elige su nivel en la Escala de Perfil (del 1 al 5) al entrar. Las bromas son parte del humor del servidor, pero siempre dentro de límites claros. El día 1 no se permiten pranks.",
+    "rules": [
+      "No puedes hacerle a nadie una prank de nivel superior al tuyo ni al de tu víctima.",
+      "La víctima puede pedir que se retire la prank y se retira.",
+      "Las pranks deben tener lore y diversión para todos; nunca deben afectar el rendimiento del servidor.",
+      "La obsidiana y los bloques difíciles de quitar están prohibidos salvo aprobación del Staff (niveles 4 y 5).",
+      "Robar solo está permitido dentro de pranks de nivel 4 o 5 aprobadas, o en guerras si sus normas lo permiten, con compensación o reparación.",
+      "Las pranks de nivel 4 (El Anarquista) y nivel 5 (El Extremista) requieren aprobación previa de la Administración; la de nivel 5 exige además el waiver EC4.",
+      "El día 1 del servidor no se permiten pranks."
+    ],
+    "levels": [
+      {
+        "id": 1,
+        "name": "El Pacifista",
+        "emblem": "Arepa Lisa",
+        "tag": "Cero drama",
+        "color": "#E9D8A6",
+        "limit": "Bromas visuales · se arreglan en segundos",
+        "desc": "Cero drama. Solo bromas visuales, carteles o detalles que se arreglan en segundos.",
+        "allowed": [
+          "Carteles, atriles o detalles visuales graciosos",
+          "Pequeños cambios que se arreglan en segundos",
+          "Dejarte un cofre con objetos como regalo"
+        ],
+        "not_allowed": [
+          "Cualquier broma que cause daño o moleste de verdad",
+          "Tocar la base, cofres o construcciones de otros",
+          "Destruir, robar o dejar trabajos que cueste limpiar"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "El Bromista",
+        "emblem": "Arepa de Queso",
+        "tag": "Aguanta el vacile",
+        "color": "#F6C445",
+        "limit": "Sustos rápidos · pequeños obstáculos",
+        "desc": "Aguanta el vacile. Sustos rápidos, animales sueltos o pequeños obstáculos.",
+        "allowed": [
+          "Sustos rápidos y bromas simples",
+          "Animales sueltos o pequeños obstáculos fáciles de quitar",
+          "Bromas visuales y reversibles"
+        ],
+        "not_allowed": [
+          "Destruir construcciones o ítems de valor",
+          "Obsidiana o bloques duros",
+          "Bromas que impidan jugar o afecten el rendimiento del servidor"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "El Saboteador",
+        "emblem": "Reina Pepiada",
+        "tag": "Ya molesta de verdad",
+        "color": "#6FCF6A",
+        "limit": "Redstone y sabotaje sin destruir",
+        "desc": "Ya molesta de verdad. Trampas de redstone, esconder cofres o arruinar rutinas sin destruir construcciones.",
+        "allowed": [
+          "Trampas de redstone no letales",
+          "Esconder cofres o arruinar rutinas sin destruir construcciones",
+          "Sabotajes creativos y reversibles con lore"
+        ],
+        "not_allowed": [
+          "Destruir construcciones o ítems",
+          "Trampas letales o daño permanente",
+          "Obsidiana o bloques duros sin aprobación del Staff"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "El Anarquista",
+        "emblem": "Arepa Pabellón",
+        "tag": "Aprobación admin",
+        "color": "#E14B3B",
+        "limit": "Aprobación del Staff · caos pesado",
+        "desc": "Caos pesado. Trampas letales, sabotaje complejo y cero respeto por tu paz mental.",
+        "allowed": [
+          "Trampas letales y sabotaje complejo aprobados por el Staff",
+          "Bromas con lore y planificación",
+          "Caos controlado dentro de los límites acordados con la Administración"
+        ],
+        "not_allowed": [
+          "Hacerla sin aprobación previa de la Administración",
+          "Incumplir la compensación o reparación pedida por la víctima",
+          "Afectar el rendimiento del servidor o acosar de verdad"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "El Extremista",
+        "emblem": "La Quemá",
+        "tag": "Aprobación admin + waiver EC4",
+        "color": "#A855F7",
+        "limit": "Aprobación del Staff + juramento EC4",
+        "desc": "Guerra total. TNT, Withers, destrucción de base y consecuencias reales.",
+        "warning": "Acepto bromas destructivas, nocivas y hostiles. Al elegir este nivel, renuncio a responsabilizar a la Administración por los daños causados por terceros durante una prank. Debo disponer de una compensación inmediata equivalente en importancia a la broma, por si la víctima la considera necesaria. También mantengo la obligación de reparar los daños causados si la víctima lo solicita. Cuidado.",
+        "allowed": [
+          "TNT, Withers y destrucción de base aprobados por el Staff",
+          "Sabotaje extremo con consecuencias reales",
+          "Compensación inmediata equivalente si la víctima la considera necesaria",
+          "Reparación obligatoria de los daños si la víctima lo pide"
+        ],
+        "not_allowed": [
+          "Hacerla sin aprobación de la Administración y waiver EC4",
+          "Incumplir la compensación o la reparación pedida por la víctima",
+          "Usarla para acosar de verdad o fuera del juego"
+        ]
+      }
+    ]
+  },
+  "ranks": [
+    {
+      "name": "Miembro",
+      "color": "#6FCF6A",
+      "tag": "Comunidad",
+      "req": "Solicitud y entrevista aprobadas + aceptar las reglas",
+      "perks": ["Acceso completo al SMP", "Elige su nivel en la Escala de Perfil (1 a 5) al entrar", "Participa en eventos, economía y cosméticos"]
+    },
+    {
+      "name": "Admin",
+      "color": "#E14B3B",
+      "tag": "Administración",
+      "req": "Designación del dueño",
+      "perks": ["Gestiona eventos, sanciones y auditoría", "Organiza la expedición del End y la economía", "Cosméticos de Staff"]
+    }
+  ],
+  "warnings": {
+    "max_valid": 2,
+    "text": "Solo son válidas 2 amonestaciones. Al superar ese límite, la nueva amonestación queda EN REVISIÓN por el Staff: es un aviso al Staff, que decide si cuenta como amonestación/sanción o se anula. El registro es privado y se puede apelar.",
+    "examples": [
+      "Robar fuera de una prank nivel 4/5 aprobada o de una guerra con reglas: amonestación.",
+      "Griefing o prank fuera de nivel: amonestación + rollback con Ledger.",
+      "Al llegar a la 3.ª: AVISO AL STAFF; queda EN REVISIÓN hasta que el Staff decida si se confirma o se anula.",
+      "Faltas graves (hacks, X-ray, dupes, acoso, doxxing): revisión directa del Staff."
+    ]
+  },
+  "events": [
+    {"name": "Día 1 · Inauguración", "when": "Día 1 del servidor", "reward": "Comienza la aventura: el End bloqueado absolutamente, el Nether abierto y sin pranks durante el día 1."},
+    {"name": "Día 5 · Regalos e intercambio", "when": "Día 5 del servidor", "reward": "Se permite regalar e intercambiar objetos entre jugadores."},
+    {"name": "Día 30 · Economía", "when": "Día 30 del servidor", "reward": "Se abre la economía / mercado del servidor."},
+    {"name": "Expedición al End", "when": "Después del 7 de enero · organizada por la Administración", "reward": "Apertura del End en una expedición especial. Los requisitos se revelan en su momento."},
+    {"name": "Día de Élite (opcional)", "when": "Sábados · 6:00 PM VET", "reward": "Punto de encuentro opcional para jugar, grabar y coincidir con la comunidad."}
+  ]
+}
