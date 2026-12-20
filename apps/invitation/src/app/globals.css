@@ -609,7 +609,7 @@ button.step-tab:disabled { opacity: 0.55; cursor: default; }
 /* ---------------- Intro: picar bloque de tierra (pantalla completa) ---------------- */
 .intro-overlay {
   position: fixed; inset: 0; z-index: 250; overflow: hidden;
-  background: radial-gradient(900px 600px at 50% 42%, oklch(0.24 0.01 60), oklch(0.1 0.004 285.823) 72%);
+  background: transparent;
   display: flex; align-items: center; justify-content: center;
   transition: opacity 0.65s ease;
 }
@@ -625,7 +625,9 @@ button.step-tab:disabled { opacity: 0.55; cursor: default; }
   background-color: #866043; background-image: url("/textures/dirt-block.png");
   background-repeat: repeat; background-size: clamp(220px, 34vw, 384px);
   image-rendering: pixelated;
+  transition: opacity 0.25s ease;
 }
+.intro-dirt-full.is-broken .intro-dirt-bg { opacity: 0; }
 .intro-dirt-full.shaking .intro-dirt-bg { animation: dirt-shake 0.15s linear; }
 @keyframes dirt-shake { 0% { transform: translate(0, 0); } 25% { transform: translate(2px, -1px); } 50% { transform: translate(-2px, 1px); } 75% { transform: translate(1px, 1px); } 100% { transform: translate(0, 0); } }
 /* Desmoronamiento en pixeles por toda la pantalla: cada trocito se despega y cae al llegar su etapa */
@@ -636,7 +638,27 @@ button.step-tab:disabled { opacity: 0.55; cursor: default; }
   70% { opacity: 1; }
   100% { transform: translate(var(--tx, 40px), var(--ty, 120px)) rotate(var(--rot, 90deg)) scale(0.6); opacity: 0; }
 }
-.intro-particle { position: absolute; left: 50%; top: 50%; background: #966c4a; border: 1px solid rgba(0, 0, 0, 0.5); animation: particle-burst 0.75s ease-out forwards; pointer-events: none; z-index: 4; }
+/* Al romperse, la pantalla se parte en tiles que caen desde el centro hacia afuera (como un bloque en Minecraft) */
+.intro-cracks-full { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.intro-tiles {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(7, 1fr);
+  opacity: 0; transition: opacity 0.12s ease;
+}
+.intro-dirt-full.is-broken .intro-tiles { opacity: 1; }
+.intro-tile {
+  background-color: #866043; background-image: url("/textures/dirt-block.png");
+  background-repeat: repeat; background-size: clamp(220px, 34vw, 384px); image-rendering: pixelated;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+  will-change: transform, opacity;
+}
+.intro-dirt-full.is-broken .intro-tile { animation: tile-break 0.95s cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
+@keyframes tile-break {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--tx, 20px), var(--ty, 140px)) rotate(var(--rot, 20deg)) scale(0.94); opacity: 0; }
+}
+.intro-particle { position: absolute; left: 50%; top: 50%; background: #966c4a; border: 1px solid rgba(0, 0, 0, 0.5); animation: particle-burst 0.75s ease-out forwards; pointer-events: none; z-index: 5; }
 @keyframes particle-burst { to { transform: translate(var(--px, 70px), var(--py, 90px)) rotate(var(--r, 140deg)) scale(0.35); opacity: 0; } }
 .intro-caption { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; padding: 0 1.25rem; z-index: 6; pointer-events: none; }
 .intro-caption h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 700; letter-spacing: -0.02em; margin: 0 0 0.45rem; color: #ffffff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.9); }

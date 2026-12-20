@@ -45,6 +45,102 @@ function makeCrumble(count = 130): CrumblePiece[] {
 
 const CRUMBLE = makeCrumble();
 
+/* Grietas en pixeles: cuadraditos dentados en rejilla que avanzan desde el centro (no lineas largas). */
+interface CrackPx {
+  x: number;
+  y: number;
+  stage: number;
+  fill: string;
+}
+
+const CRACK_FILLS = ["#160b04", "#241105", "#0d0602", "#2e1a08"] as const;
+const DIRS8 = [
+  [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1],
+] as const;
+
+function makeCracks(): CrackPx[] {
+  const pxs: CrackPx[] = [];
+  const seen = new Set<string>();
+  const f = (seed: number) => {
+    const v = Math.sin(seed * 997 + 31) * 10000;
+    return v - Math.floor(v);
+  };
+  const walk = (sx: number, sy: number, ang: number, steps: number, stageOffset: number, seedBase: number) => {
+    let dir = Math.round((((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
+    let x = sx;
+    let y = sy;
+    for (let s = 0; s < steps; s++) {
+      const key = `${x},${y}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        const stage = Math.min(MAX_STAGE, Math.max(1, stageOffset + 1 + Math.floor(s / 3)));
+        pxs.push({
+          x,
+          y,
+          stage,
+          fill: CRACK_FILLS[Math.floor(f(seedBase + s * 13) * CRACK_FILLS.length) % CRACK_FILLS.length],
+        });
+      }
+      const jitter = f(seedBase + s * 7 + 1);
+      if (jitter < 0.3) dir = (dir + 1) % 8;
+      else if (jitter > 0.7) dir = (dir + 7) % 8;
+      x += DIRS8[dir][0] * 4;
+      y += DIRS8[dir][1] * 4;
+      if (x < 4 || x > 196 || y < 4 || y > 196) break;
+    }
+  };
+  for (let b = 0; b < 12; b++) {
+    const ang = (b / 12) * Math.PI * 2 + (f(b * 3 + 1) - 0.5) * 0.5;
+    walk(100, 100, ang, 34, Math.floor(f(b * 5 + 2) * 2), b * 1000);
+    if (f(b * 11 + 4) > 0.35) {
+      walk(100 + Math.round(Math.cos(ang) * 36), 100 + Math.round(Math.sin(ang) * 36), ang + (f(b * 13 + 6) > 0.5 ? 0.9 : -0.9), 13, 3, b * 2000 + 500);
+    }
+  }
+  return pxs;
+}
+
+const CRACKS = makeCracks();
+
+/* Tiles/chunks en los que se parte la pantalla al romperse (como un bloque de Minecraft, desde el centro). */
+const TILE_COLS = 12;
+const TILE_ROWS = 7;
+
+interface TilePiece {
+  id: number;
+  tx: number;
+  ty: number;
+  rot: number;
+  delay: number;
+  bright: number;
+}
+
+function makeTiles(): TilePiece[] {
+  const tiles: TilePiece[] = [];
+  const cx = (TILE_COLS - 1) / 2;
+  const cy = (TILE_ROWS - 1) / 2;
+  const fr = (seed: number) => {
+    const v = Math.sin(seed * 733 + 17) * 10000;
+    return v - Math.floor(v);
+  };
+  for (let row = 0; row < TILE_ROWS; row++) {
+    for (let col = 0; col < TILE_COLS; col++) {
+      const id = row * TILE_COLS + col;
+      const dist = Math.hypot(col - cx, row - cy);
+      tiles.push({
+        id,
+        tx: Math.round((col - cx) * 16 + (fr(id * 3 + 1) - 0.5) * 70),
+        ty: Math.round(90 + fr(id * 3 + 2) * 180 + (row - cy) * 18),
+        rot: Math.round((fr(id * 3 + 3) - 0.5) * 55),
+        delay: Math.round(dist * 55 + fr(id * 7 + 4) * 70),
+        bright: Number((0.88 + fr(id * 5 + 5) * 0.24).toFixed(3)),
+      });
+    }
+  }
+  return tiles;
+}
+
+const TILES = makeTiles();
+
 interface Particle {
   id: number;
   x: number;
@@ -124,8 +220,8 @@ export function Intro() {
     setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? 22 : 10, next >= MAX_STAGE ? 170 : 105));
     if (next >= MAX_STAGE) {
       setBroken(true);
-      later(() => setLeaving(true), 350);
-      later(() => finish(), 1000);
+      later(() => setLeaving(true), 1000);
+      later(() => finish(), 1800);
     }
   }, [finish, later, playHitSound]);
 
@@ -172,11 +268,31 @@ export function Intro() {
       <button
         type="button"
         id="intro-dirt"
-        className={`intro-dirt-full${shaking ? " shaking" : ""}`}
+        className={`intro-dirt-full${shaking ? " shaking" : ""}${broken ? " is-broken" : ""}`}
         onClick={doHit}
         aria-label="Picar el bloque de tierra para entrar"
       >
         <span className="intro-dirt-bg" style={{ filter: `brightness(${brightness})` }} aria-hidden="true" />
+        <svg className="intro-cracks-full" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {CRACKS.filter((s) => stage >= s.stage).map((s, i) => (
+            <rect key={i} x={s.x} y={s.y} width={2.6} height={2.6} fill={s.fill} />
+          ))}
+        </svg>
+        <span className="intro-tiles" aria-hidden="true">
+          {TILES.map((t) => (
+            <span
+              key={t.id}
+              className="intro-tile"
+              style={{
+                filter: `brightness(${t.bright})`,
+                ["--tx" as string]: `${t.tx}px`,
+                ["--ty" as string]: `${t.ty}px`,
+                ["--rot" as string]: `${t.rot}deg`,
+                animationDelay: `${t.delay}ms`,
+              }}
+            />
+          ))}
+        </span>
         {CRUMBLE.map((p) => (
           <span
             key={p.id}
