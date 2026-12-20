@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { Check, Flame, Loader2, Shield } from "lucide-react";
+import { Check, ExternalLink, Flame, Loader2, Shield } from "lucide-react";
 import { FlameRow, LEVEL_SIGILS } from "./PranksTabs";
 import type { PrankLevel } from "./types";
 import { showToast } from "./Chrome";
@@ -70,6 +70,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [code, setCode] = useState("#000000");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [step, setStep] = useState(1);
@@ -246,11 +247,13 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
         ok?: boolean;
         id?: number;
         code?: string;
+        whatsapp_url?: string;
         error?: string;
         fields?: Record<string, string>;
       };
       if (res.status === 201 && data.ok) {
         setCode(data.code ?? `#${String(data.id ?? 0).padStart(6, "0")}`);
+        setWhatsappUrl(data.whatsapp_url ?? "");
         setSubmitted(true);
         showToast("Solicitud enviada ✓");
       } else {
@@ -638,9 +641,16 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
           <strong id="successCode">{code}</strong>
         </div>
         <p className="success-note">Guarda tu código por si necesitas consultar el estado. No hace falta que envíes otra solicitud.</p>
-        <a className="btn btn-outline" href="#inicio">
-          Volver al inicio
-        </a>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", alignItems: "center" }}>
+          {whatsappUrl ? (
+            <a className="btn btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              Entrar al grupo de WhatsApp <ExternalLink className="icon icon-sm" aria-hidden="true" />
+            </a>
+          ) : null}
+          <a className="btn btn-outline" href="#inicio">
+            Volver al inicio
+          </a>
+        </div>
       </div>
     </>
   );

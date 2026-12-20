@@ -122,6 +122,8 @@ export async function POST(req: Request): Promise<Response> {
         id,
         code: `#${String(id).padStart(6, "0")}`,
         message: "Solicitud enviada",
+        // El enlace de la comunidad solo se entrega a quien ya envio su formulario.
+        whatsapp_url: "https://chat.whatsapp.com/BVvbye2o0ds2dSKwIpdZPd",
       },
       { status: 201 },
     );

@@ -5,7 +5,6 @@ import {
   ClipboardList,
   Coins,
   Compass,
-  ExternalLink,
   Gamepad2,
   Gift,
   Globe,
@@ -309,13 +308,7 @@ export default function Page() {
                       <span>Entras al mundo confirmando tu nivel de prank de la Escala 1–5, con el Nether abierto desde el día 1 y las bases protegidas (500/200).</span>
                     </li>
                   </ul>
-                  <div className="como-whats">
-                    <a className="btn btn-outline" href="https://chat.whatsapp.com/BVvbye2o0ds2dSKwIpdZPd" target="_blank" rel="noopener noreferrer">
-                      Entrar al grupo de WhatsApp de la comunidad
-                      <ExternalLink className="icon icon-sm" aria-hidden="true" />
-                    </a>
-                    <p className="como-note">Donde coordinamos todo: eventos, avisos y el día a día del servidor.</p>
-                  </div>
+
                 </div>
               </aside>
             </div>

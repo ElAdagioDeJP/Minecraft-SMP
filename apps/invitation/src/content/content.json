@@ -66,7 +66,7 @@
     {
       "n": "3",
       "title": "Si eres aceptado, entras a la comunidad",
-      "text": "Te avisamos con la respuesta. Si eres aceptado, te damos la bienvenida, te pasamos el acceso al servidor y entras al grupo de WhatsApp de la comunidad, donde coordinamos todo. Si aún no es el momento, también te lo haremos saber."
+      "text": "Te avisamos con la respuesta. Si eres aceptado, te damos la bienvenida y te pasamos el acceso al servidor. Si aún no es el momento, también te lo haremos saber."
     }
   ],
   "pranks": {
@@ -381,7 +381,7 @@
     },
     {
       "q": "¿Cómo funciona la invitación?",
-      "a": "Llenas el formulario-entrevista de esta página y el admin revisa tu solicitud con calma, una por una. Si eres aceptado, te avisamos con la respuesta y entras al grupo de WhatsApp de la comunidad, donde coordinamos todo; además recibes el acceso al servidor y el rango Miembro."
+      "a": "Llenas el formulario-entrevista de esta página y el admin revisa tu solicitud con calma, una por una. Si eres aceptado, te avisamos con la respuesta y recibes el acceso al servidor y el rango Miembro; los enlaces de la comunidad solo se comparten con quienes ya enviaron su solicitud."
     },
     {
       "q": "¿Puedo elegir cualquier nivel de prank?",
@@ -401,7 +401,7 @@
     },
     {
       "q": "¿Qué pasa cuando me aceptan?",
-      "a": "Te avisamos con la respuesta. Si eres aceptado, recibes el rango Miembro, confirmas tu nivel de prank y entras al servidor y al grupo de WhatsApp de la comunidad. Los datos de acceso al servidor se comparten contigo en privado; no se publican en la web."
+      "a": "Te avisamos con la respuesta. Si eres aceptado, recibes el rango Miembro, confirmas tu nivel de prank y entras al servidor. Los datos de acceso y los enlaces de la comunidad se comparten contigo en privado; no se publican en la web."
     },
     {
       "q": "¿Qué pasa si rompo las reglas?",
