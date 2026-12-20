@@ -114,6 +114,23 @@ export function RevealObserver() {
       els.forEach((el) => el.classList.add("is-in"));
       return;
     }
+    // En movil: reveals ligeros con IntersectionObserver + CSS (sin GSAP/ScrollTrigger).
+    if (window.matchMedia?.("(max-width: 760px)").matches) {
+      els.forEach((el) => el.classList.add("reveal"));
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-in");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -5% 0px", threshold: 0.05 },
+      );
+      els.forEach((el) => io.observe(el));
+      return () => io.disconnect();
+    }
     els.forEach((el) => {
       if (el.hasAttribute("data-reveal-left")) el.classList.add("reveal-left");
       else if (el.hasAttribute("data-reveal-right")) el.classList.add("reveal-right");

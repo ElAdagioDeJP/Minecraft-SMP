@@ -152,6 +152,7 @@ export function PranksTabs({ levels }: { levels: PrankLevel[] }) {
                         width={1344}
                         height={756}
                         loading="lazy"
+                        decoding="async"
                       />
                       <figcaption>{PRANK_ART[level.id].caption}</figcaption>
                     </figure>

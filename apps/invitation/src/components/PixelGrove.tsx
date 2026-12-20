@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
 function Sheet({ cls, src, frames }: { cls: string; src: string; frames: number }) {
   return (
     <span className={`pg-sheet ${cls}`}>
@@ -17,8 +21,25 @@ const BITS = [
 ];
 
 export function PixelGrove() {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          el.dataset.paused = entry.isIntersecting ? "false" : "true";
+        }
+      },
+      { rootMargin: "140px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="pixel-grove" aria-hidden="true">
+    <div ref={rootRef} className="pixel-grove" aria-hidden="true">
       <div className="pg-sky">
         <span className="pg-sun" />
         <span className="pg-cloud pg-cloud--a" />

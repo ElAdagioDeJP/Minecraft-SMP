@@ -9,7 +9,6 @@ const MAX_STAGE = 10;
 const LEAVE_DELAY_MS = 450;
 const OVERLAY_FADE_MS = 650;
 
-/* Trocitos de tierra repartidos por toda la pantalla: se despegan y caen por etapas (sin lineas de grieta). */
 interface CrumblePiece {
   id: number;
   left: string;
@@ -25,7 +24,7 @@ interface CrumblePiece {
 
 const CRUMBLE_COLORS = ["#6b4a32", "#79553a", "#866043", "#9b7653", "#5d3f2a", "#a3805d"] as const;
 
-function makeCrumble(count = 130): CrumblePiece[] {
+function makeCrumble(count: number): CrumblePiece[] {
   return Array.from({ length: count }, (_, i) => {
     const f = (n: number) => {
       const v = Math.sin(i * 997 + n * 131) * 10000;
@@ -35,7 +34,7 @@ function makeCrumble(count = 130): CrumblePiece[] {
       id: i,
       left: `${(f(1) * 100).toFixed(2)}%`,
       top: `${(f(2) * 100).toFixed(2)}%`,
-      size: 7 + Math.floor(f(3) * 12),
+      size: 6 + Math.floor(f(3) * 10),
       color: CRUMBLE_COLORS[Math.floor(f(4) * CRUMBLE_COLORS.length) % CRUMBLE_COLORS.length],
       threshold: 1 + Math.floor(f(5) * MAX_STAGE),
       dx: Math.round(-90 + f(6) * 180),
@@ -45,13 +44,6 @@ function makeCrumble(count = 130): CrumblePiece[] {
     };
   });
 }
-
-const CRUMBLE = makeCrumble();
-
-
-/* Tiles/chunks en los que se parte la pantalla al romperse (como un bloque de Minecraft, desde el centro). */
-const TILE_COLS = 12;
-const TILE_ROWS = 7;
 
 interface TilePiece {
   id: number;
@@ -63,33 +55,31 @@ interface TilePiece {
   delay: number;
 }
 
-function makeTiles(): TilePiece[] {
+function makeTiles(cols: number, rows: number): TilePiece[] {
   const tiles: TilePiece[] = [];
-  const cx = (TILE_COLS - 1) / 2;
-  const cy = (TILE_ROWS - 1) / 2;
+  const cx = (cols - 1) / 2;
+  const cy = (rows - 1) / 2;
   const fr = (seed: number) => {
     const v = Math.sin(seed * 733 + 17) * 10000;
     return v - Math.floor(v);
   };
-  for (let row = 0; row < TILE_ROWS; row++) {
-    for (let col = 0; col < TILE_COLS; col++) {
-      const id = row * TILE_COLS + col;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const id = row * cols + col;
       const dist = Math.hypot(col - cx, row - cy);
       tiles.push({
         id,
         col,
         row,
-        tx: Math.round((col - cx) * 16 + (fr(id * 3 + 1) - 0.5) * 70),
-        ty: Math.round(90 + fr(id * 3 + 2) * 180 + (row - cy) * 18),
-        rot: Math.round((fr(id * 3 + 3) - 0.5) * 55),
+        tx: Math.round((col - cx) * 18 + (fr(id * 3 + 1) - 0.5) * 70),
+        ty: Math.round(90 + fr(id * 3 + 2) * 170 + (row - cy) * 20),
+        rot: Math.round((fr(id * 3 + 3) - 0.5) * 50),
         delay: Math.round(dist * 28 + fr(id * 7 + 4) * 40),
       });
     }
   }
   return tiles;
 }
-
-const TILES = makeTiles();
 
 interface Particle {
   id: number;
@@ -99,7 +89,7 @@ interface Particle {
   s: number;
 }
 
-function burst(seed: number, count = 10, spread = 110): Particle[] {
+function burst(seed: number, count: number, spread: number): Particle[] {
   return Array.from({ length: count }, (_, i) => {
     const v = Math.sin(seed * 997 + i * 131) * 10000;
     const frac = v - Math.floor(v);
@@ -121,9 +111,14 @@ export function Intro() {
   const [broken, setBroken] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
+  const [tileCols, setTileCols] = useState(8);
+  const [tileRows, setTileRows] = useState(5);
+  const [tiles, setTiles] = useState<TilePiece[]>(() => makeTiles(8, 5));
+  const [crumble, setCrumble] = useState<CrumblePiece[]>(() => makeCrumble(64));
 
   const stageRef = useRef(0);
   const doneRef = useRef(false);
+  const smallRef = useRef(false);
   const intervalRef = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
   const soundRef = useRef<HTMLAudioElement | null>(null);
@@ -156,7 +151,6 @@ export function Intro() {
     document.body.classList.remove("intro-playing");
     document.body.classList.add("intro-done");
     try {
-      // El modal del hero surge desde abajo mientras la intro se desvanece (GSAP).
       gsap.fromTo(
         ".hero-center-card",
         { y: 56, opacity: 0 },
@@ -182,7 +176,6 @@ export function Intro() {
     }
     revealPage();
     setLeaving(true);
-    // El overlay solo se desmonta cuando ya terminó su fade (sin cortes).
     later(() => {
       document.body.style.overflow = "";
       setVisible(false);
@@ -196,7 +189,8 @@ export function Intro() {
     setStage(next);
     playHitSound(next);
     gsap.fromTo(".intro-dirt-bg", { x: -2, y: 1 }, { x: 0, y: 0, duration: 0.16, ease: "power1.out", overwrite: "auto", clearProps: "transform" });
-    setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? 22 : 10, next >= MAX_STAGE ? 170 : 105));
+    const small = smallRef.current;
+    setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? (small ? 14 : 22) : small ? 7 : 10, next >= MAX_STAGE ? (small ? 120 : 170) : small ? 80 : 105));
     if (next >= MAX_STAGE) {
       setBroken(true);
       later(() => leave(), LEAVE_DELAY_MS);
@@ -207,12 +201,19 @@ export function Intro() {
   hitRef.current = doHit;
 
   useEffect(() => {
-    // El efecto de tierra a pantalla completa sale en cada carga/recarga.
     const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       document.body.classList.add("intro-done");
-      return; // directo a la web
+      return;
     }
+    const small = !!window.matchMedia?.("(max-width: 680px)").matches;
+    smallRef.current = small;
+    const cols = small ? 6 : 8;
+    const rows = small ? 4 : 5;
+    setTileCols(cols);
+    setTileRows(rows);
+    setTiles(makeTiles(cols, rows));
+    setCrumble(makeCrumble(small ? 24 : 64));
     document.body.classList.add("intro-playing");
     setVisible(true);
     document.body.style.overflow = "hidden";
@@ -236,61 +237,7 @@ export function Intro() {
     };
   }, []);
 
-  // GSAP: al romperse, los tiles caen desde el centro (retardo por distancia, via data-delay).
-  useEffect(() => {
-    if (!broken) return;
-    const tiles = gsap.utils.toArray<HTMLElement>(".intro-tile");
-    if (!tiles.length) return;
-    gsap.to(tiles, {
-      x: (_i, t) => parseFloat(t.style.getPropertyValue("--tx")) || 0,
-      y: (_i, t) => parseFloat(t.style.getPropertyValue("--ty")) || 0,
-      rotation: (_i, t) => parseFloat(t.style.getPropertyValue("--rot")) || 0,
-      opacity: 0,
-      duration: 0.6,
-      ease: "power1.in",
-      delay: (_i, t) => (parseFloat(t.dataset.delay || "0") || 0) / 1000,
-    });
-  }, [broken]);
-
-  // GSAP: los trocitos de esta etapa se despegan y caen.
-  useEffect(() => {
-    if (stage <= 0) return;
-    const els = gsap.utils.toArray<HTMLElement>(`.intro-crumble[data-threshold="${stage}"]`);
-    if (!els.length) return;
-    gsap.to(els, {
-      x: (_i, t) => parseFloat(t.style.getPropertyValue("--tx")) || 0,
-      y: (_i, t) => parseFloat(t.style.getPropertyValue("--ty")) || 0,
-      rotation: (_i, t) => parseFloat(t.style.getPropertyValue("--rot")) || 0,
-      scale: 0.6,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power1.in",
-      delay: (_i, t) => parseFloat(t.dataset.delay || "0") || 0,
-    });
-  }, [stage]);
-
-  // GSAP: estallido de particulas del golpe actual.
-  useEffect(() => {
-    if (!particles.length) return;
-    gsap.fromTo(
-      ".intro-particle",
-      { x: 0, y: 0, rotation: 0, opacity: 1, scale: 1 },
-      {
-        x: (_i, t) => parseFloat(t.style.getPropertyValue("--px")) || 0,
-        y: (_i, t) => parseFloat(t.style.getPropertyValue("--py")) || 0,
-        rotation: (_i, t) => parseFloat(t.style.getPropertyValue("--r")) || 0,
-        scale: 0.35,
-        opacity: 0,
-        duration: 0.75,
-        ease: "power1.out",
-        overwrite: "auto",
-      },
-    );
-  }, [particles]);
-
   if (!visible) return null;
-
-  const brightness = 1 - stage * 0.035;
 
   return (
     <div
@@ -308,36 +255,40 @@ export function Intro() {
         onClick={doHit}
         aria-label="Picar el bloque de tierra para entrar"
       >
-        <span className="intro-dirt-bg" style={{ filter: `brightness(${brightness})` }} aria-hidden="true" />
+        <span className="intro-dirt-bg" aria-hidden="true" />
         {stage > 0 && !broken ? (
           <img
             className="intro-crack-img"
             src={`/textures/cracks/destroy_stage_${Math.min(MAX_STAGE - 1, stage - 1)}.webp`}
             alt=""
             aria-hidden="true"
+            draggable={false}
           />
         ) : null}
-        <span className="intro-tiles" style={{ filter: `brightness(${brightness})` }} aria-hidden="true">
-          {TILES.map((t) => (
+        <span
+          className="intro-tiles"
+          style={{ gridTemplateColumns: `repeat(${tileCols}, 1fr)`, gridTemplateRows: `repeat(${tileRows}, 1fr)` }}
+          aria-hidden="true"
+        >
+          {tiles.map((t) => (
             <span
               key={t.id}
               className="intro-tile"
-              data-delay={t.delay}
               style={{
-                backgroundPosition: `${(t.col / (TILE_COLS - 1)) * 100}% ${(t.row / (TILE_ROWS - 1)) * 100}%`,
+                backgroundPosition: `${(-(t.col / tileCols) * 100).toFixed(4)}vw ${(-(t.row / tileRows) * 100).toFixed(4)}dvh`,
                 ["--tx" as string]: `${t.tx}px`,
                 ["--ty" as string]: `${t.ty}px`,
                 ["--rot" as string]: `${t.rot}deg`,
+                ["--delay" as string]: `${t.delay}ms`,
               }}
             />
           ))}
         </span>
-        {CRUMBLE.map((p) => (
+        <span className="intro-dim" style={{ opacity: Math.min(0.36, stage * 0.035) }} aria-hidden="true" />
+        {crumble.map((p) => (
           <span
             key={p.id}
-            className="intro-crumble"
-            data-threshold={p.threshold}
-            data-delay={p.delay}
+            className={`intro-crumble${stage >= p.threshold ? " is-off" : ""}`}
             style={{
               left: p.left,
               top: p.top,
@@ -347,6 +298,7 @@ export function Intro() {
               ["--tx" as string]: `${p.dx}px`,
               ["--ty" as string]: `${p.dy}px`,
               ["--rot" as string]: `${p.rot}deg`,
+              ["--delay" as string]: `${p.delay}s`,
             }}
             aria-hidden="true"
           />
