@@ -6,6 +6,8 @@ import gsap from "gsap";
 
 /** Etapas vanilla destroy_stage_0..9: 10 golpes/grietas acumulativas a pantalla completa. */
 const MAX_STAGE = 10;
+const LEAVE_DELAY_MS = 450;
+const OVERLAY_FADE_MS = 650;
 
 /* Trocitos de tierra repartidos por toda la pantalla: se despegan y caen por etapas (sin lineas de grieta). */
 interface CrumblePiece {
@@ -59,7 +61,6 @@ interface TilePiece {
   ty: number;
   rot: number;
   delay: number;
-  bright: number;
 }
 
 function makeTiles(): TilePiece[] {
@@ -82,7 +83,6 @@ function makeTiles(): TilePiece[] {
         ty: Math.round(90 + fr(id * 3 + 2) * 180 + (row - cy) * 18),
         rot: Math.round((fr(id * 3 + 3) - 0.5) * 55),
         delay: Math.round(dist * 28 + fr(id * 7 + 4) * 40),
-        bright: Number((0.88 + fr(id * 5 + 5) * 0.24).toFixed(3)),
       });
     }
   }
@@ -124,6 +124,7 @@ export function Intro() {
 
   const stageRef = useRef(0);
   const doneRef = useRef(false);
+  const intervalRef = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
   const soundRef = useRef<HTMLAudioElement | null>(null);
 
@@ -145,16 +146,17 @@ export function Intro() {
     }
   }, []);
 
-  const finish = useCallback(() => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    document.body.style.overflow = "";
+  const later = useCallback((fn: () => void, ms: number) => {
+    const t = window.setTimeout(fn, ms);
+    timers.current.push(t);
+    return t;
+  }, []);
+
+  const revealPage = useCallback(() => {
     document.body.classList.remove("intro-playing");
     document.body.classList.add("intro-done");
     try {
-      // El modal del hero surge desde abajo y se queda en su posicion final (GSAP).
-      const heroCard = document.querySelector(".hero-center-card") as HTMLElement | null;
-      if (heroCard) heroCard.style.transition = "none";
+      // El modal del hero surge desde abajo mientras la intro se desvanece (GSAP).
       gsap.fromTo(
         ".hero-center-card",
         { y: 56, opacity: 0 },
@@ -164,22 +166,28 @@ export function Intro() {
           duration: 0.85,
           ease: "back.out(1.4)",
           clearProps: "transform,opacity",
-          onComplete: () => {
-            if (heroCard) heroCard.style.transition = "";
-          },
         },
       );
     } catch {
       /* sin GSAP/DOM: la card queda visible por defecto */
     }
-    setVisible(false);
   }, []);
 
-  const later = useCallback((fn: () => void, ms: number) => {
-    const t = window.setTimeout(fn, ms);
-    timers.current.push(t);
-    return t;
-  }, []);
+  const leave = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    revealPage();
+    setLeaving(true);
+    // El overlay solo se desmonta cuando ya terminó su fade (sin cortes).
+    later(() => {
+      document.body.style.overflow = "";
+      setVisible(false);
+    }, OVERLAY_FADE_MS + 80);
+  }, [later, revealPage]);
 
   const doHit = useCallback(() => {
     if (doneRef.current || stageRef.current >= MAX_STAGE) return;
@@ -191,10 +199,9 @@ export function Intro() {
     setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? 22 : 10, next >= MAX_STAGE ? 170 : 105));
     if (next >= MAX_STAGE) {
       setBroken(true);
-      later(() => setLeaving(true), 450);
-      later(() => finish(), 1050);
+      later(() => leave(), LEAVE_DELAY_MS);
     }
-  }, [finish, later, playHitSound]);
+  }, [leave, later, playHitSound]);
 
   const hitRef = useRef(doHit);
   hitRef.current = doHit;
@@ -210,9 +217,10 @@ export function Intro() {
     setVisible(true);
     document.body.style.overflow = "hidden";
     const iv = window.setInterval(() => hitRef.current(), 650);
-    timers.current.push(iv);
+    intervalRef.current = iv;
     return () => {
       window.clearInterval(iv);
+      intervalRef.current = null;
       document.body.style.overflow = "";
       document.body.classList.remove("intro-playing");
     };
@@ -309,14 +317,14 @@ export function Intro() {
             aria-hidden="true"
           />
         ) : null}
-        <span className="intro-tiles" aria-hidden="true">
+        <span className="intro-tiles" style={{ filter: `brightness(${brightness})` }} aria-hidden="true">
           {TILES.map((t) => (
             <span
               key={t.id}
               className="intro-tile"
               data-delay={t.delay}
               style={{
-                filter: `brightness(${t.bright})`,
+                backgroundPosition: `${(t.col / (TILE_COLS - 1)) * 100}% ${(t.row / (TILE_ROWS - 1)) * 100}%`,
                 ["--tx" as string]: `${t.tx}px`,
                 ["--ty" as string]: `${t.ty}px`,
                 ["--rot" as string]: `${t.rot}deg`,
@@ -353,7 +361,7 @@ export function Intro() {
         ))}
       </button>
 
-      <button type="button" id="intro-skip" className="btn btn-ghost btn-sm intro-skip" onClick={finish}>
+      <button type="button" id="intro-skip" className="btn btn-ghost btn-sm intro-skip" onClick={leave}>
         Saltar <X className="icon icon-sm" aria-hidden="true" />
       </button>
 
