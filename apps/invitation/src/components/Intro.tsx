@@ -45,73 +45,6 @@ function makeCrumble(count = 130): CrumblePiece[] {
 
 const CRUMBLE = makeCrumble();
 
-/* Grietas en pixeles: cuadraditos dentados en rejilla que avanzan desde el centro (no lineas largas). */
-interface CrackPx {
-  x: number;
-  y: number;
-  stage: number;
-  fill: string;
-}
-
-const CRACK_FILLS = ["#160b04", "#241105", "#0d0602", "#2e1a08"] as const;
-const DIRS8 = [
-  [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1],
-] as const;
-
-function makeCracks(): CrackPx[] {
-  const pxs: CrackPx[] = [];
-  const seen = new Set<string>();
-  const f = (seed: number) => {
-    const v = Math.sin(seed * 997 + 31) * 10000;
-    return v - Math.floor(v);
-  };
-  function walk(sx: number, sy: number, ang: number, steps: number, stageOffset: number, seedBase: number, depth = 0) {
-    let heading = ang;
-    let x = sx;
-    let y = sy;
-    const pushPx = (px: number, py: number, stage: number, seed: number) => {
-      const key = `${Math.round(px * 2)},${Math.round(py * 2)}`;
-      if (seen.has(key)) return;
-      seen.add(key);
-      pxs.push({
-        x: px,
-        y: py,
-        stage,
-        fill: CRACK_FILLS[Math.floor(f(seed) * CRACK_FILLS.length) % CRACK_FILLS.length],
-      });
-    };
-    for (let s = 0; s < steps; s++) {
-      const stage = Math.min(MAX_STAGE, Math.max(1, stageOffset + 1 + Math.floor(s / 3)));
-      pushPx(x, y, stage, seedBase + s * 13);
-      // Ramitas que salen de la rama principal (como las fases destroy_stage de Minecraft).
-      if (depth === 0 && (s === 12 || s === 24) && f(seedBase + s * 17 + 5) > 0.3) {
-        walk(x, y, heading + (f(seedBase + s * 19 + 2) > 0.5 ? 0.85 : -0.85), 14, Math.max(1, stage - 1), seedBase + (s === 12 ? 5000 : 9000), 1);
-      }
-      heading += (f(seedBase + s * 7 + 1) - 0.5) * 0.55;
-      if (heading - ang > 1) heading = ang + 1;
-      else if (heading - ang < -1) heading = ang - 1;
-      const dir = ((Math.round(heading / (Math.PI / 4)) % 8) + 8) % 8;
-      const nx = x + DIRS8[dir][0] * 3;
-      const ny = y + DIRS8[dir][1] * 3;
-      if (nx < 3 || nx > 197 || ny < 3 || ny > 197) break;
-      // Interpola cuadraditos entre paso y paso para que la grieta quede continua, sin huecos.
-      const dist = Math.hypot(nx - x, ny - y);
-      const count = Math.max(1, Math.ceil(dist / 1.4));
-      for (let k = 1; k <= count; k++) {
-        pushPx(x + ((nx - x) * k) / count, y + ((ny - y) * k) / count, stage, seedBase + s * 13 + k * 3);
-      }
-      x = nx;
-      y = ny;
-    }
-  }
-  for (let b = 0; b < 9; b++) {
-    const ang = (b / 9) * Math.PI * 2 + (f(b * 3 + 1) - 0.5) * 0.5;
-    walk(100, 100, ang, 44, Math.floor(f(b * 5 + 2) * 2), b * 1000);
-  }
-  return pxs;
-}
-
-const CRACKS = makeCracks();
 
 /* Tiles/chunks en los que se parte la pantalla al romperse (como un bloque de Minecraft, desde el centro). */
 const TILE_COLS = 12;
@@ -285,11 +218,14 @@ export function Intro() {
         aria-label="Picar el bloque de tierra para entrar"
       >
         <span className="intro-dirt-bg" style={{ filter: `brightness(${brightness})` }} aria-hidden="true" />
-        <svg className="intro-cracks-full" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          {CRACKS.filter((s) => stage >= s.stage).map((s, i) => (
-            <rect key={i} x={s.x - 0.6} y={s.y - 0.6} width={1.9} height={1.9} fill={s.fill} />
-          ))}
-        </svg>
+        {stage > 0 && !broken ? (
+          <img
+            className="intro-crack-img"
+            src={`/textures/cracks/destroy_stage_${Math.min(MAX_STAGE - 1, stage - 1)}.png`}
+            alt=""
+            aria-hidden="true"
+          />
+        ) : null}
         <span className="intro-tiles" aria-hidden="true">
           {TILES.map((t) => (
             <span

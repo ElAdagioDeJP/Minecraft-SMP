@@ -646,7 +646,12 @@ code, kbd { font-family: var(--font-geist-mono), ui-monospace, Consolas, monospa
   100% { transform: translate(var(--tx, 40px), var(--ty, 120px)) rotate(var(--rot, 90deg)) scale(0.6); opacity: 0; }
 }
 /* Al romperse, la pantalla se parte en tiles que caen desde el centro hacia afuera (como un bloque en Minecraft) */
-.intro-cracks-full { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.intro-crack-img {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: clamp(220px, 34vw, 384px); height: clamp(220px, 34vw, 384px);
+  object-fit: fill; image-rendering: pixelated; z-index: 2; pointer-events: none;
+  opacity: 0.95; filter: brightness(0.94) contrast(1.05);
+}
 .intro-tiles {
   position: absolute; inset: 0; z-index: 4; pointer-events: none;
   display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(7, 1fr);
