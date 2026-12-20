@@ -1,0 +1,86 @@
+/* ============================================================
+   Navbar: marca, enlaces y menu movil
+   ============================================================ */
+.site-header {
+  background: oklch(0.141 0.005 285.823 / 90%);
+  box-shadow: 0 6px 22px -14px rgba(0, 0, 0, 0.7);
+}
+.site-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, #f6c445 0 33%, #2563eb 33% 66%, #dc2626 66% 100%);
+  opacity: 0.55;
+}
+.header-inner { gap: 0.85rem; }
+.brand { gap: 0.65rem; }
+.brand-logo {
+  border: 1px solid oklch(0.83 0.12 80 / 32%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border-radius: 9px;
+}
+.brand-name { display: flex; flex-direction: column; line-height: 1.05; font-size: 0.96rem; letter-spacing: -0.01em; }
+.brand-title { display: block; white-space: nowrap; font-weight: 650; }
+.brand-sub {
+  display: block; margin-top: 4px; white-space: nowrap;
+  font-family: var(--font-geist-mono), monospace; font-size: 0.56rem; font-weight: 700;
+  letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted-foreground);
+}
+.brand-badge { margin-left: 0.15rem; font-family: var(--font-geist-mono), monospace; font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.52rem; border-radius: 5px; background: oklch(1 0 0 / 4%); }
+.main-nav { gap: 0.15rem; }
+.main-nav a { position: relative; padding: 0.5rem 0.72rem; border-radius: 7px; }
+.main-nav a::after {
+  content: ""; position: absolute; left: 0.72rem; right: 0.72rem; bottom: 0.24rem; height: 2px;
+  background: #f6c445; border-radius: 999px; transform: scaleX(0); transform-origin: left;
+  transition: transform 0.18s ease;
+}
+.main-nav a:hover::after { transform: scaleX(1); }
+.main-nav a:hover { color: var(--foreground); background: oklch(1 0 0 / 5%); }
+.header-cta { height: 2.2rem; padding: 0 0.95rem; border-radius: 6px; }
+.nav-toggle {
+  width: 2.5rem; height: 2.5rem; padding: 0;
+  border: 1px solid oklch(1 0 0 / 16%); background: oklch(1 0 0 / 4%);
+  border-radius: 9px; color: var(--foreground);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.nav-toggle:hover { background: oklch(1 0 0 / 9%); border-color: oklch(0.83 0.12 80 / 40%); }
+.nav-toggle[aria-expanded="true"] { background: oklch(0.83 0.12 80 / 12%); border-color: oklch(0.83 0.12 80 / 50%); color: #f6c445; }
+
+.mobile-nav {
+  border-top: 1px solid oklch(1 0 0 / 10%);
+  background: linear-gradient(180deg, oklch(0.18 0.006 286) 0%, oklch(0.145 0.005 285.823) 100%);
+  padding: 0.45rem 0 1.15rem;
+  box-shadow: 0 18px 34px -16px rgba(0, 0, 0, 0.7);
+  animation: mnav-in 0.18s ease-out both;
+}
+@keyframes mnav-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mobile-nav nav { counter-reset: mnav; }
+.mobile-nav a:not(.btn) {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.72rem 0.15rem; border-bottom: 1px solid oklch(1 0 0 / 7%);
+  font-size: 0.92rem;
+}
+.mobile-nav a:not(.btn)::before {
+  counter-increment: mnav; content: "0" counter(mnav);
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.55rem; height: 1.55rem; border-radius: 5px;
+  background: oklch(1 0 0 / 5%); border: 1px solid var(--border);
+  font-family: var(--font-geist-mono), monospace; font-size: 0.61rem; font-weight: 700; color: #f6c445;
+}
+.mobile-nav a:not(.btn):hover, .mobile-nav a:not(.btn):active { color: #f6c445; }
+.mobile-nav .btn { margin-top: 0.95rem; height: 2.65rem; font-size: 0.92rem; border-radius: 7px; }
+
+@media (max-width: 900px) {
+  .brand-badge { display: none; }
+  .brand-sub { font-size: 0.52rem; }
+  .header-actions { margin-left: auto; }
+}
+@media (max-width: 420px) {
+  .header-inner { gap: 0.5rem; }
+  .brand { gap: 0.55rem; }
+  .brand-name { font-size: 0.9rem; }
+  .brand-logo { width: 2.35rem; height: 2.35rem; }
+  .brand-sub { font-size: 0.48rem; letter-spacing: 0.08em; }
+  .nav-toggle { width: 2.35rem; height: 2.35rem; }
+}

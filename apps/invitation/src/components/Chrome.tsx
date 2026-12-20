@@ -51,9 +51,12 @@ export function SiteHeader() {
             <img src="/images/logo-shield.webp" alt="" width={40} height={40} />
           </span>
           <span className="brand-name">
-            Venecoland <span className="brand-muted">Remaster</span>
+            <span className="brand-title">
+              Venecoland <span className="brand-muted">Remaster</span>
+            </span>
+            <span className="brand-sub">SMP vanilla · 26.4</span>
           </span>
-          <span className="badge badge-outline">Invitación</span>
+          <span className="badge badge-outline brand-badge">Invitación</span>
         </a>
         <nav className="main-nav" aria-label="Principal">
           {NAV.map((item) => (
