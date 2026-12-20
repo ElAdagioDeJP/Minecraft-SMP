@@ -13,18 +13,6 @@ function Frames() {
   );
 }
 
-function GroundActor({ cls }: { cls: string }) {
-  return (
-    <span className={`safari-actor ${cls}`}>
-      <span className="safari-facing">
-        <span className="safari-sprite">
-          <Frames />
-        </span>
-      </span>
-    </span>
-  );
-}
-
 function MonkeyActor({ cls }: { cls: string }) {
   return (
     <span className={`safari-actor ${cls}`}>
@@ -66,13 +54,6 @@ export function PixelSafari() {
         <span className="safari-vine safari-vine--4" />
       </div>
 
-      <div className="safari-lane safari-lane--ground">
-        <GroundActor cls="safari-actor--capy-b" />
-        <GroundActor cls="safari-actor--baby-b" />
-        <GroundActor cls="safari-actor--capy-a" />
-        <GroundActor cls="safari-actor--baby-a" />
-      </div>
-
       <div className="safari-lane safari-lane--air">
         <MonkeyActor cls="safari-actor--monkey-b" />
         <MonkeyActor cls="safari-actor--monkey-a" />
@@ -82,10 +63,7 @@ export function PixelSafari() {
       <div className="safari-canopy" />
 
       <div className="safari-still">
-        <span className="safari-still-actor safari-still__capy">
-          <span className="safari-sprite"><Frames /></span>
-        </span>
-        <span className="safari-still-actor safari-still__baby">
+        <span className="safari-still-actor safari-still__monkey-a">
           <span className="safari-sprite"><Frames /></span>
         </span>
         <span className="safari-still-actor safari-still__monkey">

@@ -1,4 +1,4 @@
-"""Genera los sprites pixel-art de los divisores (safari y grove).
+"""Genera los sprites pixel-art de los divisores (safari y diorama Minecraft).
 
 Uso: python scripts/build_pixel_art.py
 Salida: public/images/safari/*.webp y public/images/grove/*.webp
@@ -81,14 +81,35 @@ class Canvas:
                 err += dx
                 y += sy
 
-    def map(self, rows: list[str], palette: dict[str, str], ox: int = 0, oy: int = 0, flip: bool = False):
+    def map(
+        self,
+        rows: list[str],
+        palette: dict[str, str],
+        ox: int = 0,
+        oy: int = 0,
+        scale: int = 1,
+        flip: bool = False,
+    ):
         for j, row in enumerate(rows):
             cols = list(row)
             if flip:
                 cols = cols[::-1]
             for i, ch in enumerate(cols):
                 if ch in palette:
-                    self.px(ox + i, oy + j, palette[ch])
+                    col = palette[ch]
+                    if scale == 1:
+                        self.px(ox + i, oy + j, col)
+                    else:
+                        self.rect(
+                            ox + i * scale,
+                            oy + j * scale,
+                            ox + (i + 1) * scale - 1,
+                            oy + (j + 1) * scale - 1,
+                            col,
+                        )
+
+    def blit(self, other: "Canvas", ox: int = 0, oy: int = 0):
+        self.img.alpha_composite(other.img, (ox, oy))
 
     def flip_x(self) -> "Canvas":
         out = Canvas(self.w, self.h)
@@ -112,210 +133,31 @@ def sheet(frames: list[Canvas]) -> Canvas:
 
 
 # ---------------------------------------------------------------------------
-# SAFARI
+# SAFARI (solo monos y lianas colgando de la copa)
 # ---------------------------------------------------------------------------
 
 SAF = {
-    "o": "#2a1a10", "d": "#5b3a22", "m": "#8a5a32", "l": "#b98246", "h": "#d9aa68",
-    "r": "#e2b35c", "e": "#1b0f08",
-    "O": "#f97316", "Y": "#fdba74", "N": "#7c2d12", "G": "#65a30d", "g": "#3f6212",
-    "K": "#3f2a12",
     "wo": "#2b160a", "wd": "#6b3f1d", "wm": "#9a5f2c", "wl": "#d7a36a", "wh": "#f0c995",
     "bd": "#f59e0b", "by": "#fde68a",
     "v1": "#2f5d34", "v2": "#4f8a4a", "v3": "#86b85a",
 }
 
 
-def draw_orange(c: Canvas, x: int, y: int, small: bool = False):
-    if not small:
-        # 4x4 fruit + leaf/stem, drawn around top-left (x,y)
-        c.rect(x, y, x + 3, y + 3, SAF["N"])
-        c.px(x + 1, y + 1, SAF["Y"])
-        c.px(x + 2, y + 1, SAF["O"])
-        c.px(x + 1, y + 2, SAF["O"])
-        c.px(x + 2, y + 2, SAF["O"])
-        c.px(x + 3, y + 2, SAF["N"])
-        c.px(x + 1, y, SAF["g"])
-        c.px(x + 2, y, SAF["G"])
-        c.px(x + 3, y, SAF["g"])
-        c.px(x + 2, y - 1, SAF["K"])
-    else:
-        c.rect(x, y, x + 2, y + 2, SAF["N"])
-        c.px(x + 1, y + 1, SAF["O"])
-        c.px(x + 1, y, SAF["G"])
-        c.px(x + 2, y, SAF["g"])
-
-
-def capybara_frame(frame: int, baby: bool = False) -> Canvas:
-    pal = {
-        "edge": "#6b3a14", "dark": "#8f5320", "base": "#c97922", "mid": "#d98b2f",
-        "light": "#eda94a", "rim": "#f5c36a",
-        "face": "#6f6258", "face_l": "#8b7c6f", "face_d": "#4a423d",
-        "nose": "#332d29", "hoof": "#3f3833", "hoof_d": "#2a2521",
-        "far": "#9c5c1e", "far_d": "#7d4818",
-    }
-    if not baby:
-        c = Canvas(36, 20)
-        bob = 1 if frame in (1, 3) else 0
-        far_legs = [(7, 0), (21, 0)]
-        near_legs = [(12, 0), (25, 0)]
-        if frame == 0:
-            far_legs = [(6, 0), (22, 0)]; near_legs = [(13, 0), (24, 0)]
-        elif frame == 1:
-            far_legs = [(7, 0), (21, 1)]; near_legs = [(12, 0), (25, 1)]
-        elif frame == 2:
-            far_legs = [(8, 0), (20, 0)]; near_legs = [(11, 0), (26, 0)]
-        else:
-            far_legs = [(7, 1), (21, 0)]; near_legs = [(12, 1), (25, 0)]
-
-        def leg(x, lift, far=False):
-            top = 14
-            bot = 18 - lift
-            edge = pal["far_d"] if far else pal["edge"]
-            body = pal["far"] if far else pal["mid"]
-            dark = pal["far_d"] if far else pal["dark"]
-            c.rect(x, top, x + 2, bot, edge)
-            c.rect(x + (0 if far else 1), top, x + 2, bot - 1, body)
-            c.vline(x + (1 if far else 2), top, bot - 1, dark)
-            c.hline(x, x + 2, bot, pal["hoof_d"] if far else pal["hoof"])
-        for x, lift in far_legs:
-            leg(x - 1, lift, True)
-        for x, lift in near_legs:
-            leg(x, lift, False)
-
-        y0 = 5 + bob
-        # cuerpo bloque con esquinas suaves (sin contorno negro grueso)
-        c.rect(7, y0, 23, y0, pal["edge"])
-        c.rect(5, y0 + 1, 25, y0 + 1, pal["edge"])
-        c.rect(4, y0 + 2, 26, y0 + 2, pal["edge"])
-        c.rect(3, y0 + 3, 27, y0 + 7, pal["edge"])
-        c.rect(4, y0 + 8, 26, y0 + 8, pal["edge"])
-        c.rect(5, y0 + 9, 25, y0 + 9, pal["edge"])
-        c.rect(7, y0 + 10, 23, y0 + 10, pal["edge"])
-        c.rect(6, y0 + 1, 24, y0 + 9, pal["base"])
-        c.rect(5, y0 + 3, 25, y0 + 7, pal["mid"])
-        c.rect(7, y0 + 1, 22, y0 + 2, pal["light"])
-        c.rect(9, y0 + 1, 19, y0 + 1, pal["rim"])
-        c.rect(6, y0 + 8, 24, y0 + 9, pal["dark"])
-        c.rect(8, y0 + 7, 23, y0 + 8, pal["base"])
-        for yy in range(y0 + 2, y0 + 9):
-            for xx in range(5, 26):
-                n = noise2(xx, yy, 77)
-                if n > 0.78:
-                    c.px(xx, yy, pal["light"])
-                elif n < 0.18:
-                    c.px(xx, yy, pal["dark"])
-        c.vline(4, y0 + 3, y0 + 7, pal["dark"])
-        c.px(5, y0 + 3, pal["dark"]); c.px(5, y0 + 6, pal["dark"])
-
-        # cabeza voxel: naranja atras, hocico gris marengo al frente
-        hy = 4 + bob
-        c.rect(26, hy, 33, hy, pal["edge"])
-        c.rect(25, hy + 1, 34, hy + 1, pal["edge"])
-        c.rect(24, hy + 2, 35, hy + 10, pal["edge"])
-        c.rect(25, hy + 11, 34, hy + 11, pal["edge"])
-        c.rect(26, hy + 12, 33, hy + 12, pal["edge"])
-        c.rect(26, hy + 1, 32, hy + 2, pal["light"])
-        c.rect(25, hy + 2, 31, hy + 10, pal["mid"])
-        c.rect(26, hy + 2, 29, hy + 4, pal["light"])
-        for yy in range(hy + 3, hy + 10):
-            for xx in range(25, 31):
-                n = noise2(xx, yy, 79)
-                if n > 0.8: c.px(xx, yy, pal["light"])
-                elif n < 0.2: c.px(xx, yy, pal["dark"])
-        c.rect(30, hy + 2, 34, hy + 10, pal["face"])
-        c.rect(31, hy + 2, 34, hy + 4, pal["face_l"])
-        c.rect(33, hy + 4, 34, hy + 10, pal["face_d"])
-        c.rect(31, hy + 7, 34, hy + 10, pal["face_d"])
-        c.rect(32, hy + 8, 34, hy + 10, pal["face"])
-        c.rect(33, hy + 8, 34, hy + 9, pal["nose"])
-        c.hline(31, 34, hy + 11, pal["face_d"])
-        c.rect(30, hy + 4, 31, hy + 5, pal["nose"])
-        c.px(30, hy + 4, "#ffffff")
-        # orejas bloque oscuras
-        c.rect(25, hy, 27, hy + 1, pal["nose"])
-        c.px(26, hy + 1, pal["face"])
-        c.rect(28, hy - 1, 29, hy, pal["nose"])
-        for xx, yy in [(8, y0 + 1), (15, y0 + 1), (21, y0 + 1)]:
-            c.px(xx, yy, pal["rim"])
-        return c
-
-    # bebe 22x14
-    c = Canvas(22, 14)
-    bob = 1 if frame in (1, 3) else 0
-    far_legs = [(3, 0), (12, 0)]
-    near_legs = [(6, 0), (15, 0)]
-    if frame == 0:
-        far_legs = [(2, 0), (13, 0)]; near_legs = [(7, 0), (14, 0)]
-    elif frame == 1:
-        far_legs = [(3, 0), (12, 1)]; near_legs = [(6, 0), (15, 1)]
-    elif frame == 2:
-        far_legs = [(4, 0), (11, 0)]; near_legs = [(5, 0), (16, 0)]
-    else:
-        far_legs = [(3, 1), (12, 0)]; near_legs = [(6, 1), (15, 0)]
-
-    def leg(x, lift, far=False):
-        top = 9
-        bot = 12 - lift
-        edge = pal["far_d"] if far else pal["edge"]
-        body = pal["far"] if far else pal["mid"]
-        c.rect(x, top, x + 1, bot, edge)
-        c.vline(x, top, bot - 1, body)
-        c.hline(x, x + 1, bot, pal["hoof"])
-    for x, lift in far_legs:
-        leg(x, lift, True)
-    for x, lift in near_legs:
-        leg(x, lift, False)
-    y0 = 3 + bob
-    c.rect(5, y0, 13, y0, pal["edge"])
-    c.rect(3, y0 + 1, 15, y0 + 5, pal["edge"])
-    c.rect(4, y0 + 6, 14, y0 + 6, pal["edge"])
-    c.rect(5, y0 + 7, 13, y0 + 7, pal["edge"])
-    c.rect(5, y0 + 1, 13, y0 + 6, pal["base"])
-    c.rect(4, y0 + 2, 14, y0 + 5, pal["mid"])
-    c.rect(6, y0 + 1, 11, y0 + 2, pal["light"])
-    c.rect(4, y0 + 5, 14, y0 + 6, pal["dark"])
-    for yy in range(y0 + 2, y0 + 6):
-        for xx in range(5, 14):
-            n = noise2(xx, yy, 78)
-            if n > 0.8: c.px(xx, yy, pal["light"])
-            elif n < 0.2: c.px(xx, yy, pal["dark"])
-    hy = 3 + bob
-    c.rect(14, hy, 19, hy, pal["edge"])
-    c.rect(13, hy + 1, 20, hy + 8, pal["edge"])
-    c.rect(14, hy + 9, 19, hy + 9, pal["edge"])
-    c.rect(14, hy + 1, 19, hy + 8, pal["mid"])
-    c.rect(14, hy + 1, 18, hy + 3, pal["light"])
-    c.rect(16, hy + 2, 20, hy + 8, pal["face"])
-    c.rect(17, hy + 2, 20, hy + 4, pal["face_l"])
-    c.rect(19, hy + 4, 20, hy + 8, pal["face_d"])
-    c.rect(19, hy + 6, 20, hy + 8, pal["nose"])
-    c.rect(16, hy + 4, 17, hy + 5, pal["nose"])
-    c.px(16, hy + 4, "#ffffff")
-    c.rect(14, hy - 1, 15, hy, pal["nose"])
-    return c
-
-
 def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
     if not juvenile:
         c = Canvas(28, 32)
-        # short vine + hands anchor (hidden under canopy)
         c.vline(13, 0, 8, SAF["v1"])
         c.vline(14, 0, 8, SAF["v2"])
         c.px(15, 3, SAF["v3"])
         c.px(12, 5, SAF["v2"])
-        # hand heights per frame (left hand x=11, right hand x=16)
         hand_l = [8, 9, 10, 9][frame]
         hand_r = [10, 9, 8, 9][frame]
-        # arms: shoulder left ~ (11,14), right ~ (16,14)
         c.line(11, 14, 11, hand_l, SAF["wo"], 2)
         c.line(12, 14, 11, hand_l, SAF["wd"], 1)
         c.line(16, 14, 16, hand_r, SAF["wo"], 2)
         c.line(15, 14, 16, hand_r, SAF["wd"], 1)
-        # hands
         c.px(10, hand_l, SAF["wo"]); c.px(11, hand_l, SAF["wh"]); c.px(12, hand_l, SAF["wo"])
         c.px(15, hand_r, SAF["wo"]); c.px(16, hand_r, SAF["wh"]); c.px(17, hand_r, SAF["wo"])
-        # tail (behind body)
         tail_paths = {
             0: [(9, 20), (6, 21), (4, 24), (5, 27), (8, 28)],
             1: [(9, 20), (6, 21), (4, 23), (4, 26), (7, 28)],
@@ -327,7 +169,6 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
             c.line(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1], SAF["wo"], 2)
         for i in range(len(path) - 1):
             c.line(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1], SAF["wm"], 1)
-        # legs
         leg_dx = [0, 1, 0, -1][frame]
         for lx, col in [(11, SAF["wd"]), (15, SAF["wm"])]:
             c.rect(lx - 1, 21, lx + 2, 27, SAF["wo"])
@@ -335,7 +176,6 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
             c.hline(lx, lx + 2, 27, SAF["wo"])
             c.px(lx, 26, SAF["wh"]); c.px(lx + 1, 26, SAF["wh"])
         c.vline(11 - leg_dx, 22, 26, SAF["wo"])
-        # body
         c.rect(9, 14, 18, 14, SAF["wo"])
         c.rect(8, 15, 19, 15, SAF["wo"])
         c.rect(8, 16, 19, 21, SAF["wo"])
@@ -345,7 +185,6 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
         c.rect(12, 16, 16, 21, SAF["wl"])
         c.rect(12, 19, 16, 22, SAF["wh"])
         c.rect(9, 16, 10, 21, SAF["wd"])
-        # head overlaps top of body
         c.rect(11, 9, 18, 9, SAF["wo"])
         c.rect(10, 10, 19, 10, SAF["wo"])
         c.rect(9, 11, 20, 15, SAF["wo"])
@@ -354,24 +193,18 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
         c.rect(11, 10, 18, 16, SAF["wm"])
         c.rect(12, 12, 17, 16, SAF["wl"])
         c.rect(13, 13, 16, 16, SAF["wh"])
-        # ears
         c.px(8, 13, SAF["wo"]); c.px(8, 14, SAF["wo"]); c.px(9, 13, SAF["wd"])
         c.px(21, 13, SAF["wo"]); c.px(21, 14, SAF["wo"]); c.px(20, 13, SAF["wd"])
-        # bandana on forehead
         c.rect(10, 11, 19, 12, SAF["bd"])
         c.px(13, 11, SAF["by"]); c.px(14, 11, SAF["by"])
         c.px(10, 12, SAF["bd"]); c.px(19, 12, SAF["bd"])
-        # bandana tails
         c.px(8, 12, SAF["bd"]); c.px(7, 13, SAF["bd"]); c.px(7, 14, "#b45309")
-        # eyes
         c.px(13, 13, SAF["wo"]); c.px(13, 14, SAF["wo"])
         c.px(17, 13, SAF["wo"]); c.px(17, 14, SAF["wo"])
         c.px(16, 13, SAF["wl"])
-        # hair tuft on head
         c.px(12, 9, SAF["wd"]); c.px(15, 9, SAF["wd"]); c.px(13, 10, SAF["wd"])
         return c
 
-    # juvenile 22x26 (smaller, lighter fur)
     c = Canvas(22, 26)
     c.vline(10, 0, 7, SAF["v1"])
     c.vline(11, 0, 7, SAF["v2"])
@@ -384,7 +217,6 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
     c.line(12, 12, 13, hand_r, SAF["wl"], 1)
     c.px(8, hand_l, SAF["wo"]); c.px(9, hand_l, SAF["wh"])
     c.px(12, hand_r, SAF["wo"]); c.px(13, hand_r, SAF["wh"])
-    # tail
     tails = [
         [(8, 17), (6, 18), (4, 20), (5, 23)],
         [(8, 17), (6, 19), (5, 21), (6, 23)],
@@ -396,13 +228,11 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
         c.line(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1], SAF["wo"], 2)
     for i in range(len(path) - 1):
         c.line(path[i][0], path[i][1], path[i + 1][0], path[i + 1][1], SAF["wm"], 1)
-    # legs
     for lx in (9, 12):
         c.rect(lx - 1, 18, lx + 1, 23, SAF["wo"])
         c.vline(lx, 18, 22, SAF["wm"] if lx == 12 else SAF["wd"])
         c.hline(lx - 1, lx + 1, 23, SAF["wo"])
         c.px(lx, 22, SAF["wh"])
-    # body
     c.rect(7, 12, 15, 12, SAF["wo"])
     c.rect(6, 13, 16, 18, SAF["wo"])
     c.rect(7, 19, 15, 19, SAF["wo"])
@@ -410,7 +240,6 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
     c.rect(9, 14, 13, 18, SAF["wl"])
     c.rect(9, 16, 13, 19, SAF["wh"])
     c.rect(7, 14, 8, 18, SAF["wd"])
-    # head bigger
     c.rect(8, 8, 14, 8, SAF["wo"])
     c.rect(7, 9, 15, 14, SAF["wo"])
     c.rect(8, 15, 14, 15, SAF["wo"])
@@ -428,12 +257,9 @@ def monkey_frame(frame: int, juvenile: bool = False) -> Canvas:
 
 
 def generate_safari():
-    sheet([capybara_frame(i) for i in range(4)]).save(SAFARI / "capy-adult.webp")
-    sheet([capybara_frame(i, baby=True) for i in range(4)]).save(SAFARI / "capy-baby.webp")
     sheet([monkey_frame(i) for i in range(4)]).save(SAFARI / "monkey-adult.webp")
     sheet([monkey_frame(i, juvenile=True) for i in range(4)]).save(SAFARI / "monkey-juvenile.webp")
 
-    # vine-a 6x22
     for name, w, h, bends in [("vine-a", 6, 22, 1), ("vine-b", 8, 28, 2)]:
         c = Canvas(w, h)
         cx = w // 2
@@ -449,726 +275,784 @@ def generate_safari():
                 c.px(x - 2, y, SAF["v1"])
         c.save(SAFARI / f"{name}.webp")
 
-    def noise(x: int, y: int, seed: int = 0) -> float:
-        v = math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453
-        return v - math.floor(v)
-
-    # canopy-rail 160x10 seamless: superficie de copa para capibaras + follaje colgante
     c = Canvas(160, 10)
     deep, dark, mid, hi, fleck = "#12251d", "#1d3b2b", "#2f5d3a", "#4f8a4a", "#86b85a"
     for x in range(160):
-        n0 = noise(x, 0, 1)
+        n0 = noise2(x, 0, 1)
         c.px(x, 0, hi if n0 > 0.82 else (mid if n0 > 0.28 else dark))
-        c.px(x, 1, mid if noise(x, 1, 2) > 0.45 else dark)
+        c.px(x, 1, mid if noise2(x, 1, 2) > 0.45 else dark)
         for y in range(2, 7):
-            col = deep if noise(x, y, 3) > 0.52 else dark
-            if noise(x // 2, y // 2, 4) > 0.7:
+            col = deep if noise2(x, y, 3) > 0.52 else dark
+            if noise2(x // 2, y // 2, 4) > 0.7:
                 col = mid
-            if noise(x, y, 5) > 0.94:
+            if noise2(x, y, 5) > 0.94:
                 col = hi
             c.px(x, y, col)
-        seg = 2 + (1 if noise(x // 2, 0, 6) > 0.45 else 0) + (1 if (x // 4) % 3 == 0 else 0)
+        seg = 2 + (1 if noise2(x // 2, 0, 6) > 0.45 else 0) + (1 if (x // 4) % 3 == 0 else 0)
         for y in range(6, min(10, 6 + seg)):
-            col = deep if noise(x, y, 7) > 0.5 else dark
-            if y == min(9, 6 + seg - 1) and noise(x, y, 8) > 0.6:
+            col = deep if noise2(x, y, 7) > 0.5 else dark
+            if y == min(9, 6 + seg - 1) and noise2(x, y, 8) > 0.6:
                 col = hi
             c.px(x, y, col)
-        if noise(x, 3, 9) > 0.95:
+        if noise2(x, 3, 9) > 0.95:
             c.px(x, 3, fleck)
     c.save(SAFARI / "canopy-rail.webp")
 
-    # preview
-    preview = Image.new("RGBA", (700, 380), (17, 17, 19, 255))
-    x = 10
-    for name in ["capy-adult", "capy-baby", "monkey-adult", "monkey-juvenile"]:
-        im = Image.open(SAFARI / f"{name}.webp")
-        im = im.resize((im.width * 3, im.height * 3), Image.Resampling.NEAREST)
-        preview.paste(im, (x, 10), im)
-        x += im.width + 10
-    prev_path = Path(r"C:\Users\juanr\AppData\Local\Temp\opencode\safari_preview.png")
-    preview.save(prev_path)
-
 
 # ---------------------------------------------------------------------------
-# GROVE
+# GROVE: Reinterpretacion 1:1 de Minecraft "Play With Friends Online" + Capibaras
+#
+# Sistema de dos escalas identico al key-art oficial de Mojang (168x90 logicos):
+#   - Plano medio (izquierda): 1x1 px logico (bloques de 8x8), paleta fria atmosferica.
+#   - Primer plano (derecha/base): 2x2 px logico (bloques de 16x16), paleta calida vibrante.
+#   - Cielo en 3 bandas planas (#a6cdff / #8dc0ff / #75b2ff), dejando 8u transparentes arriba
+#     para que la copa del roble gigante sobresalga del horizonte.
 # ---------------------------------------------------------------------------
 
-GR = {
-    "ink": "#17120E", "ink2": "#2B211B",
-    "skin_s": "#B77E59", "skin": "#D9A377", "skin_l": "#F2C9A0", "blush": "#E58D7B",
-    "g1": "#294B20", "g2": "#3E6E2C", "g3": "#5A963C", "g4": "#78B852", "g5": "#A6D96A",
-    "d1": "#3C271B", "d2": "#553624", "d3": "#704A32", "d4": "#8C6243", "stone": "#9B9185",
-    "r1": "#2E1F16", "r2": "#463022", "r3": "#624530", "r4": "#866145",
-    "l1": "#17331D", "l2": "#285228", "l3": "#3C7A33", "l4": "#57A142", "l5": "#86C957",
-    "bark1": "#4A3120", "bark2": "#6D4B2E", "bark3": "#946B43", "cut1": "#D6AA6F", "cut2": "#F1D8A8",
-    "zh": "#171617", "zh2": "#242424", "zh3": "#000000", "zcrown": "#050563",
-    "zs": "#F7B694", "zs2": "#EBAD8D", "zs3": "#D69E80", "zhi": "#FFBC99",
-    "zi": "#2229B1", "zin": "#151D63", "zw": "#FDFFFB",
-    "zb": "#1936D7", "zb2": "#1B0AFF", "zk": "#020500",
-    "zL": "#6F7FD8", "zv": "#5C49EE", "zP": "#3F2CD8", "zd": "#20109E", "zc": "#3C52CD",
-    "zsleeve": "#101010", "zsleeve2": "#1B1B1B", "zblack": "#000000",
-    "zpant": "#080808", "zpant2": "#1F1F1F", "zbelt": "#1936D7", "zshoe": "#2D28D1", "zshoe2": "#2521AD",
-    "zear": "#2E35FF", "zear2": "#1B0AFF",
-    "steel": "#87919D", "steel2": "#C9D1D9", "steel3": "#F5F8FB", "wood": "#5A3A20", "wood2": "#8A5A34",
+BLOCK_8X8 = [
+    "ABCCBDCE",
+    "FGFACFAF",
+    "HFIFFIFJ",
+    "JHJHKJHK",
+    "JFIIJJJH",
+    "IHJKHJIH",
+    "FHFHIHHJ",
+    "HJHJJFJI",
+]
+
+FG_BLOCK_PAL = {
+    "A": "#61a137", "B": "#73b349", "C": "#6aaa40", "D": "#509026", "E": "#83b253", "G": "#5f9f35",
+    "F": "#593d29", "H": "#79553a", "I": "#b9855c", "J": "#966c4a", "K": "#745844",
 }
 
-G = Canvas  # shorthand
+MG_BLOCK_PAL = {
+    "A": "#62a256", "B": "#72b265", "C": "#6aaa5d", "D": "#539448", "E": "#7fb16d", "G": "#60a054",
+    "F": "#5b4e4a", "H": "#776258", "I": "#ad8a75", "J": "#8f7566", "K": "#736561",
+}
+
+MG_DIRT_ONLY = [
+    "HFIFFIFJ",
+    "JHJHKJHK",
+    "JFIIJJJH",
+    "IHJKHJIH",
+    "FHFHIHHJ",
+    "HJHJJFJI",
+    "IHFJJHFI",
+    "FJIHKFHJ",
+]
+
+MG_STONE_8X8 = [
+    "ABCCBDAB",
+    "CCDEABCC",
+    "BAACCEBD",
+    "DECBBAAC",
+    "ABDDCEBA",
+    "CCBAADEC",
+    "BDCECBBA",
+    "EAABDDCE",
+]
+MG_STONE_PAL = {
+    "A": "#8a7d7e", "B": "#756d72", "C": "#636169", "D": "#52525d", "E": "#484b58",
+}
+
+
+def draw_block(c: Canvas, ox: int, oy: int, rows: list[str], pal: dict[str, str], scale: int = 1, flip: bool = False):
+    c.map(rows, pal, ox=ox, oy=oy, scale=scale, flip=flip)
+
+
+def build_sun() -> Canvas:
+    """Sol cuadrado iconico 32x32 de Play_With_Friends_Online."""
+    c = Canvas(32, 32)
+    c.rect(0, 0, 31, 31, "#e8d89e")
+    c.rect(4, 4, 27, 27, "#e8e1bc")
+    c.rect(6, 6, 25, 25, "#e8f2ff")
+    return c
+
+
+def build_clouds() -> tuple[Canvas, Canvas]:
+    """Nubes escalonadas planas en #cde3ff como el arte oficial."""
+    ca = Canvas(16, 8)
+    ca.rect(4, 0, 15, 3, "#cde3ff")
+    ca.rect(0, 4, 11, 7, "#cde3ff")
+
+    cb = Canvas(16, 8)
+    cb.rect(4, 0, 15, 3, "#cde3ff")
+    cb.rect(0, 4, 15, 7, "#cde3ff")
+    return ca, cb
+
+
+def build_horizon_hills() -> Canvas:
+    """Silueta voxel de colinas/arboles lejanos en #6aa7f5 y #5393e4 (128x36 seamless)."""
+    c = Canvas(128, 36)
+    far_h = [
+        10, 10, 14, 14, 18, 18, 18, 14, 10, 10, 6, 6, 10, 16, 20, 20,
+        16, 16, 10, 10, 14, 22, 22, 18, 14, 8, 8, 14, 18, 18, 14, 10,
+    ]
+    for i, h in enumerate(far_h):
+        c.rect(i * 4, 36 - h, i * 4 + 3, 35, "#6aa7f5")
+    mid_h = [
+        6, 10, 10, 14, 14, 10, 8, 8, 6, 10, 14, 14, 14, 10, 10, 6,
+        10, 12, 16, 16, 12, 12, 8, 8, 12, 16, 16, 12, 10, 6, 6, 8,
+    ]
+    for i, h in enumerate(mid_h):
+        c.rect(i * 4, 36 - h, i * 4 + 3, 35, "#5393e4")
+    return c
+
+
+def build_oak_tree(scale: int) -> Canvas:
+    """Roble Minecraft 1:1 en T cubica con cara derecha sombreada en pizarra.
+    scale=1 -> 36x32 (plano medio frio), scale=2 -> 72x64 (primer plano calido).
+    """
+    w, h = 36 * scale, 32 * scale
+    c = Canvas(w, h)
+
+    if scale == 1:
+        leaf_lit = ["#28825c", "#207668", "#1b7a53", "#14725b", "#136e5f", "#136a5d"]
+        leaf_dark = "#10615d"
+        leaf_shade = ["#324c5e", "#2d4557", "#364f60"]
+        bark_cols = ["#726155", "#6a5a4e", "#5a4e46", "#4b433f"]
+        bark_shade = ["#453a42", "#3d343c", "#4a3e48"]
+    else:
+        leaf_lit = ["#1c7b3e", "#157147", "#136d4c", "#0d7233", "#05683d", "#036342", "#045e40"]
+        leaf_dark = "#005440"
+        leaf_shade = ["#36474b", "#3a4b49", "#314249"]
+        bark_cols = ["#795c39", "#735436", "#6a4b2e", "#583d24", "#46301c"]
+        bark_shade = ["#452a26", "#3f2520", "#351f18", "#2a1814"]
+
+    def put(gx: int, gy: int, col: str):
+        c.rect(gx * scale, gy * scale, (gx + 1) * scale - 1, (gy + 1) * scale - 1, col)
+
+    # Tronco: gx=12..23 (12 texels), gy=16..31 (16 texels)
+    for gy in range(16, 32):
+        for gx in range(12, 24):
+            nv = noise2(gx, gy // 3, 21 + scale)
+            if gx >= 20:
+                col = bark_shade[int(nv * len(bark_shade)) % len(bark_shade)]
+            else:
+                col = bark_cols[int(nv * len(bark_cols)) % len(bark_cols)]
+                if gy == 16:
+                    col = bark_shade[0]
+            put(gx, gy, col)
+
+    # Copa superior: gx=8..27 (20 texels), gy=0..7 (8 texels), cara derecha sombreada 3 texels
+    for gy in range(0, 8):
+        for gx in range(8, 28):
+            n = noise2(gx, gy, 31 + scale)
+            if gx >= 25:
+                col = leaf_shade[int(n * len(leaf_shade)) % len(leaf_shade)]
+            else:
+                col = leaf_lit[int(n * len(leaf_lit)) % len(leaf_lit)]
+                if (gx + gy) % 5 == 0 and n < 0.35:
+                    col = leaf_dark
+            put(gx, gy, col)
+
+    # Copa inferior: gx=0..35 (36 texels), gy=8..15 (8 texels), cara derecha sombreada 3 texels
+    for gy in range(8, 16):
+        for gx in range(0, 36):
+            n = noise2(gx, gy, 41 + scale)
+            if gx >= 33:
+                col = leaf_shade[int(n * len(leaf_shade)) % len(leaf_shade)]
+            elif gy == 15 and n < 0.55:
+                col = leaf_dark
+            else:
+                col = leaf_lit[int(n * len(leaf_lit)) % len(leaf_lit)]
+                if n < 0.16:
+                    col = leaf_dark
+            put(gx, gy, col)
+
+    return c
+
+
+def build_fg_terrace_upper() -> Canvas:
+    """Tile 32x26 seamless: bloque superior 16x16 (y=0..15) + borde de tierra inferior (y=16..25)."""
+    c = Canvas(32, 26)
+    draw_block(c, 0, 0, BLOCK_8X8, FG_BLOCK_PAL, scale=2, flip=False)
+    draw_block(c, 16, 0, BLOCK_8X8, FG_BLOCK_PAL, scale=2, flip=True)
+    # Segunda terraza justo debajo (y=16..25, 5 texels de altura visibles)
+    draw_block(c, 0, 16, BLOCK_8X8[:5], FG_BLOCK_PAL, scale=2, flip=True)
+    draw_block(c, 16, 16, BLOCK_8X8[:5], FG_BLOCK_PAL, scale=2, flip=False)
+    return c
+
+
+def build_fg_terrace_lower() -> Canvas:
+    """Tile 32x10 seamless: terraza inferior del primer plano (y=80..89)."""
+    c = Canvas(32, 10)
+    draw_block(c, 0, 0, BLOCK_8X8[:5], FG_BLOCK_PAL, scale=2, flip=False)
+    draw_block(c, 16, 0, BLOCK_8X8[:5], FG_BLOCK_PAL, scale=2, flip=True)
+    return c
+
+
+def build_mg_hill_tile() -> Canvas:
+    """Tile 32x38 seamless para extender la colina izquierda del plano medio en pantallas anchas."""
+    c = Canvas(32, 38)
+    for bx in range(4):
+        flip = (bx % 2 == 1)
+        draw_block(c, bx * 8, 0, BLOCK_8X8, MG_BLOCK_PAL, scale=1, flip=flip)
+        draw_block(c, bx * 8, 8, MG_DIRT_ONLY, MG_BLOCK_PAL, scale=1, flip=not flip)
+        draw_block(c, bx * 8, 16, MG_DIRT_ONLY, MG_BLOCK_PAL, scale=1, flip=flip)
+        draw_block(c, bx * 8, 24, BLOCK_8X8[:6], MG_BLOCK_PAL, scale=1, flip=not flip)
+        draw_block(c, bx * 8, 30, MG_STONE_8X8, MG_STONE_PAL, scale=1, flip=flip)
+    return c
+
+
+def build_mg_cliff_cave() -> Canvas:
+    """Terreno 1:1 izquierdo del plano medio (74x38, de y=52 a y=89) con cueva y roca."""
+    c = Canvas(74, 38)
+    # Nivel superior colina: x=0..34, y=0..7 (logico y=52..59)
+    for bx in range(5):
+        draw_block(c, bx * 8, 0, BLOCK_8X8, MG_BLOCK_PAL, scale=1, flip=(bx % 2 == 1))
+    # Recorte limpio en x=35..39
+    c.rect(35, 0, 39, 7, CLEAR)
+
+    # Nivel cueva: y=8..23 (logico y=60..75)
+    # Pilar izquierdo x=0..10
+    draw_block(c, 0, 8, MG_DIRT_ONLY, MG_BLOCK_PAL, scale=1)
+    draw_block(c, 8, 8, MG_DIRT_ONLY, MG_BLOCK_PAL, scale=1, flip=True)
+    draw_block(c, 0, 16, BLOCK_8X8, MG_BLOCK_PAL, scale=1, flip=True)
+    draw_block(c, 8, 16, BLOCK_8X8, MG_BLOCK_PAL, scale=1)
+    # Pilar derecho de la cueva x=27..34
+    draw_block(c, 27, 8, MG_DIRT_ONLY, MG_BLOCK_PAL, scale=1)
+    draw_block(c, 27, 16, MG_DIRT_ONLY, MG_BLOCK_PAL, scale=1, flip=True)
+
+    # Boca de la cueva 16x16: x=11..26, y=8..23
+    cave_cols = ["#232741", "#282b47", "#2b2f48", "#30314b", "#35354d"]
+    for yy in range(8, 24):
+        for xx in range(11, 27):
+            n = noise2(xx, yy, 91)
+            col = cave_cols[int(n * len(cave_cols)) % len(cave_cols)]
+            c.px(xx, yy, col)
+    # Borde calido superior de la cueva (luz de la antorcha en el dintel)
+    for xx in range(11, 27):
+        c.px(xx, 7, "#b59f71" if noise2(xx, 7, 92) > 0.45 else "#998558")
+        if xx in range(16, 25):
+            c.px(xx, 8, "#413d50" if xx % 2 == 0 else "#333349")
+
+    # Cornisa de pasto a la derecha de la cueva (donde se sienta el capibara y esta el arbol chico):
+    # x=35..66, y=16..23 (logico y=68..75)
+    for bx in range(4):
+        draw_block(c, 35 + bx * 8, 16, BLOCK_8X8, MG_BLOCK_PAL, scale=1, flip=(bx % 2 == 1))
+
+    # Brizna de pasto pixelada junto al tronco del arbol chico (x=51..58, y=12..15)
+    tuft = [
+        "....g...",
+        ".g..g.l.",
+        ".lg.lgl.",
+        "glgglggl",
+    ]
+    c.map(tuft, {"g": "#539448", "l": "#72b265"}, ox=51, oy=12)
+
+    # Terraza baja de pasto/tierra x=0..69, y=24..31 (logico y=76..83)
+    for bx in range(9):
+        draw_block(c, bx * 8, 24, BLOCK_8X8, MG_BLOCK_PAL, scale=1, flip=(bx % 2 == 0))
+    c.rect(70, 24, 73, 31, CLEAR)
+
+    # Estrato de piedra/cobblestone en esquina inferior izquierda x=0..23, y=30..37 (logico y=82..89)
+    for bx in range(3):
+        draw_block(c, bx * 8, 30, MG_STONE_8X8, MG_STONE_PAL, scale=1, flip=(bx % 2 == 1))
+    return c
+
+
+def build_steve_sheet() -> Canvas:
+    """Steve 1:1 en primer plano (22x32, texeles 2x2) visto 3/4 de espaldas, 4 frames sutiles."""
+    base_rows = [
+        "AAABBBBBBBB",
+        "AAABBBBBBBB",
+        "AAABBBBBBBB",
+        "AAABBBBBBBB",
+        "ACABBBBBBBB",
+        "CCABBBBBBBB",
+        "CAABBBBBBBB",
+        "CCCDBBBBBBD",
+        ".FFGHGGGGH.",
+        ".FFGHGGGGH.",
+        ".CCDHGGGGJ.",
+        ".CCDHGGGGJ.",
+        ".CCDKLGGMJ.",
+        "..NNLLLMM..",
+        "..NNLLLMM..",
+        "..OOPPPQQ..",
+    ]
+    pal = {
+        "A": "#4a2b17", "B": "#2b170e", "C": "#b07e64", "D": "#a76a46",
+        "F": "#00afaf", "G": "#1b7370", "H": "#186267", "J": "#9b5635",
+        "K": "#36215e", "L": "#422c68", "M": "#3c2667", "N": "#463aa5",
+        "O": "#6b6b6b", "P": "#4f443a", "Q": "#4b4037",
+    }
+    frames = []
+    for f in range(4):
+        c = Canvas(22, 32)
+        c.map(base_rows, pal, scale=2)
+        # Sutil respiracion en hombros/cabeza en frame 2 (1 px logico)
+        if f == 2:
+            c = Canvas(22, 32)
+            # piernas fijas (filas 13..15 -> y=26..31)
+            c.map(base_rows[13:], pal, ox=0, oy=26, scale=2)
+            # torso y cabeza suben/bajan 1 px logico
+            c.map(base_rows[:13], pal, ox=0, oy=1, scale=2)
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_chicken_sheet() -> Canvas:
+    """Gallina 1:1 en primer plano (16x14, texeles 2x2), 4 frames con cabeceo/picoteo suave."""
+    pal = {
+        "B": "#ecebfa", "C": "#e0ddec", "H": "#cfcae0",
+        "G": "#efd97d", "J": "#e8c669",
+    }
+    f0 = [
+        ".BBCCC..",
+        ".BBCCC..",
+        "GBBCCC..",
+        ".BBBBCCC",
+        ".BBCBCHC",
+        ".BBCBCCC",
+        "...J.J..",
+    ]
+    f1 = [
+        "........",
+        ".BBCCC..",
+        "GBBCCC..",
+        ".BBBBCCC",
+        ".BBCBCHC",
+        ".BBCBCCC",
+        "...J.J..",
+    ]
+    f2 = [
+        ".BBCCC..",
+        ".BBCCC..",
+        "GBBCCC..",
+        ".BBBBCCC",
+        ".BBCBCHC",
+        ".BBCBCCC",
+        "..J..J..",
+    ]
+    frames = []
+    for rows in (f0, f0, f1, f2):
+        c = Canvas(16, 14)
+        c.map(rows, pal, scale=2)
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_crafter_sheet() -> Canvas:
+    """Amiga rubia + mesa de crafteo + pico flotante 1:1 (24x18 plano medio), 4 frames."""
+    # Cuerpo + cabeza + mesa de crafteo (exacto de Play_With_Friends_Online)
+    pal = {
+        "A": "#cea76c", "B": "#dcd88b", "D": "#685c41", "E": "#9aa3b0", "F": "#7e8794",
+        "G": "#b38666", "H": "#dae4f0", "I": "#36655d", "J": "#63493d", "K": "#1d2447",
+        "L": "#2d2e5c", "M": "#9a6853", "N": "#bd956e", "O": "#675e4d", "P": "#ac9778",
+        "Q": "#4e4042", "R": "#724a42", "S": "#433f35", "T": "#363137", "U": "#534b3d",
+        "V": "#5a4645", "W": "#403538", "X": "#3f363a", "Y": "#323431", "Z": "#413871",
+        "a": "#6d4f98", "c": "#131d31", "d": "#c7d1de", "e": "#aab4c0", "f": "#525c69",
+        "g": "#606a78", "h": "#a97f64", "i": "#482834", "j": "#8f5448", "k": "#7c4842",
+    }
+    base = [
+        "AAABBBBBBBB.............",
+        "AAABBBBBAAB.............",
+        "AAABBBBGGGB.............",
+        "AAABGGGGGGB.............",
+        "AAABHIGGHIB.............",
+        "AAABGGGGGGB.............",
+        "AAABGGJJGGB.............",
+        "AAABBGGGGBB.............",
+        ".KKLKMNNLKLMOPPQRQPOSTT.",
+        ".KKLKMNNLKLMOPPPQPPOSUU.",
+        ".KKLKMNNLKLMOVWOXOVOSYS.",
+        "..ZZaaKaa...OVWPQPVOSYU.",
+        "..ccLLKLL...dddeQddOSfU.",
+        "..ccKKKKK...dVWOXddOSgS.",
+        "..MMGGGhh...OPPPQddOSgU.",
+        "..iijjjkk...OPPPQPPOSUU.",
+    ]
+    pickaxe = [
+        "....D....",
+        ".EEEEEEF.",
+        "EEF.D.EEF",
+        "....D....",
+        "....D....",
+        "....D....",
+        "....D....",
+    ]
+    frames = []
+    for f in range(4):
+        c = Canvas(24, 18)
+        rows = list(base)
+        if f == 3:
+            # Parpadeo suave en frame 3
+            rows[4] = "AAABGGGGGGB............."
+        c.map(rows, pal, ox=0, oy=2)
+        # Pico flotando y subiendo/bajando suavemente sobre la mesa de crafteo
+        py = [1, 0, 1, 2][f]
+        c.map(pickaxe, pal, ox=13, oy=py)
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_miner_sheet() -> Canvas:
+    """Minero en la cueva sosteniendo antorcha animada 1:1 (18x16 plano medio), 4 frames."""
+    pal = {
+        "b": "#455861", "c": "#23303c",
+        "o": "#e8f2ff", "p": "#b98969", "q": "#74514c", "u": "#9a6853",
+        "1": "#246a4d", "2": "#387a45", "3": "#4882c5", "4": "#67903f", "5": "#287253",
+        "6": "#94a19e", "7": "#385da7", "8": "#67728c", "9": "#434e66",
+        "$": "#3d475d", "%": "#232e3f", "&": "#a97f64", "*": "#303b4b", "=": "#445162",
+        "x": "#b2874f", "y": "#8b6243", "z": "#a48266", "0": "#68544c",
+        "f1": "#fff4bc", "f2": "#ffdc6b", "f3": "#e8b528", "f4": "#e8803d", "f5": "#c55f28",
+        "s1": "#6a645a", "s2": "#4e4b52",
+    }
+    miner_body = [
+        ".......bbbbbbbccc.",
+        ".......bbbbbbbccc.",
+        ".......bbbbbbbccc.",
+        ".......bbbbbbbccc.",
+        "......coppcopcqq..",
+        "......pppppppuuu..",
+        "......ppqqpppuuu..",
+        "......pppppppuuu..",
+        "....uu123222445...",
+        "....uu126222445...",
+        "....uu337763889...",
+        "......337733$$%...",
+        "......&&uu33889*..",
+        "......==**3337u*..",
+    ]
+    frames = []
+    for f in range(4):
+        c = Canvas(18, 16)
+        c.map(miner_body, pal, ox=0, oy=2)
+        # Mano sosteniendo la antorcha
+        c.rect(3, 10, 4, 12, "#b98969")
+        c.px(4, 12, "#9a6853")
+        # Palo de la antorcha
+        c.vline(2, 8, 12, "#8b6243")
+        c.vline(3, 8, 10, "#b2874f")
+        # Llama parpadeante de 4 frames + chispita de humo
+        if f == 0:
+            c.rect(2, 5, 3, 7, pal["f3"])
+            c.px(2, 6, pal["f1"]); c.px(3, 6, pal["f2"])
+            c.px(2, 4, pal["f4"]); c.px(3, 5, pal["f4"])
+            c.px(2, 2, pal["s1"]); c.px(3, 1, pal["s2"])
+        elif f == 1:
+            c.rect(2, 5, 3, 7, pal["f2"])
+            c.px(2, 6, pal["f1"]); c.px(3, 7, pal["f3"])
+            c.px(3, 4, pal["f4"]); c.px(1, 6, pal["f5"])
+            c.px(3, 2, pal["s1"]); c.px(2, 0, pal["s2"])
+        elif f == 2:
+            c.rect(2, 6, 3, 7, pal["f3"])
+            c.px(2, 6, pal["f1"]); c.px(3, 5, pal["f2"])
+            c.px(2, 4, pal["f5"]); c.px(4, 6, pal["f4"])
+            c.px(2, 3, pal["s1"]); c.px(3, 1, pal["s2"])
+        else:
+            c.rect(2, 5, 3, 7, pal["f2"])
+            c.px(3, 6, pal["f1"]); c.px(2, 5, pal["f4"])
+            c.px(1, 5, pal["f4"]); c.px(3, 4, pal["f5"])
+            c.px(1, 2, pal["s1"]); c.px(2, 1, pal["s2"])
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_wheat_sheet() -> Canvas:
+    """Trigo dorado 1:1 en primer plano (16x28, texeles 2x2), 4 frames mecidos por el viento."""
+    pal = {
+        "E": "#ffdc6b", "O": "#ecc650", "J": "#ad9637", "P": "#93851e",
+        "S": "#746813", "U": "#798d00",
+    }
+    base = [
+        ".E......",
+        ".OE.....",
+        ".EO...E.",
+        ".PJ..EE.",
+        ".JOO.OO.",
+        "..JJ..J.",
+        "..O...P.",
+        ".EO.P.J.",
+        ".OJP.PP.",
+        ".SP.O.J.",
+        "SPJ.J.O.",
+        ".POOP.O.",
+        ".PUJ..O.",
+        ".P.U.U.J",
+    ]
+    sway = [
+        "..E.....",
+        "..OE....",
+        ".EO...E.",
+        ".PJ..EE.",
+        ".JOO.OO.",
+        "..JJ..J.",
+        "..O...P.",
+        ".EO.P.J.",
+        ".OJP.PP.",
+        ".SP.O.J.",
+        "SPJ.J.O.",
+        ".POOP.O.",
+        ".PUJ..O.",
+        ".P.U.U.J",
+    ]
+    frames = []
+    for rows in (base, base, sway, base):
+        c = Canvas(16, 28)
+        c.map(rows, pal, scale=2)
+        frames.append(c)
+    return sheet(frames)
+
+
+# ---------------------------------------------------------------------------
+# CAPIBARAS REDISEÑADOS EN ESTILO VOXEL MINECRAFT (Play_With_Friends_Online)
+# Sin contornos negros; combinan la silueta tierna pixel-art con el modelo
+# Minecraft 3D (pelaje ambar/ocre moteado, hocico gris cuadrado, ojo horizontal
+# chill, orejas negras pequenas y pezuñas gris oscuro).
+# ---------------------------------------------------------------------------
+
+CAPY_FG_PAL = {
+    "H": "#f2b554",  # brillo lomo/coronilla
+    "L": "#e59938",  # ambar claro
+    "M": "#cf7e22",  # ambar principal
+    "D": "#b06218",  # sombra ambar
+    "S": "#8c4a12",  # sombra profunda/patas lejanas
+    "G": "#7d7970",  # hocico gris claro
+    "g": "#5c5952",  # hocico gris medio
+    "n": "#3b3935",  # hocico sombra / pezuña
+    "K": "#242220",  # oreja / ojo chill / fosa nasal
+    "p": "#4c4a46",  # pezuña delantera
+    "q": "#33312e",  # pezuña trasera/sombra
+}
+
+CAPY_MG_PAL = {
+    "H": "#e3ae62",
+    "L": "#d49444",
+    "M": "#bc7c32",
+    "D": "#9a6126",
+    "S": "#7b4d20",
+    "G": "#7b7876",
+    "g": "#5e5c5c",
+    "n": "#424044",
+    "K": "#28282f",
+    "p": "#525054",
+    "q": "#3a3940",
+}
+
+
+def build_capy_fg_stand_sheet() -> Canvas:
+    """Capibara heroe en primer plano (22x14, texeles 2x2), mirando a la izquierda hacia el valle.
+    Misma altura que la gallina (14u), proporcion Minecraft real respecto a Steve (32u).
+    """
+    # Ojo horizontal K claramente sobre la mejilla ambar (col 2), hocico gris compacto (cols 0..1)
+    f0 = [
+        "..K.K......",
+        "GGHLM......",
+        "gMLKHHLLMD.",
+        "ngMMMLMMLMD",
+        "...DMMLMDDD",
+        "...SDD..SDD",
+        "...qpp..qpp",
+    ]
+    # Frame 1: guiño sutil de oreja
+    f1 = [
+        "..K..K.....",
+        "GGHLM......",
+        "gMLKHHLLMD.",
+        "ngMMMLMMLMD",
+        "...DMMLMDDD",
+        "...SDD..SDD",
+        "...qpp..qpp",
+    ]
+    # Frame 2: leve inclinacion chill de cabeza
+    f2 = [
+        "...........",
+        "..K.K......",
+        "GGHLHHLLMD.",
+        "gMLKMLMMLMD",
+        ".ngDMMLMDDD",
+        "...SDD..SDD",
+        "...qpp..qpp",
+    ]
+    frames = []
+    for rows in (f0, f0, f1, f2):
+        c = Canvas(22, 14)
+        c.map(rows, CAPY_FG_PAL, scale=2)
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_capy_fg_loaf_sheet() -> Canvas:
+    """Capibara acostado/loaf en primer plano (22x12, texeles 2x2) para la pradera derecha."""
+    f0 = [
+        "......K.K..",
+        ".....MLHGG.",
+        ".DLLHHLKLMg",
+        "DMMLMLMMMgn",
+        "DDMMLMMDD..",
+        ".qqpDDpqq..",
+    ]
+    f1 = [
+        ".....K..K..",
+        ".....MLHGG.",
+        ".DLLHHLKLMg",
+        "DMMLMLMMMgn",
+        "DDMMLMMDD..",
+        ".qqpDDpqq..",
+    ]
+    f2 = [
+        "...........",
+        "......K.K..",
+        ".DLLHHMLHGG",
+        "DMMLMLMKLgn",
+        "DDMMLMMDD..",
+        ".qqpDDpqq..",
+    ]
+    frames = []
+    for rows in (f0, f0, f1, f2):
+        c = Canvas(22, 12)
+        c.map(rows, CAPY_FG_PAL, scale=2)
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_capy_fg_baby_sheet() -> Canvas:
+    """Capibara bebe en primer plano (16x10, texeles 2x2) junto al adulto acostado."""
+    f0 = [
+        "..K.K...",
+        "GGHL....",
+        "gMLKHLLD",
+        "ngMMMLMD",
+        "..qpp.qp",
+    ]
+    f1 = [
+        "........",
+        "..K.K...",
+        "GGHLHLL.",
+        "gMLKMLMD",
+        "..qpp.qp",
+    ]
+    frames = []
+    for rows in (f0, f0, f1, f0):
+        c = Canvas(16, 10)
+        c.map(rows, CAPY_FG_PAL, scale=2)
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_capy_mid_sit_sheet() -> Canvas:
+    """Capibara sentado chill en plano medio (14x13, escala 1x1) sobre la cornisa junto a la cueva."""
+    # Inspirado en el capibara sentado de la referencia pixel-art + paleta voxel Minecraft fria
+    f0 = [
+        ".......K.K....",
+        "......HHLLG...",
+        ".....HLLMLGG..",
+        ".....LMLKKggn.",
+        "....HLMMLMggn.",
+        "...HLLMMMDgnn.",
+        "..HLMMLMMMD...",
+        ".DLMLMMLMMD...",
+        ".DMMMLMMMD....",
+        ".DMMMDMMMD....",
+        ".SDDDDMDMD....",
+        "..SSDDpDp.....",
+        "..qqp.q.p.....",
+    ]
+    f1 = [
+        "......K..K....",
+        "......HHLLG...",
+        ".....HLLMLGG..",
+        ".....LMLKKggn.",
+        "....HLMMLMggn.",
+        "...HLLMMMDgnn.",
+        "..HLMMLMMMD...",
+        ".DLMLMMLMMD...",
+        ".DMMMLMMMD....",
+        ".DMMMDMMMD....",
+        ".SDDDDMDMD....",
+        "..SSDDpDp.....",
+        "..qqp.q.p.....",
+    ]
+    f2 = [
+        "..............",
+        ".......K.K....",
+        "......HHLLG...",
+        ".....HLLMLGG..",
+        "....HLMLKKggn.",
+        "...HLLMMLMggn.",
+        "..HLMMLMMDgnn.",
+        ".DLMLMMLMMD...",
+        ".DMMMLMMMD....",
+        ".DMMMDMMMD....",
+        ".SDDDDMDMD....",
+        "..SSDDpDp.....",
+        "..qqp.q.p.....",
+    ]
+    frames = []
+    for rows in (f0, f0, f1, f2):
+        c = Canvas(14, 13)
+        c.map(rows, CAPY_MG_PAL, scale=1)
+        frames.append(c)
+    return sheet(frames)
+
+
+def build_capy_mid_walk_sheet() -> Canvas:
+    """Capibara en plano medio (18x12, escala 1x1) para la terraza izquierda en pantallas anchas."""
+    f0 = [
+        "...........K.K....",
+        "..........HHLLGG..",
+        "...HHHLLLHLMLMGGg.",
+        "..HLLMMMLMLKKMggn.",
+        ".DLMMMLMMLMLMMggn.",
+        ".DMMMLMMLMLMMDgnn.",
+        ".DMMMMLMMMLMMMD...",
+        ".SDDDDDDDDDDDD....",
+        "..SDD..SD..SDD....",
+        "..SDD..SD..SDD....",
+        "..qpp..qp..qpp....",
+        "..................",
+    ]
+    f1 = [
+        "..........K..K....",
+        "..........HHLLGG..",
+        "...HHHLLLHLMLMGGg.",
+        "..HLLMMMLMLKKMggn.",
+        ".DLMMMLMMLMLMMggn.",
+        ".DMMMLMMLMLMMDgnn.",
+        ".DMMMMLMMMLMMMD...",
+        ".SDDDDDDDDDDDD....",
+        "..SDD..SD..SDD....",
+        "...SD..SDD..SD....",
+        "...qp..qpp..qp....",
+        "..................",
+    ]
+    frames = []
+    for rows in (f0, f1, f0, f1):
+        c = Canvas(18, 12)
+        c.map(rows, CAPY_MG_PAL, scale=1)
+        frames.append(c)
+    return sheet(frames)
 
 
 def generate_grove():
-    # ---- ground tile 32x12 (bloque de pasto estilo Minecraft) ----
-    c = Canvas(32, 12)
-    G_GRASS_D, G_GRASS, G_GRASS_L, G_GRASS_H = "#35632a", "#4b8838", "#69ad4a", "#8ed15f"
-    G_DIRT_D, G_DIRT, G_DIRT_L, G_DIRT_H = "#4a2f1b", "#6b4529", "#865a36", "#a1724a"
-    G_STONE, G_STONE_D = "#9b9185", "#766d63"
-    for x in range(32):
-        lip = 2 if noise2(x // 2, 0, 1) > 0.66 else (1 if noise2(x, 0, 2) > 0.45 else 0)
-        for y in range(12):
-            if y == 0:
-                col = G_GRASS_H if noise2(x, 0, 3) > 0.55 else G_GRASS_L
-                if lip == 0 and noise2(x, 0, 4) > 0.5:
-                    col = G_GRASS_L
-            elif y <= 1 + lip:
-                n = noise2(x, y, 5)
-                col = G_GRASS_L if n > 0.6 else (G_GRASS if n > 0.2 else G_GRASS_D)
-            elif y <= 2 + lip:
-                col = G_GRASS_D if noise2(x, y, 6) > 0.35 else G_GRASS
-                if noise2(x, y, 7) > 0.8:
-                    col = G_GRASS_L
-            else:
-                n = noise2(x, y, 8)
-                col = G_DIRT if n < 0.52 else G_DIRT_L
-                if n > 0.86:
-                    col = G_DIRT_H
-                if n < 0.12:
-                    col = G_DIRT_D
-                # vetas horizontales de tierra
-                if y == 4 and noise2(x, y, 9) > 0.55:
-                    col = G_DIRT_D
-                if y in (7, 10) and noise2(x, y, 10) > 0.78:
-                    col = G_DIRT_H
-                # piedritas grises como el bloque oficial
-                if y in (6, 7) and 5 <= x <= 7 and (x + y) % 3 != 1:
-                    col = G_STONE if (x + y) % 2 == 0 else G_STONE_D
-                if y in (9, 10) and 19 <= x <= 22 and (x + y) % 3 != 0:
-                    col = G_STONE if noise2(x, y, 11) > 0.3 else G_STONE_D
-                if y == 8 and 12 <= x <= 13:
-                    col = G_STONE_D
-                # costura sutil entre bloques cada 16 px
-                if x in (0, 16) and y >= 4:
-                    col = G_DIRT_D
-            c.px(x, y, col)
-    c.save(GROVE / "ground-tile.webp")
+    build_sun().save(GROVE / "sun.webp")
+    ca, cb = build_clouds()
+    ca.save(GROVE / "cloud-a.webp")
+    cb.save(GROVE / "cloud-b.webp")
+    build_horizon_hills().save(GROVE / "horizon-hills.webp")
 
-    # ---- roots tile 64x8 (transparent, hangs from top) ----
-    c = Canvas(64, 8)
-    # rama/raiz horizontal visible a lo largo de toda la linea
-    for x in range(64):
-        y = 0 if (x // 5) % 2 == 0 else 1
-        c.px(x, y, "#6e4f37")
-        c.px(x, y + 1 if noise2(x, 0, 8) > 0.45 else y, "#9a7650" if noise2(x, 1, 9) > 0.55 else "#4a3222")
-        if noise2(x, 2, 7) > 0.86:
-            c.px(x, 2, "#7a5a3c")
-    roots = [(4, 6), (11, 4), (17, 7), (24, 5), (31, 3), (37, 6), (44, 5), (51, 7), (58, 4)]
-    for rx, depth in roots:
-        c.vline(rx, 1, depth, "#5f4430")
-        c.vline(rx + 1, 1, max(1, depth - 2), "#9a7650")
-        c.px(rx, depth, "#b08c60")
-        if depth >= 5:
-            c.px(rx - 1, depth - 2, "#5f4430")
-            c.px(rx - 2, depth - 1, "#7a5a3c")
-            c.px(rx + 2, depth - 1, "#5f4430")
-            c.px(rx + 2, depth, "#9a7650")
-        if rx % 2 == 0:
-            c.px(rx + 1, depth, "#3b291d")
-    c.save(GROVE / "roots-tile.webp")
+    build_oak_tree(scale=1).save(GROVE / "small-tree.webp")
+    build_oak_tree(scale=2).save(GROVE / "big-tree.webp")
 
-    # ---- root knot 16x9 ----
-    c = Canvas(16, 9)
-    rows = [
-        "................",
-        "..rrrr....rrrr..",
-        ".rrrrrr..rrrrrr.",
-        ".rrrrrrrrrrrrrr.",
-        "..rrrrrrrrrrrr..",
-        "...rrrrrrrrrr...",
-        "....rrrrrrrr....",
-        ".....rrrrrr.....",
-        "......rrrr......",
-    ]
-    pal = {"r": GR["r3"]}
-    c.map(rows, pal)
-    for y in range(1, 8):
-        for x in range(16):
-            if c.img.getpixel((x, y))[3] > 0:
-                if noise2(x, y, 12) > 0.72:
-                    c.px(x, y, GR["r4"])
-                elif noise2(x, y, 13) > 0.8:
-                    c.px(x, y, GR["r1"])
-    c.save(GROVE / "root-knot.webp")
+    build_fg_terrace_upper().save(GROVE / "fg-terrace-upper.webp")
+    build_fg_terrace_lower().save(GROVE / "fg-terrace-lower.webp")
+    build_mg_hill_tile().save(GROVE / "mg-hill-tile.webp")
+    build_mg_cliff_cave().save(GROVE / "mg-cliff-cave.webp")
 
-    # ---- sol cuadrado estilo Minecraft ----
-    c = Canvas(12, 12)
-    pal_sun = {"o": "#d9ad45", "y": "#f3d56b", "w": "#fff8dc"}
-    c.map([
-        "..oooooooo..",
-        ".oyyyyyyyyo.",
-        "oyywwwwwwyyo",
-        "oywwwwwwwwyo",
-        "oywwwwwwwwyo",
-        "oywwwwwwwwyo",
-        "oywwwwwwwwyo",
-        "oywwwwwwwwyo",
-        "oywwwwwwwwyo",
-        "oyywwwwwwyyo",
-        ".oyyyyyyyyo.",
-        "..oooooooo..",
-    ], pal_sun)
-    c.save(GROVE / "sun.webp")
+    build_steve_sheet().save(GROVE / "steve-sheet.webp")
+    build_chicken_sheet().save(GROVE / "chicken-sheet.webp")
+    build_crafter_sheet().save(GROVE / "crafter-sheet.webp")
+    build_miner_sheet().save(GROVE / "miner-sheet.webp")
+    build_wheat_sheet().save(GROVE / "wheat-sheet.webp")
 
-    # ---- nubes pixeladas ----
-    def cloud(w: int, h: int, name: str, big: bool = True):
-        c = Canvas(w, h)
-        white, light, shade = "#f7fbff", "#e4eefb", "#bfd4ee"
-        if big:
-            c.rect(2, h - 3, w - 3, h - 3, light)
-            c.rect(1, h - 2, w - 2, h - 2, white)
-            c.rect(1, h - 1, w - 2, h - 1, shade)
-            c.rect(5, h - 4, w - 6, h - 4, white)
-            c.rect(4, h - 5, w - 7, h - 5, white)
-            c.rect(7, h - 6, w - 8, h - 6, light)
-            c.rect(w - 6, h - 3, w - 4, h - 3, shade)
-            c.rect(3, h - 3, 6, h - 3, white)
-        else:
-            c.rect(2, h - 2, w - 3, h - 2, white)
-            c.rect(1, h - 1, w - 2, h - 1, shade)
-            c.rect(4, h - 3, w - 6, h - 3, white)
-            c.rect(6, h - 4, w - 8, h - 4, light)
-        c.save(GROVE / f"{name}.webp")
-
-    cloud(20, 8, "cloud-a", True)
-    cloud(14, 6, "cloud-b", False)
-
-    # ---- arbusto voxel 24x11 ----
-    c = Canvas(24, 11)
-    # racimos de hojas en bloques escalonados
-    rects = [(6, 1, 17, 3), (3, 3, 20, 7), (2, 5, 21, 9), (4, 8, 19, 10), (1, 7, 5, 9), (18, 6, 22, 9)]
-    for yy in range(11):
-        for xx in range(24):
-            if any(x0 <= xx <= x1 and y0 <= yy <= y1 for x0, y0, x1, y1 in rects):
-                n = noise2(xx // 2, yy // 2, 31)
-                col = GR["l3"] if n > 0.45 else GR["l2"]
-                if yy <= 3 or (xx < 9 and yy <= 6):
-                    col = GR["l4"]
-                if n > 0.82 and yy < 9:
-                    col = GR["l5"]
-                if n < 0.16 or yy >= 9:
-                    col = GR["l1"]
-                if yy == 10:
-                    col = GR["l1"]
-                c.px(xx, yy, col)
-    # borde oscuro suave (sin contorno negro)
-    for xx in range(24):
-        for yy in range(11):
-            if c.img.getpixel((xx, yy))[3] > 0:
-                for nx, ny in ((xx - 1, yy), (xx + 1, yy), (xx, yy - 1), (xx, yy + 1)):
-                    if 0 <= nx < 24 and 0 <= ny < 11 and c.img.getpixel((nx, ny))[3] == 0:
-                        c.px(xx, yy, GR["l1"])
-                        break
-    for bx, by in [(7, 6), (15, 8), (18, 5)]:
-        c.px(bx, by, "#f2c14e")
-        c.px(bx + 1, by, "#d99a2b")
-    c.save(GROVE / "bush.webp")
-
-    # ---- tuft + flowers ----
-    c = Canvas(7, 5)
-    pal = {"a": GR["g3"], "b": GR["g4"], "c": GR["g5"]}
-    c.map(["..b....", ".ab..b.", "acaba.b", "abacaba", ".aba.a."], pal)
-    c.save(GROVE / "tuft.webp")
-
-    for name, petal, center in [("flower-a", "#E85D4A", "#F4D35E"), ("flower-b", "#6EC5FF", "#F4D35E")]:
-        c = Canvas(5, 7)
-        pal = {"p": petal, "c": center, "s": GR["g2"], "l": GR["g4"]}
-        rows = [
-            ".ppp.",
-            "ppc.p",
-            ".pcc.",
-            "..p..",
-            "..s..",
-            ".ls..",
-            "..s..",
-        ] if name == "flower-a" else [
-            ".ppp.",
-            "ppcpp",
-            ".ppp.",
-            "..s..",
-            ".ls..",
-            "..s..",
-            "..s..",
-        ]
-        c.map(rows, pal)
-        c.save(GROVE / f"{name}.webp")
-
-    # ---- impact + particles ----
-    c = Canvas(7, 7)
-    pal = {"y": "#FFD866", "w": "#FFF4BC", "o": "#F2A93B"}
-    c.map([
-        "...y...",
-        "...w...",
-        "y.www.y",
-        ".wwwww.",
-        "y.www.y",
-        "...w...",
-        "...o...",
-    ], pal)
-    c.save(GROVE / "impact-star.webp")
-
-    def bit(rows: list[str], pal: dict[str, str], name: str):
-        c = Canvas(len(rows[0]), len(rows))
-        c.map(rows, pal)
-        c.save(GROVE / name)
-
-    bit(["aabb", "abbb", ".bbc"], {"a": "#F1CF96", "b": "#D6A064", "c": "#A66B3B"}, "wood-chip-a.webp")
-    bit(["abb", "bbc", ".cc"], {"a": "#F1CF96", "b": "#D6A064", "c": "#A66B3B"}, "wood-chip-b.webp")
-    bit(["aabbc", ".abbc"], {"a": "#8CCF5A", "b": "#5CA844", "c": "#3F7F34"}, "leaf-a.webp")
-    bit(["abb", "abbb", ".bbc"], {"a": "#5CA844", "b": "#3F7F34", "c": "#2C5A2B"}, "leaf-b.webp")
-
-    # ---- oak trunk 10x20 (corteza voxel) ----
-    c = Canvas(10, 20)
-    T_D, T_B, T_L, T_H = "#3f2816", "#6a4728", "#8a6038", "#a87a4a"
-    for y in range(20):
-        x0, x1 = (1, 8)
-        if y >= 18:
-            x0, x1 = 0, 9
-        elif y >= 16:
-            x0, x1 = 0, 9
-        for x in range(x0, x1 + 1):
-            col = T_B
-            n = noise2(x // 1, y // 2, 41)
-            if x in (x0, x1):
-                col = T_D
-            elif n > 0.72:
-                col = T_L
-            elif n > 0.5:
-                col = T_B
-            else:
-                col = "#795230"
-            if y % 5 == 0 and x not in (x0, x1):
-                col = T_D if noise2(x, y, 42) > 0.45 else T_B
-            if x >= x1 - 1 and x != x1:
-                col = "#5a3c22"
-            if noise2(x, y, 43) > 0.9 and x not in (x0, x1):
-                col = T_H
-            c.px(x, y, col)
-    # raices en la base
-    for x in (0, 9):
-        c.px(x, 18, T_D); c.px(x, 19, T_D)
-    # muesca de hachazo en el lado izquierdo
-    for y in range(5, 9):
-        for x in range(0, 4 - (y - 5) // 2):
-            c.px(x, y, GR["cut2"] if y in (6, 7) else GR["cut1"])
-    c.px(0, 5, T_D); c.px(0, 8, T_D)
-    c.save(GROVE / "oak-trunk.webp")
-
-    # ---- oak canopy 30x26 (copa voxel por bloques) ----
-    c = Canvas(30, 26)
-    # silueta escalonada de racimos cubicos
-    spans = {
-        1: (9, 20), 2: (8, 21), 3: (7, 22), 4: (6, 23), 5: (5, 24), 6: (4, 25),
-        7: (3, 26), 8: (3, 26), 9: (2, 27), 10: (2, 27), 11: (2, 27), 12: (2, 27),
-        13: (3, 26), 14: (3, 26), 15: (4, 25), 16: (4, 25), 17: (5, 24), 18: (5, 24),
-        19: (6, 23), 20: (7, 22), 21: (7, 22), 22: (8, 21), 23: (9, 20), 24: (10, 19),
-    }
-    for y in range(26):
-        if y not in spans:
-            continue
-        x0, x1 = spans[y]
-        # recortes irregulares en el borde para look de hojas
-        if y in (1, 24):
-            x0 += 2; x1 -= 2
-        elif y in (2, 23):
-            x0 += 1 if y == 2 else 0; x1 -= 1 if y == 2 else 0
-        if y in (9, 10, 11):
-            x0 += 0
-        for x in range(x0, x1 + 1):
-            # bloques de textura 2x2 tipo hojas de Minecraft
-            n = noise2(x // 2, y // 2, 51)
-            col = GR["l2"]
-            if n > 0.55:
-                col = GR["l3"]
-            if n > 0.8 and y < 16:
-                col = GR["l4"]
-            if y <= 5 and n > 0.5:
-                col = GR["l4"]
-            if y <= 3 and noise2(x, y, 52) > 0.55:
-                col = GR["l5"]
-            if y >= 18 or (x > 21 and y > 12):
-                col = GR["l2"] if n > 0.35 else GR["l1"]
-            if y >= 22:
-                col = GR["l1"]
-            # borde de copa: verde oscuro, sin negro
-            if x == x0 or x == x1 or y == 1 or y == 24:
-                col = GR["l1"]
-            # pequenos huecos de hoja
-            if noise2(x, y, 53) > 0.965 and x0 + 1 < x < x1 - 1 and 3 < y < 21:
-                col = CLEAR
-            # borde alrededor de huecos
-            if col != CLEAR and noise2(x, y, 54) > 0.955 and x0 + 2 < x < x1 - 2 and 4 < y < 20:
-                col = GR["l1"]
-            c.px(x, y, col)
-    # asegurar borde oscuro en pixeles expuestos
-    for y in range(26):
-        for x in range(30):
-            if c.img.getpixel((x, y))[3] > 0:
-                for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-                    if 0 <= nx < 30 and 0 <= ny < 26 and c.img.getpixel((nx, ny))[3] == 0:
-                        c.px(x, y, GR["l1"])
-                        break
-    c.save(GROVE / "oak-canopy.webp")
-
-    # ---- zzjuan432zz chibi chopper ----
-    Z = GR
-
-    def draw_zzjuan_frame(frame: int) -> Canvas:
-        c = Canvas(24, 30)
-        # pose: dx, dy, hand_l, hand_r, axe_head, blade_side
-        poses = [
-            (0, 0, (10, 17), (13, 17), (18, 25), -1),   # F0 ready
-            (0, 1, (9, 18), (12, 18), (16, 25), -1),    # F1 crouch / pull back
-            (-1, 0, (9, 11), (12, 11), (8, 6), -1),     # F2 windup
-            (-1, -1, (9, 8), (12, 8), (6, 2), -1),      # F3 peak
-            (1, 0, (14, 12), (16, 11), (17, 9), -1),    # F4 downswing
-            (2, 1, (15, 16), (17, 15), (20, 18), -1),   # F5 impact
-            (2, 1, (15, 17), (17, 16), (20, 19), -1),   # F6 recoil
-            (1, 0, (13, 17), (15, 16), (18, 22), -1),   # F7 pull back
-            (0, 0, (10, 17), (13, 17), (18, 25), -1),   # F8 return
-            (0, 0, (10, 17), (13, 17), (18, 25), -1),   # F9 settle
-        ]
-        dx, dy, hl, hr, ah, bside = poses[frame]
-        # ---- legs (anchored to ground y=29; slight lunge offset dx) ----
-        lx = dx
-        # pants left leg x=6..9, right leg x=10..13
-        for x0, x1 in [(6 + lx, 9 + lx), (10 + lx, 13 + lx)]:
-            c.rect(x0, 21, x1, 27, Z["zpant"])
-            c.vline(x0, 22, 26, "#000000")
-            c.px(x0 + 1, 24, Z["zpant2"])
-            c.px(x1 - 1, 25, Z["zpant2"])
-        # blue belt / hip line
-        c.rect(6 + lx, 21, 13 + lx, 21, Z["zbelt"])
-        c.px(7 + lx, 21, "#152CB1"); c.px(12 + lx, 21, Z["zd"])
-        # shoes
-        for x0, x1 in [(5 + lx, 9 + lx), (10 + lx, 14 + lx)]:
-            c.rect(x0, 27, x1, 28, Z["zblack"])
-            c.rect(x0 + 1, 27, x1 - (1 if x0 < 8 else 0), 28, Z["zshoe"])
-            c.hline(x0 + 1, x1 - 1, 29, Z["zblack"])
-            c.px(x0 + 1, 27, Z["zshoe2"]); c.px(x1 - 1, 28, Z["zshoe2"])
-        # ---- body / head group offset by dx,dy ----
-        ox, oy = dx, dy
-        # torso x=6..13 (8 wide), y=13..22
-        tx0, tx1 = 6 + ox, 13 + ox
-        ty0 = 13 + oy
-        # checkered scarf/collar rows 13..15
-        for yy in range(3):
-            for xx in range(8):
-                col = Z["zb"] if (xx + yy) % 2 == 0 else Z["zk"]
-                c.px(tx0 + xx, ty0 + yy, col)
-        c.px(tx0 + 1, ty0, Z["zb2"]); c.px(tx0 + 5, ty0 + 1, Z["zb2"])
-        # shoulders purple yoke rows 16..17
-        for yy, cols in [(3, [Z["zL"], Z["zv"], Z["zv"], Z["zP"], Z["zP"], Z["zv"], Z["zv"], Z["zL"]]),
-                         (4, [Z["zv"], Z["zP"], Z["zd"], Z["zP"], Z["zP"], Z["zd"], Z["zP"], Z["zv"]])]:
-            for xx, col in enumerate(cols):
-                c.px(tx0 + xx, ty0 + yy, col)
-        # torso stripes rows 18..22 (ty0+5..ty0+9)
-        stripe = [Z["zblack"], Z["zd"], Z["zP"], Z["zc"], Z["zL"], Z["zP"], Z["zd"], Z["zblack"]]
-        for yy in range(5, 10):
-            for xx, col in enumerate(stripe):
-                if yy == 9 and xx in (0, 7):
-                    continue
-                c.px(tx0 + xx, ty0 + yy, col)
-        # head 12x12 at x=4..15, y=1..12 (offset ox,oy)
-        hx0, hy0 = 4 + ox, 1 + oy
-        # hair silhouette top rows
-        for yy in range(12):
-            for xx in range(12):
-                c.px(hx0 + xx, hy0 + yy, Z["zh"])
-        # round corners
-        for cxx, cyy in [(0, 0), (11, 0), (0, 11), (11, 11)]:
-            c.px(hx0 + cxx, hy0 + cyy, CLEAR)
-        # hair texture
-        for yy in range(0, 6):
-            for xx in range(12):
-                if noise2(xx, yy, 61) > 0.8:
-                    c.px(hx0 + xx, hy0 + yy, Z["zh2"])
-        # crown checker band (headphone band / crown overlay) rows 1..2
-        for xx in range(1, 11):
-            c.px(hx0 + xx, hy0 + 1, Z["zcrown"] if xx % 2 == 0 else Z["zh3"])
-            c.px(hx0 + xx, hy0 + 2, Z["zh3"] if xx % 2 == 0 else Z["zcrown"])
-        # face skin right side x=6..10, y=4..8
-        c.rect(hx0 + 6, hy0 + 3, hx0 + 10, hy0 + 8, Z["zs"])
-        c.rect(hx0 + 8, hy0 + 4, hx0 + 10, hy0 + 7, Z["zs2"])
-        c.px(hx0 + 9, hy0 + 8, Z["zs3"]); c.px(hx0 + 10, hy0 + 8, Z["zs3"])
-        c.px(hx0 + 9, hy0 + 4, Z["zhi"]); c.px(hx0 + 8, hy0 + 4, Z["zhi"])
-        # hair fringe covering viewer-left and forehead rows 3..5
-        c.rect(hx0 + 1, hy0 + 3, hx0 + 5, hy0 + 8, Z["zh"])
-        c.px(hx0 + 5, hy0 + 4, Z["zh2"]); c.px(hx0 + 6, hy0 + 3, Z["zh"])
-        c.px(hx0 + 1, hy0 + 4, Z["zh2"]); c.px(hx0 + 2, hy0 + 5, Z["zh3"])
-        # eye: visible single eye at x=8..9 (relative), y=5..6
-        c.px(hx0 + 8, hy0 + 5, Z["zw"]); c.px(hx0 + 8, hy0 + 6, Z["zw"])
-        c.px(hx0 + 7, hy0 + 5, Z["zi"]); c.px(hx0 + 7, hy0 + 6, Z["zin"])
-        # brow hair over eye
-        c.px(hx0 + 7, hy0 + 4, Z["zh"]); c.px(hx0 + 8, hy0 + 4, Z["zh"])
-        # ear defenders left/right 2x4
-        for ey in range(4, 8):
-            c.px(hx0 - 1, hy0 + ey, Z["zear"] if ey in (4, 7) else Z["zear2"])
-            c.px(hx0 - 2, hy0 + ey, Z["zear"] if ey in (5, 6) else Z["zh3"])
-            c.px(hx0 + 12, hy0 + ey, Z["zear"] if ey in (4, 7) else Z["zear2"])
-            c.px(hx0 + 13, hy0 + ey, Z["zear"] if ey in (5, 6) else Z["zh3"])
-        # checker mask rows 9..11 across x=1..10
-        for yy in range(9, 12):
-            for xx in range(1 + (1 if yy == 11 else 0), 11 - (1 if yy == 11 else 0)):
-                col = Z["zb"] if (xx + yy) % 2 == 0 else Z["zk"]
-                c.px(hx0 + xx, hy0 + yy, col)
-        c.px(hx0 + 5, hy0 + 9, Z["zb2"]); c.px(hx0 + 8, hy0 + 10, Z["zb2"])
-        # ---- axe + arms ----
-        # handle from grip midpoint to axe head
-        gx, gy = round((hl[0] + hr[0]) / 2), round((hl[1] + hr[1]) / 2)
-        c.line(gx, gy, ah[0], ah[1], Z["wood"], 2)
-        c.line(gx, gy, ah[0], ah[1], Z["wood2"], 1)
-        # blade: perpendicular to handle at head
-        vx, vy = ah[0] - gx, ah[1] - gy
-        ln = math.hypot(vx, vy) or 1
-        ux, uy = vx / ln, vy / ln
-        px_, py_ = -uy * bside, ux * bside
-        for yy in range(max(0, ah[1] - 6), min(30, ah[1] + 7)):
-            for xx in range(max(0, ah[0] - 6), min(24, ah[0] + 7)):
-                rx, ry = xx - ah[0], yy - ah[1]
-                t = rx * ux + ry * uy
-                s = rx * px_ + ry * py_
-                if -1.8 <= t <= 1.8 and -1.0 <= s <= 4.6:
-                    col = Z["steel"]
-                    if s >= 3.2:
-                        col = Z["steel2"]
-                    if s >= 4.0:
-                        col = Z["steel3"]
-                    if t <= -1.0 or s <= -0.3:
-                        col = GR["ink2"]
-                    c.px(xx, yy, col)
-        # arms: from shoulders to hands (sleeves black, skin hands)
-        sl = (tx0 + 0, ty0 + 3)
-        sr = (tx0 + 7, ty0 + 3)
-        # far arm first (left hand)
-        c.line(sl[0], sl[1], hl[0], hl[1], "#000000", 2)
-        c.line(sl[0], sl[1], hl[0], hl[1], Z["zsleeve"], 1)
-        c.rect(hl[0] - 1, hl[1] - 1, hl[0], hl[1], Z["zs"])
-        c.px(hl[0] - 1, hl[1] - 1, Z["zhi"])
-        # near arm (right hand)
-        c.line(sr[0], sr[1], hr[0], hr[1], "#000000", 2)
-        c.line(sr[0], sr[1], hr[0], hr[1], Z["zsleeve2"], 1)
-        c.rect(hr[0] - 1, hr[1] - 1, hr[0], hr[1], Z["zs"])
-        c.px(hr[0] - 1, hr[1] - 1, Z["zhi"])
-        # re-draw axe grip over hands slightly? keep hands on top
-        return c
-
-    frames = [draw_zzjuan_frame(i) for i in range(10)]
-    sheet(frames).save(GROVE / "zzjuan-chop-sheet.webp")
-
-    # ---- amigos chibi estilo voxel Minecraft (sin contornos negros) ----
-    def draw_friend_frame(style: str, frame: int) -> Canvas:
-        if style == "alex":
-            c = Canvas(18, 24)
-            H_L, H, H_D = "#de8231", "#b5551f", "#7e3714"
-            S_L, S, S_D = "#f6cda4", "#dda479", "#c38a60"
-            T_L, T, T_D = "#63a84a", "#3f7a30", "#2a5120"
-            P_L, P, P_D = "#735034", "#4e3420", "#352317"
-            # piernas
-            for x0, x1, col in [(6, 8, P), (9, 11, P_L)]:
-                c.rect(x0, 18, x1, 22, col)
-                c.vline(x1, 18, 22, P_D)
-            c.hline(6, 8, 22, P_D); c.hline(9, 11, 22, P)
-            c.rect(5, 22, 8, 23, "#2c2019"); c.rect(9, 22, 12, 23, "#3a2a20")
-            c.px(5, 23, "#1f1611"); c.px(11, 23, "#1f1611")
-            # torso (tunica verde)
-            c.rect(6, 12, 11, 12, T_L)
-            c.rect(5, 12, 12, 17, T)
-            c.rect(5, 13, 6, 16, T_L)
-            c.vline(12, 12, 17, T_D)
-            c.rect(5, 17, 12, 17, T_D)
-            c.px(8, 12, S); c.px(9, 12, S_L)
-            c.px(7, 15, T_L); c.px(9, 14, T_D); c.px(10, 16, T_D)
-            # brazo izquierdo (atras)
-            c.rect(4, 13, 5, 17, T_D)
-            c.rect(4, 18, 5, 19, S)
-            c.px(4, 19, S_D); c.px(5, 18, S_L)
-            # cabeza
-            c.rect(5, 2, 13, 11, S_L)
-            c.rect(13, 5, 13, 10, S)
-            c.rect(7, 11, 13, 11, S_D)
-            # pelo naranja estilo Alex
-            c.rect(4, 2, 13, 4, H)
-            c.rect(5, 1, 12, 1, H_L)
-            c.rect(4, 2, 6, 10, H)
-            c.rect(4, 5, 5, 10, H_D)
-            c.rect(7, 5, 9, 6, H)
-            c.px(10, 5, H_L)
-            c.px(4, 3, H_L); c.px(6, 2, H_L); c.px(8, 2, H_L); c.px(11, 3, H_L)
-            c.px(13, 4, H); c.px(13, 5, H)
-            c.px(12, 11, S_D)
-            # ojo y boca
-            c.px(10, 6, "#ffffff"); c.px(11, 6, "#40291d")
-            c.px(11, 7, "#40291d")
-            c.px(11, 9, S_D); c.px(12, 9, S_D)
-            # brazo derecho saludando
-            hands = [(14, 6), (16, 7), (15, 8), (14, 6)]
-            hx, hy = hands[frame]
-            c.line(12, 14, hx, hy, T_D, 2)
-            c.line(12, 14, hx, hy, T, 1)
-            c.rect(hx - 1, hy - 1, hx, hy, S_L)
-            c.px(hx, hy, S); c.px(hx - 1, hy - 1, S_L)
-            return c
-
-        if style == "steve":
-            c = Canvas(20, 18)
-            H_L, H, H_D = "#7d5030", "#59381f", "#3a2414"
-            S_L, S, S_D = "#d09a72", "#b07a55", "#8e5d3f"
-            T_L, T, T_D = "#43b0bc", "#2a7d87", "#195860"
-            P_L, P, P_D = "#4a53a8", "#343b86", "#252a60"
-            # piernas sentadas hacia la derecha
-            c.rect(9, 13, 17, 15, P)
-            c.rect(10, 12, 14, 13, P_L)
-            c.vline(10, 14, 15, P_D); c.hline(10, 17, 15, P_D)
-            c.rect(17, 13, 19, 16, "#2d2a33")
-            c.rect(17, 13, 18, 13, "#45414d")
-            c.px(19, 16, "#1d1a21")
-            # torso camiseta cyan
-            c.rect(6, 7, 13, 13, T)
-            c.rect(7, 7, 12, 7, T_L)
-            c.rect(6, 8, 7, 12, T_L)
-            c.vline(13, 7, 13, T_D)
-            c.rect(6, 13, 13, 13, T_D)
-            c.px(9, 11, T_L); c.px(11, 10, T_D)
-            # brazo apoyado a la izquierda
-            c.line(7, 9, 4, 13, T_D, 2)
-            c.line(7, 9, 4, 13, T, 1)
-            c.rect(3, 14, 5, 15, S)
-            c.px(3, 15, S_D); c.px(5, 14, S_L)
-            # cabeza
-            yy = 1 if frame in (1, 3) else 0
-            c.rect(6, 2 + yy, 13, 9 + yy, S_L)
-            c.rect(13, 5 + yy, 13, 9 + yy, S_D)
-            c.rect(8, 9 + yy, 13, 9 + yy, S_D)
-            # pelo castano
-            c.rect(5, 1 + yy, 13, 4 + yy, H)
-            c.rect(6, 0 + yy, 12, 0 + yy, H_L)
-            c.rect(5, 2 + yy, 6, 8 + yy, H)
-            c.rect(5, 5 + yy, 5, 8 + yy, H_D)
-            c.rect(7, 4 + yy, 9, 4 + yy, H)
-            c.px(6, 1 + yy, H_L); c.px(9, 1 + yy, H_L); c.px(11, 1 + yy, H_L)
-            c.px(12, 4 + yy, H_D)
-            # ojos (parpadea en frames 2-3)
-            if frame in (2, 3):
-                c.px(10, 6 + yy, S_D); c.px(11, 6 + yy, S_D)
-            else:
-                c.px(10, 6 + yy, "#ffffff"); c.px(11, 6 + yy, "#3a2a20")
-                c.px(10, 7 + yy, "#ffffff"); c.px(11, 7 + yy, "#3a2a20")
-            c.px(11, 8 + yy, S_D)
-            # nariz
-            c.px(13, 7 + yy, S)
-            return c
-
-        # beanie (se dibuja mirando a la derecha y se voltea al guardar)
-        c = Canvas(18, 23)
-        B_L, B, B_D = "#f3cf5c", "#d2a536", "#a57a22"
-        P_L, P, P_D = "#8559be", "#5a3688", "#3d2464"
-        S_L, S, S_D = "#f6cda4", "#dda479", "#c38a60"
-        H = "#33212b"
-        # piernas
-        for x0, x1, col in [(6, 8, "#262c40"), (9, 11, "#1c2032")]:
-            c.rect(x0, 17, x1, 21, col)
-        c.hline(5, 8, 22, "#171a27"); c.hline(9, 12, 22, "#171a27")
-        c.px(5, 22, "#2b2f43"); c.px(11, 22, "#2b2f43")
-        # hoodie morado
-        c.rect(6, 11, 11, 11, P_L)
-        c.rect(5, 11, 12, 16, P)
-        c.rect(5, 12, 6, 15, P_L)
-        c.vline(12, 11, 16, P_D)
-        c.rect(5, 16, 12, 16, P_D)
-        c.px(8, 12, P_L); c.px(9, 13, P_D); c.px(7, 15, P_L)
-        c.px(7, 11, S); c.px(8, 11, S_L)
-        # cabeza
-        c.rect(5, 3, 13, 10, S_L)
-        c.rect(13, 5, 13, 9, S_D)
-        c.rect(7, 10, 13, 10, S_D)
-        c.rect(4, 4, 6, 9, H)
-        c.px(6, 5, H)
-        # gorro amarillo
-        c.rect(4, 1, 13, 3, B)
-        c.rect(5, 0, 12, 0, B_L)
-        c.rect(4, 3, 13, 4, B_D)
-        c.rect(5, 1, 8, 1, B_L)
-        c.px(13, 3, B_D); c.px(13, 4, B)
-        # ojo y boca
-        c.px(10, 6, "#ffffff"); c.px(11, 6, "#3a2a20")
-        c.px(11, 7, "#3a2a20")
-        c.px(11, 9, S_D)
-        # brazos arriba (frames)
-        up = [(0, 0), (0, -1), (1, -2), (0, -1)][frame % 4]
-        c.line(12, 13, 15, 9 + up[1], P_D, 2)
-        c.line(12, 13, 15, 9 + up[1], P, 1)
-        c.rect(15, 7 + up[1], 16, 8 + up[1], S_L)
-        c.px(16, 8 + up[1], S)
-        c.line(5, 13, 2, 10 + up[1], P_D, 2)
-        c.rect(1, 8 + up[1], 2, 9 + up[1], S_L)
-        return c
-
-    sheet([draw_friend_frame("alex", i) for i in range(4)]).save(GROVE / "friend-alex-wave-sheet.webp")
-    sheet([draw_friend_frame("steve", i) for i in range(4)]).save(GROVE / "friend-steve-sit-sheet.webp")
-    sheet([draw_friend_frame("beanie", i).flip_x() for i in range(4)]).save(GROVE / "friend-beanie-cheer-sheet.webp")
-
-    # ---- gallina voxel 12x10 mirando a la izquierda ----
-    def chicken_frame(frame: int) -> Canvas:
-        c = Canvas(12, 10)
-        W_L, W, W_D = "#ffffff", "#f4f0e6", "#cfc8ba"
-        # cuerpo
-        c.rect(4, 3, 9, 7, W)
-        c.rect(4, 4, 8, 5, W_L)
-        c.rect(4, 7, 9, 7, W_D)
-        c.vline(9, 4, 6, W_D)
-        # ala
-        c.rect(6, 4, 8, 5, "#e2dcd0")
-        c.px(7, 5, W_D)
-        # cola
-        c.rect(9, 2, 10, 4, W)
-        c.px(10, 2, W_L); c.px(11, 2, W_D); c.px(11, 3, W)
-        # patas
-        c.vline(5, 8, 9, "#e39a2b"); c.vline(8, 8, 9, "#c97f1d")
-        c.px(4, 9, "#e39a2b"); c.px(7, 9, "#c97f1d")
-        # cabeza segun frame
-        hx = [1, 2, 3, 2][frame]
-        hy = [1, 2, 5, 3][frame]
-        c.rect(2, hy, 4, hy + 2, W)
-        c.rect(2, hy, 3, hy, W_L)
-        c.px(3, hy + 1, "#33291f")
-        c.px(1, hy + 1, "#f3a72f"); c.px(0, hy + 1, "#c97f1d")
-        c.px(2, hy + 2, "#d8483c")
-        if frame == 2:
-            c.rect(2, 5, 4, 7, W)
-            c.px(1, 6, "#f3a72f"); c.px(0, 7, "#c97f1d")
-            c.px(3, 6, "#33291f"); c.px(3, 8, "#d8483c")
-        return c
-
-    sheet([chicken_frame(i) for i in range(4)]).save(GROVE / "chicken-peck-sheet.webp")
-
-    # preview
-    prev = Image.new("RGBA", (860, 500), (22, 23, 26, 255))
-    x = 10
-    for n in ["zzjuan-chop-sheet", "oak-trunk", "oak-canopy", "friend-alex-wave-sheet", "friend-steve-sit-sheet", "friend-beanie-cheer-sheet", "chicken-peck-sheet", "bush", "sun"]:
-        im = Image.open(GROVE / f"{n}.webp").convert("RGBA")
-        im2 = im.resize((im.width * 3, im.height * 3), Image.Resampling.NEAREST)
-        if x + im2.width > 850:
-            x = 10
-        prev.alpha_composite(im2, (x, 10))
-        x += im2.width + 8
-    prev.save(Path(r"C:\Users\juanr\AppData\Local\Temp\opencode\grove_preview.png"))
+    build_capy_fg_stand_sheet().save(GROVE / "capy-fg-stand-sheet.webp")
+    build_capy_fg_loaf_sheet().save(GROVE / "capy-fg-loaf-sheet.webp")
+    build_capy_fg_baby_sheet().save(GROVE / "capy-fg-baby-sheet.webp")
+    build_capy_mid_sit_sheet().save(GROVE / "capy-mid-sit-sheet.webp")
+    build_capy_mid_walk_sheet().save(GROVE / "capy-mid-walk-sheet.webp")
 
 
 if __name__ == "__main__":

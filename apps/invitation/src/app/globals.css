@@ -780,7 +780,7 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
 }
 
 /* ============================================================
-   Divisor pixel-art: safari (capibaras y monos sobre la copa)
+   Divisor pixel-art: safari (monos en la copa)
    ============================================================ */
 .section-muted.section-has-safari { border-top: 0; }
 
@@ -788,7 +788,7 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
   --u: 3px;
   position: relative;
   width: 100%;
-  height: calc(60 * var(--u));
+  height: calc(40 * var(--u));
   overflow: hidden;
   container-type: inline-size;
   isolation: isolate;
@@ -803,7 +803,7 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
 .safari-vines { position: absolute; inset: 0; z-index: 4; }
 .safari-vine {
   position: absolute;
-  top: calc(24 * var(--u));
+  top: calc(4 * var(--u));
   background-size: 100% 100%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
@@ -823,7 +823,7 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(22 * var(--u));
+  top: 0;
   height: calc(10 * var(--u));
   z-index: 7;
   background: url("/images/safari/canopy-rail.webp") repeat-x;
@@ -841,11 +841,7 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
   will-change: transform;
   animation: safari-cross-right var(--dur, 32s) linear var(--delay, 0s) infinite;
 }
-.safari-actor--capy-b,
-.safari-actor--baby-b,
 .safari-actor--monkey-b { animation-name: safari-cross-left; }
-.safari-actor--capy-b .safari-facing,
-.safari-actor--baby-b .safari-facing,
 .safari-actor--monkey-b .safari-facing { transform: scaleX(-1); }
 
 .safari-facing { display: block; width: 100%; height: 100%; }
@@ -875,35 +871,17 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
   to { transform: translate3d(calc((var(--fw) * var(--u) + 24 * var(--u)) * -1), 0, 0); }
 }
 
-/* Los capibaras caminan por encima de la copa, a la altura de los monos */
-.safari-actor--capy-a,
-.safari-actor--baby-a,
-.safari-actor--capy-b,
-.safari-actor--baby-b { bottom: calc(38 * var(--u)); }
-.safari-actor--capy-a { z-index: 2; }
-.safari-actor--baby-a { z-index: 2; }
-.safari-actor--capy-b { z-index: 1; }
-.safari-actor--baby-b { z-index: 1; }
-.safari-actor--monkey-a { top: calc(23 * var(--u)); }
-.safari-actor--monkey-b { top: calc(25 * var(--u)); z-index: 1; }
-.safari-actor--monkey-j { top: calc(24 * var(--u)); }
+.safari-actor--monkey-a { top: calc(3 * var(--u)); }
+.safari-actor--monkey-b { top: calc(5 * var(--u)); z-index: 1; }
+.safari-actor--monkey-j { top: calc(4 * var(--u)); }
 
-.safari-actor--capy-a { --dur: 32s; --delay: -6s; }
-.safari-actor--baby-a { --dur: 32s; --delay: -4s; }
-.safari-actor--capy-b { --dur: 38s; --delay: -14s; }
-.safari-actor--baby-b { --dur: 38s; --delay: -11.3s; }
 .safari-actor--monkey-a { --dur: 21s; --delay: -3.8s; }
 .safari-actor--monkey-b { --dur: 25s; --delay: -8s; }
 .safari-actor--monkey-j { --dur: 18s; --delay: -8.1s; }
 
-.safari-actor--capy-a,
-.safari-actor--capy-b,
-.safari-still__capy { --sheet: url("/images/safari/capy-adult.webp"); --fw: 36; --fh: 20; --frames: 4; --stride: 0.56s; }
-.safari-actor--baby-a,
-.safari-actor--baby-b,
-.safari-still__baby { --sheet: url("/images/safari/capy-baby.webp"); --fw: 22; --fh: 14; --frames: 4; --stride: 0.4s; }
 .safari-actor--monkey-a,
-.safari-actor--monkey-b { --sheet: url("/images/safari/monkey-adult.webp"); --fw: 28; --fh: 32; --frames: 4; --stride: 0.48s; }
+.safari-actor--monkey-b,
+.safari-still__monkey-a { --sheet: url("/images/safari/monkey-adult.webp"); --fw: 28; --fh: 32; --frames: 4; --stride: 0.48s; }
 .safari-actor--monkey-j,
 .safari-still__monkey { --sheet: url("/images/safari/monkey-juvenile.webp"); --fw: 22; --fh: 26; --frames: 4; --stride: 0.4s; }
 
@@ -932,16 +910,13 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
 
 .safari-still { display: none; position: absolute; inset: 0; z-index: 6; }
 .safari-still-actor { position: absolute; }
-.safari-still__capy { left: 10%; bottom: calc(38 * var(--u)); }
-.safari-still__baby { left: 21%; bottom: calc(38 * var(--u)); }
-.safari-still__monkey { left: 66%; top: calc(22 * var(--u)); transform: rotate(8deg); transform-origin: 50% 0; }
+.safari-still__monkey-a { left: 26%; top: calc(3 * var(--u)); transform: rotate(-6deg); transform-origin: 50% 0; }
+.safari-still__monkey { left: 66%; top: calc(4 * var(--u)); transform: rotate(8deg); transform-origin: 50% 0; }
 
 .pixel-safari[data-paused="true"] * { animation-play-state: paused !important; }
 
 @media (max-width: 1020px) {
   .pixel-safari { --u: 2.5px; }
-  .safari-actor--capy-b,
-  .safari-actor--baby-b,
   .safari-actor--monkey-b,
   .safari-vine--3,
   .safari-vine--4 { display: none; }
@@ -960,322 +935,203 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
 }
 
 /* ============================================================
-   Divisor pixel-art: grove (pasto, raíces, roble y chibis)
+   Divisor pixel-art: diorama Minecraft 1:1 (Play With Friends + Capibaras)
    ============================================================ */
 .pixel-grove {
-  --pg-u: 3px;
-  --pg-ground: calc(12 * var(--pg-u));
+  --pg-u: 4px;
   position: relative;
   width: 100%;
-  height: 192px;
+  height: calc(90 * var(--pg-u));
   overflow: hidden;
   isolation: isolate;
   contain: paint;
   pointer-events: none;
   user-select: none;
-  background: linear-gradient(180deg, #6fa2e6 0%, #86b3ec 42%, #a8ccf2 78%, #c4ddf6 100%);
+  background: transparent;
   border-bottom: 1px solid var(--border);
 }
 .pixel-grove + .section-muted { border-top: 0; }
 
-.pg-sky { position: absolute; inset: 0; z-index: 1; }
-.pg-sun {
+/* Cielo en 3 bandas planas exactas de Mojang, dejando 8u transparentes arriba */
+.pg-sky {
   position: absolute;
-  top: calc(3 * var(--pg-u));
-  right: 7%;
-  width: calc(12 * var(--pg-u));
-  height: calc(12 * var(--pg-u));
-  background: url("/images/grove/sun.webp") center / 100% 100% no-repeat;
+  left: 0;
+  right: 0;
+  top: calc(8 * var(--pg-u));
+  bottom: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    #a6cdff 0,
+    #a6cdff calc(16 * var(--pg-u)),
+    #8dc0ff calc(16 * var(--pg-u)),
+    #8dc0ff calc(40 * var(--pg-u)),
+    #75b2ff calc(40 * var(--pg-u)),
+    #75b2ff 100%
+  );
+}
+
+.pg-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(10 * var(--pg-u));
+  height: calc(36 * var(--pg-u));
+  z-index: 2;
+  background: url("/images/grove/horizon-hills.webp") repeat-x bottom center;
+  background-size: calc(128 * var(--pg-u)) calc(36 * var(--pg-u));
   image-rendering: pixelated;
+}
+
+/* Extension infinita de colina izquierda (plano medio) */
+.pg-ext-left {
+  position: absolute;
+  left: 0;
+  right: calc(50% + 84 * var(--pg-u));
+  bottom: 0;
+  height: calc(38 * var(--pg-u));
+  z-index: 4;
+  background: url("/images/grove/mg-hill-tile.webp") repeat-x right bottom;
+  background-size: calc(32 * var(--pg-u)) calc(38 * var(--pg-u));
+  image-rendering: pixelated;
+}
+
+/* Terrazas del primer plano (escala 2x), repetidas sin costuras hasta el borde derecho */
+.pg-fg-lower {
+  position: absolute;
+  left: calc(50% - 62 * var(--pg-u));
+  right: 0;
+  bottom: 0;
+  height: calc(10 * var(--pg-u));
+  z-index: 6;
+  background: url("/images/grove/fg-terrace-lower.webp") repeat-x left bottom;
+  background-size: calc(32 * var(--pg-u)) calc(10 * var(--pg-u));
+  image-rendering: pixelated;
+}
+.pg-fg-upper {
+  position: absolute;
+  left: calc(50% - 14 * var(--pg-u));
+  right: 0;
+  bottom: 0;
+  height: calc(26 * var(--pg-u));
+  z-index: 7;
+  background: url("/images/grove/fg-terrace-upper.webp") repeat-x left bottom;
+  background-size: calc(32 * var(--pg-u)) calc(26 * var(--pg-u));
+  image-rendering: pixelated;
+}
+
+/* Escenario 1:1 de 168x90 unidades logicas centrado (sin z-index propio para compartir planos con las terrazas) */
+.pg-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(168 * var(--pg-u));
+  height: calc(90 * var(--pg-u));
+  margin-left: calc(-84 * var(--pg-u));
+}
+
+.pg-el {
+  position: absolute;
+  left: calc(var(--x, 0) * var(--pg-u));
+  top: calc(var(--y, 0) * var(--pg-u));
+  width: calc(var(--w, 16) * var(--pg-u));
+  height: calc(var(--h, 16) * var(--pg-u));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+/* Sol cuadrado y nubes planas */
+.pg-sun {
+  --x: 35; --y: 12; --w: 32; --h: 32;
+  z-index: 2;
+  background-image: url("/images/grove/sun.webp");
 }
 .pg-cloud {
-  position: absolute;
-  background-position: center;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
+  --w: 16; --h: 8;
+  z-index: 2;
+  animation: pg-cloud var(--cdur, 26s) ease-in-out var(--cdelay, 0s) infinite alternate;
+  will-change: transform;
 }
-.pg-cloud--a {
-  top: calc(4 * var(--pg-u));
-  left: 8%;
-  width: calc(20 * var(--pg-u));
-  height: calc(8 * var(--pg-u));
-  background-image: url("/images/grove/cloud-a.webp");
-  animation: pg-cloud 22s ease-in-out -7s infinite alternate;
-}
-.pg-cloud--b {
-  top: calc(8 * var(--pg-u));
-  right: 18%;
-  width: calc(14 * var(--pg-u));
-  height: calc(6 * var(--pg-u));
-  background-image: url("/images/grove/cloud-b.webp");
-  animation: pg-cloud 28s ease-in-out -13s infinite alternate;
-}
+.pg-cloud--a { --x: 3; --y: 20; --cdur: 24s; --cdelay: -6s; background-image: url("/images/grove/cloud-a.webp"); }
+.pg-cloud--b { --x: 79; --y: 28; --cdur: 30s; --cdelay: -14s; background-image: url("/images/grove/cloud-b.webp"); }
+.pg-cloud--wl { --x: -76; --y: 16; --cdur: 28s; --cdelay: -9s; background-image: url("/images/grove/cloud-b.webp"); }
+.pg-cloud--wr { --x: 202; --y: 18; --cdur: 32s; --cdelay: -4s; background-image: url("/images/grove/cloud-a.webp"); }
 @keyframes pg-cloud {
   from { transform: translate3d(calc(-2 * var(--pg-u)), 0, 0); }
   to { transform: translate3d(calc(4 * var(--pg-u)), 0, 0); }
 }
 
-.pg-ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(12 * var(--pg-u));
-  z-index: 2;
-  background: url("/images/grove/ground-tile.webp") repeat-x;
-  background-size: calc(32 * var(--pg-u)) calc(12 * var(--pg-u));
-  image-rendering: pixelated;
-}
-.pg-roots {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(4 * var(--pg-u));
-  height: calc(8 * var(--pg-u));
+/* Plano medio: arboles chicos, colina con cueva, crafter, minero y capibaras */
+.pg-small-tree {
+  --w: 36; --h: 32;
   z-index: 3;
-  background: url("/images/grove/roots-tile.webp") repeat-x;
-  background-size: calc(64 * var(--pg-u)) calc(8 * var(--pg-u));
-  image-rendering: pixelated;
+  background-image: url("/images/grove/small-tree.webp");
 }
-.pg-root-knot {
-  position: absolute;
-  bottom: calc(2 * var(--pg-u));
-  left: calc(50% + var(--dx, 0) * var(--pg-u));
-  margin-left: calc(-8 * var(--pg-u));
-  width: calc(16 * var(--pg-u));
-  height: calc(9 * var(--pg-u));
-  z-index: 3;
-  background: url("/images/grove/root-knot.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-}
-.pg-root-knot--a { --dx: -74; }
-.pg-root-knot--b { --dx: 68; }
+.pg-small-tree--main { --x: 43; --y: 36; }
+.pg-small-tree--wl { --x: -92; --y: 20; }
+.pg-small-tree--wl2 { --x: -168; --y: 20; }
 
-.pg-wings { display: none; position: absolute; inset: 0; z-index: 4; }
-.pg-wing {
-  position: absolute;
-  bottom: var(--pg-ground);
-  width: calc(24 * var(--pg-u));
-  height: calc(11 * var(--pg-u));
-  background: url("/images/grove/bush.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  opacity: 0.92;
-}
-.pg-wing--l { left: 3.5vw; }
-.pg-wing--r { right: 3.5vw; }
-@media (min-width: 1280px) { .pg-wings { display: block; } }
-
-.pg-cast { position: absolute; inset: 0; z-index: 5; }
-.pg-slot {
-  position: absolute;
-  left: 50%;
-  bottom: var(--pg-ground);
-  width: 0;
-  height: 0;
-  margin-left: calc(var(--dx, 0) * var(--pg-u));
-}
-.pg-slot--alex { --dx: -148; z-index: 7; }
-.pg-slot--steve { --dx: -98; z-index: 6; }
-.pg-slot--beanie { --dx: 98; z-index: 6; }
-.pg-slot--tree { --dx: 8; z-index: 5; }
-.pg-slot--chopper { --dx: -6; z-index: 7; }
-.pg-slot--chicken { --dx: 46; z-index: 6; }
-
-.pg-slot.pg-bush {
-  width: calc(24 * var(--pg-u));
-  height: calc(11 * var(--pg-u));
-  margin-left: calc(var(--dx, 0) * var(--pg-u) - 12 * var(--pg-u));
-  background: url("/images/grove/bush.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
+.pg-mg-cliff {
+  --x: 0; --y: 52; --w: 74; --h: 38;
   z-index: 4;
-}
-.pg-bush--l { --dx: -122; }
-.pg-bush--r { --dx: 132; }
-.pg-bush--m { --dx: -62; display: none; }
-
-.pg-slot.pg-tuft {
-  width: calc(7 * var(--pg-u));
-  height: calc(5 * var(--pg-u));
-  margin-left: calc(var(--dx, 0) * var(--pg-u) - 3.5 * var(--pg-u));
-  background: url("/images/grove/tuft.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  z-index: 6;
-}
-.pg-tuft { --dx: -64; }
-.pg-tuft--2 { --dx: 70; }
-.pg-slot.pg-flower {
-  width: calc(5 * var(--pg-u));
-  height: calc(7 * var(--pg-u));
-  margin-left: calc(var(--dx, 0) * var(--pg-u) - 2.5 * var(--pg-u));
-  background: url("/images/grove/flower-a.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  z-index: 6;
-}
-.pg-flower--a { --dx: -72; }
-.pg-flower--b { --dx: -56; background-image: url("/images/grove/flower-b.webp") !important; }
-
-.pg-trunk {
-  position: absolute;
-  left: calc(-5 * var(--pg-u));
-  bottom: 0;
-  width: calc(10 * var(--pg-u));
-  height: calc(20 * var(--pg-u));
-  background: url("/images/grove/oak-trunk.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-}
-.pg-canopy {
-  position: absolute;
-  left: calc(-15 * var(--pg-u));
-  bottom: calc(18 * var(--pg-u));
-  width: calc(30 * var(--pg-u));
-  height: calc(26 * var(--pg-u));
-  background: url("/images/grove/oak-canopy.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  transform-origin: 50% 100%;
-  animation: pg-jolt 1.5s steps(1, end) infinite;
-}
-@keyframes pg-jolt {
-  0%, 50% { transform: translate3d(0, 0, 0); }
-  52% { transform: translate3d(calc(1 * var(--pg-u)), 0, 0); }
-  54% { transform: translate3d(calc(-1 * var(--pg-u)), 0, 0); }
-  57% { transform: translate3d(calc(1 * var(--pg-u)), 0, 0); }
-  60% { transform: translate3d(calc(-1 * var(--pg-u)), 0, 0); }
-  64% { transform: translate3d(calc(1 * var(--pg-u)), 0, 0); }
-  70%, 100% { transform: translate3d(0, 0, 0); }
+  background-image: url("/images/grove/mg-cliff-cave.webp");
 }
 
-.pg-sheet {
-  position: absolute;
-  left: calc(var(--fw) * -0.5 * var(--pg-u));
-  bottom: 0;
-  width: calc(var(--fw) * var(--pg-u));
-  height: calc(var(--fh) * var(--pg-u));
+/* Sprites animados por pasos exactos (4 frames) */
+.pg-sprite {
   overflow: hidden;
+  background: none;
 }
-.pg-sheet img {
+.pg-sprite img {
   display: block;
-  width: calc(var(--fw) * var(--frames) * var(--pg-u));
-  height: calc(var(--fh) * var(--pg-u));
+  width: calc(var(--w) * var(--frames, 4) * var(--pg-u));
+  height: calc(var(--h) * var(--pg-u));
   max-width: none;
   image-rendering: pixelated;
-  animation: pg-strip var(--dur) steps(4, end) var(--delay, 0s) infinite;
+  animation: pg-strip var(--dur, 1.6s) steps(4, end) var(--delay, 0s) infinite;
   will-change: transform;
 }
-.pg-sheet--alex { --fw: 18; --fh: 24; --frames: 4; --dur: 1s; --delay: -0.35s; }
-.pg-sheet--steve { --fw: 20; --fh: 18; --frames: 4; --dur: 1.8s; --delay: -0.6s; }
-.pg-sheet--beanie { --fw: 18; --fh: 23; --frames: 4; --dur: 1.12s; --delay: -0.5s; }
-.pg-sheet--chicken { --fw: 12; --fh: 10; --frames: 4; --dur: 0.72s; --delay: -0.2s; }
 @keyframes pg-strip {
   to { transform: translate3d(-100%, 0, 0); }
 }
 
-.pg-chopper-clip {
-  position: absolute;
-  left: calc(-12 * var(--pg-u));
-  bottom: 0;
-  width: calc(24 * var(--pg-u));
-  height: calc(30 * var(--pg-u));
-  overflow: hidden;
-}
-.pg-chopper-strip {
-  display: block;
-  width: calc(240 * var(--pg-u));
-  height: calc(30 * var(--pg-u));
-  max-width: none;
-  image-rendering: pixelated;
-  animation: pg-strip 1.5s steps(10, end) infinite;
-  will-change: transform;
+.pg-crafter { --x: 7; --y: 34; --w: 24; --h: 18; --dur: 2.2s; --delay: -0.4s; z-index: 5; }
+.pg-miner { --x: 16; --y: 60; --w: 18; --h: 16; --dur: 0.64s; --delay: -0.1s; z-index: 5; }
+.pg-capy-mid-sit { --x: 36; --y: 55; --w: 14; --h: 13; --dur: 2.8s; --delay: -0.7s; z-index: 5; }
+.pg-capy-mid-walk { --x: -46; --y: 41; --w: 18; --h: 12; --dur: 1.6s; --delay: -0.3s; z-index: 5; }
+
+/* Primer plano (escala 2x): capibara heroe, Steve, gallina, trigo y roble gigante */
+.pg-capy-fg-stand { --x: 73; --y: 50; --w: 22; --h: 14; --dur: 2.6s; --delay: -0.5s; z-index: 8; }
+.pg-steve { --x: 94; --y: 32; --w: 22; --h: 32; --dur: 3.2s; --delay: -1.1s; z-index: 8; }
+.pg-chicken { --x: 117; --y: 50; --w: 16; --h: 14; --dur: 1.8s; --delay: -0.2s; z-index: 8; }
+.pg-wheat { --w: 16; --h: 28; --dur: 2.4s; z-index: 8; }
+.pg-wheat--main { --x: 154; --y: 36; --delay: -0.4s; }
+.pg-wheat--wr { --x: 242; --y: 36; --delay: -1.3s; }
+
+/* Capibaras extra en la pradera derecha (escritorio ancho) */
+.pg-capy-fg-loaf { --x: 188; --y: 52; --w: 22; --h: 12; --dur: 3.4s; --delay: -0.9s; z-index: 8; }
+.pg-capy-fg-baby { --x: 216; --y: 54; --w: 16; --h: 10; --dur: 2.1s; --delay: -0.4s; z-index: 8; }
+
+.pg-big-tree {
+  --x: 106; --y: 0; --w: 72; --h: 64;
+  z-index: 9;
+  background-image: url("/images/grove/big-tree.webp");
 }
 
-.pg-impact {
-  position: absolute;
-  left: calc(9 * var(--pg-u));
-  bottom: calc(13 * var(--pg-u));
-  width: calc(7 * var(--pg-u));
-  height: calc(7 * var(--pg-u));
-  background: url("/images/grove/impact-star.webp") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  opacity: 0;
-  animation: pg-impact 1.5s steps(1, end) infinite;
-}
-@keyframes pg-impact {
-  0%, 49% { opacity: 0; transform: translate(-50%, 50%) scale(0.7); }
-  50%, 55% { opacity: 1; transform: translate(-50%, 50%) scale(1.1); }
-  56%, 100% { opacity: 0; transform: translate(-50%, 50%) scale(1.1); }
-}
-
-.pg-burst {
-  position: absolute;
-  left: calc(9 * var(--pg-u));
-  bottom: calc(13 * var(--pg-u));
-  width: 0;
-  height: 0;
-}
-.pg-bit {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  width: calc(var(--w, 4) * var(--pg-u));
-  height: calc(var(--h, 3) * var(--pg-u));
-  margin-left: calc(var(--w, 4) * var(--pg-u) * -0.5);
-  margin-top: calc(var(--h, 3) * var(--pg-u) * -0.5);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-position: center;
-  image-rendering: pixelated;
-  opacity: 0;
-  animation: pg-bit 1.5s linear infinite;
-  will-change: transform, opacity;
-}
-.pg-bit--1 { --w: 4; --h: 3; --dx: -6; --dy: 10; --arc: 8; --rot: -160; }
-.pg-bit--2 { --w: 4; --h: 3; --dx: 7; --dy: 11; --arc: 10; --rot: 200; }
-.pg-bit--3 { --w: 3; --h: 3; --dx: -12; --dy: 14; --arc: 6; --rot: -260; }
-.pg-bit--4 { --w: 3; --h: 3; --dx: 3; --dy: 15; --arc: 13; --rot: 120; }
-.pg-bit--5 { --w: 5; --h: 3; --dx: -17; --dy: 19; --arc: 12; --rot: -140; }
-.pg-bit--6 { --w: 4; --h: 4; --dx: 12; --dy: 22; --arc: 15; --rot: 170; }
-.pg-bit--7 { --w: 5; --h: 3; --dx: -8; --dy: 24; --arc: 17; --rot: -220; }
-@keyframes pg-bit {
-  0%, 49% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
-  58% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.25 * var(--pg-u)), calc(var(--arc) * -1 * var(--pg-u)), 0) rotate(calc(var(--rot) * 0.25 * 1deg)); }
-  68% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.65 * var(--pg-u)), calc(var(--arc) * -0.25 * var(--pg-u)), 0) rotate(calc(var(--rot) * 0.6 * 1deg)); }
-  82% { opacity: 1; transform: translate3d(calc(var(--dx) * var(--pg-u)), calc(var(--dy) * var(--pg-u)), 0) rotate(calc(var(--rot) * 1deg)); }
-  83%, 100% { opacity: 0; transform: translate3d(calc(var(--dx) * var(--pg-u)), calc(var(--dy) * var(--pg-u)), 0) rotate(calc(var(--rot) * 1deg)); }
-}
-
-@media (max-width: 1020px) {
-  .pixel-grove { --pg-u: 2px; height: 128px; }
-  .pg-root-knot, .pg-wings { display: none; }
-}
 .pixel-grove[data-paused="true"] * { animation-play-state: paused !important; }
+
+@media (max-width: 1279px) {
+  .pixel-grove { --pg-u: 3px; }
+}
 @media (max-width: 680px) {
-  .pixel-grove { height: 124px; }
-  .pg-friend,
-  .pg-bush--l,
-  .pg-bush--r,
-  .pg-cloud--b,
-  .pg-root-knot,
-  .pg-tuft,
-  .pg-flower,
-  .pg-wings { display: none; }
-  .pg-bush--m { display: block; }
-  .pg-bit, .pg-impact { display: none; }
+  .pixel-grove { --pg-u: 2px; }
   .pg-cloud { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pixel-grove *,
-  .pixel-grove *::before { animation: none !important; transition: none !important; }
-  .pixel-grove .pg-impact,
-  .pixel-grove .pg-burst { display: none !important; }
-  .pixel-grove .pg-canopy { transform: none !important; }
+  .pixel-grove * { animation: none !important; transition: none !important; }
+  .pixel-grove .pg-sprite img { transform: none !important; }
   .pixel-grove .pg-cloud { transform: none !important; }
-  .pixel-grove .pg-chopper-strip { transform: translate3d(-50%, 0, 0) !important; }
-  .pixel-grove .pg-sheet--alex img { transform: translate3d(-25%, 0, 0) !important; }
-  .pixel-grove .pg-sheet--steve img { transform: translate3d(0, 0, 0) !important; }
-  .pixel-grove .pg-sheet--beanie img { transform: translate3d(-50%, 0, 0) !important; }
-  .pixel-grove .pg-sheet--chicken img { transform: translate3d(0, 0, 0) !important; }
 }
 
 

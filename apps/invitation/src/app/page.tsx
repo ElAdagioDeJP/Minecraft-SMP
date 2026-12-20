@@ -266,7 +266,7 @@ export default function Page() {
           </div>
         </section>
 
-        {/* ============ DIVISOR PIXEL-ART: capibaras y monos ============ */}
+        {/* ============ DIVISOR PIXEL-ART: monos en la copa ============ */}
         <PixelSafari />
 
         {/* ============ FILOSOFÍA ============ */}
@@ -357,7 +357,7 @@ export default function Page() {
           </div>
         </section>
 
-        {/* ============ DIVISOR PIXEL-ART: pasto, raíces, roble y chibis ============ */}
+        {/* ============ DIVISOR PIXEL-ART: diorama Minecraft con capibaras ============ */}
         <PixelGrove />
 
         {/* ============ PRANKS ============ */}
