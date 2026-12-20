@@ -66,6 +66,25 @@ export function Intro() {
   const stageRef = useRef(0);
   const doneRef = useRef(false);
   const timers = useRef<number[]>([]);
+  const soundRef = useRef<HTMLAudioElement | null>(null);
+
+  const playHitSound = useCallback((stage: number) => {
+    try {
+      if (!soundRef.current) {
+        soundRef.current = new Audio("/sounds/breaking-stone.mp3");
+        soundRef.current.volume = 0.55;
+        soundRef.current.preload = "auto";
+      }
+      const a = soundRef.current;
+      a.playbackRate = 0.94 + (stage % 5) * 0.03;
+      a.currentTime = 0;
+      void a.play().catch(() => {
+        /* El navegador puede bloquearlo hasta el primer clic: sin error visible. */
+      });
+    } catch {
+      /* Sin audio disponible: la intro sigue en silencio. */
+    }
+  }, []);
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -85,6 +104,7 @@ export function Intro() {
     const next = Math.min(MAX_STAGE, stageRef.current + 1);
     stageRef.current = next;
     setStage(next);
+    playHitSound(next);
     setShaking(true);
     later(() => setShaking(false), 150);
     setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? 22 : 10, next >= MAX_STAGE ? 170 : 105));
@@ -93,7 +113,7 @@ export function Intro() {
       later(() => setLeaving(true), 350);
       later(() => finish(), 1000);
     }
-  }, [finish, later]);
+  }, [finish, later, playHitSound]);
 
   const hitRef = useRef(doHit);
   hitRef.current = doHit;
