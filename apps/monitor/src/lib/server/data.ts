@@ -43,7 +43,7 @@ import type {
  */
 
 export const END_HINT =
-  "La apertura del End será mediante una expedición especial organizada por la Administración después del 7 de enero. Los requisitos se revelan en su momento.";
+  "El End está sellado. Su apertura es una sorpresa: cómo y cuándo se conocerá en su momento, sin avisos previos.";
 
 export const END_DEFAULT: EndStatus = {
   locked: true,

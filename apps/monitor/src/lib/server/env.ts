@@ -47,6 +47,12 @@ export const env = {
     "REQUESTS_TOKEN_FILE",
     "/opt/venecoland-web/requests_token.txt",
   ),
+  // Log de autenticación (login OK/fallo/logout, sin claves).
+  // Default: ruta escribible dentro del contenedor (montada como volumen dedicado en compose).
+  MONITOR_AUTH_LOG_FILE: envString(
+    "MONITOR_AUTH_LOG_FILE",
+    "/var/log/venecoland-monitor/auth.log",
+  ),
 
   // Stats4Us (sidecar local en el VPS)
   STATS4US_URL: envString("STATS4US_URL", "http://127.0.0.1:8765/api/stats"),
@@ -83,6 +89,7 @@ export const INVITE_DB = env.INVITE_DB;
 export const INVITE_TOKEN_FILE = env.INVITE_TOKEN_FILE;
 export const INVITE_ADMIN_URL = env.INVITE_ADMIN_URL;
 export const REQUESTS_TOKEN_FILE = env.REQUESTS_TOKEN_FILE;
+export const MONITOR_AUTH_LOG_FILE = env.MONITOR_AUTH_LOG_FILE;
 export const STATS4US_URL = env.STATS4US_URL;
 export const RCON_HOST = env.RCON_HOST;
 export const RCON_PORT = env.RCON_PORT;

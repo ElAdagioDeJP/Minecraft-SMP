@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { IntroOverlay } from "@/components/IntroOverlay";
+import { SESSION_COOKIE_NAME, isValidSessionCookieValue } from "@/lib/server/auth";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -47,12 +50,28 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const pathname = (await headers()).get("x-pathname") ?? "/";
+  const isLogin = pathname === "/login" || pathname.startsWith("/login/");
+
+  if (!isLogin) {
+    const session = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+    if (!isValidSessionCookieValue(session)) {
+      redirect(pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
+    }
+  }
+
   return (
     <html lang="es" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="font-sans bg-background text-foreground antialiased">
-        <IntroOverlay />
-        <AppShell>{children}</AppShell>
+        {isLogin ? (
+          children
+        ) : (
+          <>
+            <IntroOverlay />
+            <AppShell>{children}</AppShell>
+          </>
+        )}
       </body>
     </html>
   );

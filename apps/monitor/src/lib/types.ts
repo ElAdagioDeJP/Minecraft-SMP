@@ -303,6 +303,7 @@ export interface Application {
   name: string;
   mc_nick: string;
   discord: string;
+  phone?: string | null;
   age?: string | null;
   country?: string | null;
   prank_level: number;

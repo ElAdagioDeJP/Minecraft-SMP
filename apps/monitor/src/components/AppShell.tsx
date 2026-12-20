@@ -7,6 +7,7 @@ import {
   Home,
   Inbox,
   Lock,
+  LogOut,
   Menu,
   Scale,
   Server,
@@ -16,7 +17,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { fetchServerAddress, getHealth } from "@/lib/api-client";
+import { fetchServerAddress, getHealth, logoutStaff } from "@/lib/api-client";
 import { CopyIpButton, Toast } from "./ui";
 
 export const INVITE_URL = "https://invitacion.delfostrading.com";
@@ -187,6 +188,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             {serverOnline === null ? "Comprobando servidor…" : serverOnline ? "Servidor en línea" : "Servidor sin conexión"}
           </p>
           <p className="mt-1 text-xs leading-5 text-[#a1a1aa]">Java · Sin premium · AFK libre</p>
+          <button
+            type="button"
+            data-testid="logout-button"
+            className="btn-mc-outline mt-3 h-9 w-full text-sm"
+            onClick={() => {
+              void logoutStaff().finally(() => {
+                window.location.href = "/login";
+              });
+            }}
+          >
+            <LogOut className="h-4 w-4" aria-hidden /> Cerrar sesión
+          </button>
         </div>
       </aside>
       )}

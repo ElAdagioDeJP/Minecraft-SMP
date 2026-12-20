@@ -328,8 +328,8 @@ export default function HomePage() {
 
           {data.pregen?.running ? (
             <div className="mt-5 border border-black bg-[#09090b] p-4">
-              <p className="font-silk text-sm font-bold text-[#e4e4e7]">Pre-generando mundo</p>
-              <div className="bar-mc mt-3" role="progressbar" aria-label="Progreso de pre-generación" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(data.pregen.percent ?? 0)}>
+              <p className="font-silk text-sm font-bold text-[#e4e4e7]">Generación del mundo</p>
+              <div className="bar-mc mt-3" role="progressbar" aria-label="Progreso de generación" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(data.pregen.percent ?? 0)}>
                 <span style={{ width: `${Math.min(100, Math.max(0, data.pregen.percent ?? 0))}%` }} />
               </div>
               <p className="mt-2 text-sm text-[#d4d4d8]">
@@ -383,8 +383,8 @@ export default function HomePage() {
           </div>
           <p className="mt-4 text-sm leading-6 text-[#e4e4e7]">
             {endLocked
-              ? "El portal del End permanece cerrado. Se abrirá con una expedición especial organizada por la Administración después del 7 de enero; los requisitos se revelan en su momento."
-              : "La expedición especial de la Administración ha abierto el portal del End. Consulta las reglas de la expedición antes de entrar."}
+              ? "El portal del End permanece cerrado. Su apertura es una sorpresa: cómo y cuándo se conocerá en su momento, sin avisos previos."
+              : "El portal del End está abierto. Consulta las reglas antes de entrar."}
           </p>
           <Link href="/end" className="btn-mc-outline mt-5">
             Ver El End

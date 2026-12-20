@@ -1,12 +1,12 @@
 {
-  "version": "2.2",
-  "updated": "2026-12-18",
+  "version": "2.3",
+  "updated": "2026-12-20",
   "scale_name": "Escala de Perfil",
   "tagline": "SMP Vanilla · Comunidad · Humor sano · Reglas claras",
   "philosophy": "Venecoland Remaster es un SMP vanilla (Fabric 26.4, sin mods obligatorios ni chat de voz obligatorio) con una comunidad basada en el respeto, el humor y los eventos. Aquí las reglas son claras: 5 niveles de la Escala de Perfil (El Pacifista, El Bromista, El Saboteador, El Anarquista y El Extremista), economía en el día 30, auditoría transparente y consecuencias justas. La idea es disfrutar, no cumplir horarios.",
   "highlights": [
     {"icon": "flame", "title": "Escala de Perfil (5 niveles)", "text": "El Pacifista, El Bromista, El Saboteador, El Anarquista y El Extremista. Cada miembro elige su nivel de prank al entrar."},
-    {"icon": "lock", "title": "End bloqueado", "text": "El portal del End permanece cerrado. Se abrirá con una expedición especial organizada por la Administración; los requisitos se revelan en su momento."},
+    {"icon": "lock", "title": "End bloqueado", "text": "El portal del End permanece cerrado. Su apertura es una sorpresa: cómo y cuándo se conocerá en su momento, sin avisos previos."},
     {"icon": "shield", "title": "Máximo 2 amonestaciones", "text": "Solo son válidas 2 amonestaciones. La 3.ª queda EN REVISIÓN por el Staff, que decide si cuenta o no."},
     {"icon": "calendar", "title": "Sin mínimo de horas", "text": "No hay obligación de horas semanales: la idea es disfrutar. Día de Élite opcional: sábados 6:00 PM VET."}
   ],
@@ -69,8 +69,7 @@
       "rules": [
         "El portal del End está BLOQUEADO absolutamente: no se puede colocar ningún ojo de ender mientras esté cerrado.",
         "El Nether está abierto desde el día 1.",
-        "La apertura del End será mediante una expedición especial organizada por la Administración después del 7 de enero.",
-        "Los requisitos y detalles de la expedición se revelan en su momento por la Administración."
+        "La apertura del End es una sorpresa: no se anunciará cómo ni cuándo hasta su momento."
       ]
     },
     {
@@ -199,17 +198,24 @@
   "ranks": [
     {
       "name": "Miembro",
-      "color": "#6FCF6A",
+      "color": "#34d399",
       "tag": "Comunidad",
       "req": "Solicitud y entrevista aprobadas + aceptar las reglas",
-      "perks": ["Acceso completo al SMP", "Elige su nivel en la Escala de Perfil (1 a 5) al entrar", "Participa en eventos, economía y cosméticos"]
+      "perks": ["Acceso completo al SMP", "Elige su nivel de prank al entrar", "Participa en eventos, economía y cosméticos"]
+    },
+    {
+      "name": "Moderador",
+      "color": "#38bdf8",
+      "tag": "Staff",
+      "req": "Miembro de confianza designado por la Administración",
+      "perks": ["Apoya la moderación y la buena convivencia", "Supervisa pranks y eventos junto al Admin", "Cosméticos de Staff"]
     },
     {
       "name": "Admin",
-      "color": "#E14B3B",
+      "color": "#f87171",
       "tag": "Administración",
       "req": "Designación del dueño",
-      "perks": ["Gestiona eventos, sanciones y auditoría", "Organiza la expedición del End y la economía", "Cosméticos de Staff"]
+      "perks": ["Gestiona eventos, sanciones y auditoría", "Cuida el cumplimiento de las reglas y la economía", "Cosméticos de Staff"]
     }
   ],
   "warnings": {
@@ -226,7 +232,7 @@
     {"name": "Día 1 · Inauguración", "when": "Día 1 del servidor", "reward": "Comienza la aventura: el End bloqueado absolutamente, el Nether abierto y sin pranks durante el día 1."},
     {"name": "Día 5 · Regalos e intercambio", "when": "Día 5 del servidor", "reward": "Se permite regalar e intercambiar objetos entre jugadores."},
     {"name": "Día 30 · Economía", "when": "Día 30 del servidor", "reward": "Se abre la economía / mercado del servidor."},
-    {"name": "Expedición al End", "when": "Después del 7 de enero · organizada por la Administración", "reward": "Apertura del End en una expedición especial. Los requisitos se revelan en su momento."},
+    {"name": "El End (sorpresa)", "when": "Sorpresa · se revelará en su momento", "reward": "El End está sellado y su apertura es una sorpresa, sin detalles previos."},
     {"name": "Día de Élite (opcional)", "when": "Sábados · 6:00 PM VET", "reward": "Punto de encuentro opcional para jugar, grabar y coincidir con la comunidad."}
   ]
 }

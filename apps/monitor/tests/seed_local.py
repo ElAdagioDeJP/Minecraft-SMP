@@ -86,7 +86,7 @@ c.execute(
          answers_json TEXT NOT NULL, hours_week TEXT,
          accept_rules INTEGER NOT NULL DEFAULT 0,
          status TEXT NOT NULL DEFAULT 'pending',
-         admin_notes TEXT, reviewed_ts INTEGER, ip_hash TEXT)"""
+         admin_notes TEXT, reviewed_ts INTEGER, ip_hash TEXT, phone TEXT)"""
 )
 apps = [
     (now - 3600, "Maria QA", "MariaCraft", "maria#qa", "24", "Venezuela", 2,
@@ -96,9 +96,14 @@ apps = [
      json.dumps({"about": "Jugador tecnico.", "play": "Redstone y eventos.", "build": "Granja de hierro.", "ideas": "Guerra con reglas.", "prank_why": "Acepto el waiver EC4.", "how_found": "Discord.", "anything": "Con cuidado.", "accept_contact": True, "waiver_ack": True}, ensure_ascii=False),
      "10+", 1, "accepted", "Buena vibra QA", now - 8000, "hash-qa-2"),
 ]
+# phone: la primera con teléfono normalizado, la segunda null (filas antiguas)
+apps_with_phone = [
+    (*apps[0], "0412-1234567"),
+    (*apps[1], None),
+]
 c.executemany(
-    "INSERT INTO applications (created_ts,name,mc_nick,discord,age,country,prank_level,answers_json,hours_week,accept_rules,status,admin_notes,reviewed_ts,ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-    apps,
+    "INSERT INTO applications (created_ts,name,mc_nick,discord,age,country,prank_level,answers_json,hours_week,accept_rules,status,admin_notes,reviewed_ts,ip_hash,phone) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    apps_with_phone,
 )
 c.commit()
 c.close()

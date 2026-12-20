@@ -43,9 +43,11 @@ services:
       NODE_ENV: production
       PORT: "8770"
       HOSTNAME: 127.0.0.1
-      # Reglas v2.2 y clave Staff (archivo, nunca la clave en claro)
+      # Reglas v2.3 y clave Staff (archivo, nunca la clave en claro)
       RULES_FILE: /opt/venecoland-web/rules.json
       REQUESTS_TOKEN_FILE: /opt/venecoland-web/requests_token.txt
+      # Log de autenticacion (login/logout) en volumen dedicado escribible
+      MONITOR_AUTH_LOG_FILE: /var/log/venecoland-monitor/auth.log
       # SQLite de solicitudes y token admin de invitación (solo lectura)
       INVITE_DB: /opt/venecoland-invite/applications.sqlite
       INVITE_TOKEN_FILE: /opt/venecoland-invite/admin_token.txt
@@ -68,6 +70,8 @@ services:
       - /opt/venecoland-web:/opt/venecoland-web:ro
       - /opt/venecoland-invite:/opt/venecoland-invite:ro
       - /root/.mc-rcon:/root/.mc-rcon:ro
+      # Unico montaje escribible del monitor: logs de autenticacion (auth.log 600)
+      - /opt/venecoland-web/logs:/var/log/venecoland-monitor
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8770/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s

@@ -50,13 +50,13 @@ const END_RULES = [
   },
   {
     icon: Flag,
-    title: "Expedición especial tras el 7 de enero",
-    text: "La apertura del End será mediante una expedición especial organizada por la Administración después del 7 de enero.",
+    title: "Apertura sorpresa",
+    text: "La apertura del End es una sorpresa: no se anunciará cómo ni cuándo hasta su momento.",
   },
   {
     icon: Eye,
-    title: "Requisitos en su momento",
-    text: "Los requisitos y detalles de la expedición se revelan en su momento por la Administración. Hasta entonces, el End sigue cerrado.",
+    title: "Sin detalles previos",
+    text: "No hay requisitos ni fechas que conocer por ahora. Hasta que se revele, el End sigue cerrado y el Nether está abierto.",
   },
 ];
 
@@ -98,7 +98,7 @@ export default function EndPage() {
           <Sparkles className="h-8 w-8 text-[#fbbf24]" aria-hidden /> El End
         </h1>
         <p className="mt-2 max-w-2xl text-base leading-7 text-[#d4d4d8]">
-          El portal del End permanece cerrado. Su apertura será una expedición especial organizada por la Administración.
+          El portal del End permanece cerrado. Su apertura es una sorpresa, sin detalles previos.
         </p>
       </header>
 
@@ -136,7 +136,7 @@ export default function EndPage() {
             </div>
             <p className="text-base leading-7 text-[#e4e4e7]">
               {isUnlocked
-                ? "La expedición especial de la Administración ha abierto el portal del End. Sigue las indicaciones de la Administración durante la expedición."
+                ? "El portal del End está abierto. Sigue las indicaciones de la Administración."
                 : "El portal del End está bloqueado absolutamente: no se puede colocar ningún ojo de ender mientras permanezca cerrado. El Nether, en cambio, está abierto desde el día 1."}
             </p>
             {status?.hint ? <p className="border border-black bg-[#18181b] p-3 text-sm leading-6 text-[#d4d4d8]">{status.hint}</p> : null}

@@ -24,6 +24,7 @@ import {
   getRules,
   getStoredRequestsToken,
   listRequests,
+  logoutStaff,
   storeRequestsToken,
   updateRequest,
 } from "@/lib/api-client";
@@ -148,6 +149,7 @@ export default function RequestsPage() {
   const [statusTick, setStatusTick] = useState(0);
 
   const [token, setToken] = useState<string | null>(null);
+  const [authed, setAuthed] = useState(false);
   const [tokenInput, setTokenInput] = useState("");
   const [loginSubmitting, setLoginSubmitting] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -176,6 +178,7 @@ export default function RequestsPage() {
   const handleAuthExpired = useCallback(() => {
     clearStoredRequestsToken();
     setToken(null);
+    setAuthed(false);
     setTokenInput("");
     setData(null);
     setPendingReject(null);
@@ -183,11 +186,12 @@ export default function RequestsPage() {
   }, []);
 
   const loadList = useCallback(
-    async (activeToken: string, silent = false) => {
+    async (activeToken: string | null, silent = false) => {
       if (silent) setRefreshing(true);
       else setLoadingList(true);
       try {
         const response = await listRequests(activeToken);
+        setAuthed(true);
         setData(response);
         initNotes(response.applications ?? []);
         setListError(null);
@@ -222,10 +226,14 @@ export default function RequestsPage() {
           return;
         }
         setUnavailable(false);
-        const stored = getStoredRequestsToken();
-        if (stored) {
-          setToken(stored);
-          void loadList(stored);
+        /* Primero la cookie de sesión del sitio; si falla, el token legacy guardado. */
+        const okCookie = await loadList(null);
+        if (!okCookie && !cancelled) {
+          const stored = getStoredRequestsToken();
+          if (stored) {
+            setToken(stored);
+            void loadList(stored);
+          }
         }
       } catch (err) {
         if (cancelled) return;
@@ -262,6 +270,7 @@ export default function RequestsPage() {
       const response = await listRequests(activeToken);
       storeRequestsToken(activeToken);
       setToken(activeToken);
+      setAuthed(true);
       setData(response);
       initNotes(response.applications ?? []);
       setListError(null);
@@ -279,20 +288,25 @@ export default function RequestsPage() {
   const handleLogout = () => {
     clearStoredRequestsToken();
     setToken(null);
+    setAuthed(false);
     setTokenInput("");
     setData(null);
     setPendingReject(null);
     setListError(null);
     setLoginError(null);
+    void logoutStaff().finally(() => {
+      window.location.href = "/login";
+    });
   };
 
   const performAction = async (app: Application, status: RequestStatus) => {
-    if (!token || busyId !== null) return;
+    if (!authed && !token) return;
+    if (busyId !== null) return;
     const noteText = notes[app.id] ?? app.admin_notes ?? "";
     setBusyId(app.id);
     setListError(null);
     try {
-      const response = await updateRequest(app.id, token, { status, admin_notes: noteText });
+      const response = await updateRequest(app.id, token ?? null, { status, admin_notes: noteText });
       const updated: Application = response.application ?? { ...app, status, admin_notes: noteText };
       setData((previous) =>
         previous
@@ -345,7 +359,7 @@ export default function RequestsPage() {
     );
   }
 
-  if (statusError && !token && !data) {
+  if (statusError && !authed && !data) {
     return (
       <div className="grid gap-5">
         <h1 className="font-silk flex items-center gap-2 text-2xl font-bold text-white sm:text-3xl">
@@ -376,8 +390,8 @@ export default function RequestsPage() {
     );
   }
 
-  /* Login del Staff */
-  if (!token) {
+  /* Login legacy del Staff (respaldo si la cookie del sitio no autorizó) */
+  if (!authed) {
     return (
       <div className="mx-auto grid w-full max-w-xl gap-6 py-4 sm:py-10">
         <div className="text-center">
@@ -566,6 +580,10 @@ export default function RequestsPage() {
                   <div>
                     <dt className="font-silk text-xs font-bold uppercase tracking-wide text-[#a1a1aa]">Discord</dt>
                     <dd className="mt-1 font-semibold text-white">{app.discord || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-silk text-xs font-bold uppercase tracking-wide text-[#a1a1aa]">Teléfono</dt>
+                    <dd className="mt-1 font-semibold text-white">{app.phone || "—"}</dd>
                   </div>
                   <div>
                     <dt className="font-silk text-xs font-bold uppercase tracking-wide text-[#a1a1aa]">Edad</dt>

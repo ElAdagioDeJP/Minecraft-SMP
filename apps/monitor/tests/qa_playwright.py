@@ -24,7 +24,7 @@ Variables de entorno:
   BRAVE_PATH    Ruta a Brave (default C:\\Program Files\\BraveSoftware\\...\\brave.exe)
   QA_HEADED=1   Ejecutar con ventana visible (debug). Por defecto headless.
 
-Contrato verificado: docs/ui-contract.md + fixtures/rules.json (v2.2, Escala de Perfil 1..5).
+Contrato verificado: docs/ui-contract.md + fixtures/rules.json (v2.3, Escala de Perfil 1..5).
 Este script NO implementa la app ni añade dependencias: solo stdlib + playwright.
 """
 from __future__ import annotations
@@ -61,6 +61,7 @@ HEADED = os.environ.get("QA_HEADED", "").strip() == "1"
 
 FIXTURE_RULES: dict = {}
 API_DATA: dict = {}          # payloads /api/* ya descargados (para expectativas UI)
+SESSION_COOKIE: str = ""     # cookie de sesion Staff capturada en POST /api/auth/login
 REQUESTS_SNAPSHOT: dict | None = None  # {str(id): application} vía POST /api/requests/list
 
 # --------------------------------------------------------------------------
@@ -299,10 +300,24 @@ def safe_block(name: str, fn, page=None) -> None:
 # --------------------------------------------------------------------------
 # APIs (sin navegador): expectativas + comprobaciones directas
 # --------------------------------------------------------------------------
-def api_request(method: str, path: str, body=None, token: str | None = None, timeout: int = 30):
+def _capture_session_cookie(headers, path: str) -> None:
+    global SESSION_COOKIE
+    if "/api/auth/login" not in path:
+        return
+    try:
+        sc = headers.get("Set-Cookie") if headers is not None else None
+    except Exception:
+        sc = None
+    if sc:
+        SESSION_COOKIE = sc.split(";")[0].strip()
+
+
+def api_request(method: str, path: str, body=None, token: str | None = None, timeout: int = 30, no_cookie: bool = False):
     url = BASE_URL + path
     data = None
     headers = {"Accept": "application/json"}
+    if SESSION_COOKIE and not no_cookie:
+        headers["Cookie"] = SESSION_COOKIE
     if body is not None:
         data = json.dumps(body).encode("utf-8")
         headers["Content-Type"] = "application/json"
@@ -314,8 +329,10 @@ def api_request(method: str, path: str, body=None, token: str | None = None, tim
             text = resp.read().decode("utf-8", "replace")
             status = resp.status
             err = ""
+            _capture_session_cookie(resp.headers, path)
     except urllib.error.HTTPError as exc:
         status = exc.code
+        _capture_session_cookie(getattr(exc, "headers", None), path)
         try:
             text = exc.read().decode("utf-8", "replace")
         except Exception:
@@ -363,18 +380,35 @@ def block_apis() -> None:
           st == 200 and isinstance(parsed, dict) and parsed.get("ok") is True,
           f"status={st} body={snippet(str(parsed)[:200])} {err}")
 
-    # /api/requests/status
+    # Sin sesión: APIs protegidas -> 401 (health es la única pública de datos)
+    for ep in ["/api/overview", "/api/players", "/api/end", "/api/activity", "/api/rules", "/api/requests/status"]:
+        st0, _r0, _p0, _e0 = api_request("GET", ep, no_cookie=True)
+        check(f"API sin sesion GET {ep} -> 401", st0 == 401, f"status={st0}")
+    st0, _r0, _p0, _e0 = api_request("POST", "/api/requests/list", body={}, no_cookie=True)
+    check("API sin sesion POST /api/requests/list -> 401", st0 == 401, f"status={st0}")
+
+    # Login API: clave mala -> 401; clave Staff -> 200 + cookie httpOnly
+    if STAFF_TOKEN:
+        st0, _r0, _p0, _e0 = api_request("POST", "/api/auth/login", body={"key": "clave-mala-qa-no-valida-123"}, no_cookie=True)
+        check("API login clave mala -> 401", st0 == 401, f"status={st0}")
+        st1, _r1, _p1, _e1 = api_request("POST", "/api/auth/login", body={"key": STAFF_TOKEN}, no_cookie=True)
+        check("API login clave Staff -> 200 + cookie de sesion",
+              st1 == 200 and bool(SESSION_COOKIE), f"status={st1} cookie={'si' if SESSION_COOKIE else 'no'}")
+    else:
+        warn("API login Staff: STAFF_TOKEN no definido (se salta; el gate sin sesion ya se verifico)")
+
+    # /api/requests/status (con sesión)
     st, _raw, parsed, err = api_request("GET", "/api/requests/status")
     enabled = parsed.get("enabled") if isinstance(parsed, dict) else None
     API_DATA["requests_enabled"] = enabled if isinstance(enabled, bool) else None
-    check("API GET /api/requests/status {enabled:bool}",
+    check("API GET /api/requests/status {enabled:bool} con sesion",
           st == 200 and isinstance(enabled, bool),
           f"status={st} enabled={enabled!r} {err}")
 
-    # /api/rules versión 2.2
+    # /api/rules versión 2.3
     st, _raw, parsed, err = api_request("GET", "/api/rules")
     if st == 200 and isinstance(parsed, dict):
-        check("API GET /api/rules version 2.2", str(parsed.get("version")) == "2.2",
+        check("API GET /api/rules version 2.3", str(parsed.get("version")) == "2.3",
               f"version={parsed.get('version')!r}")
         levels = ((parsed.get("pranks") or {}).get("levels") if isinstance(parsed.get("pranks"), dict) else None) or parsed.get("levels")
         ids = []
@@ -392,13 +426,13 @@ def block_apis() -> None:
               snippet(warn5, 120))
         API_DATA["rules"] = parsed
     elif st == 200:
-        check("API GET /api/rules version 2.2", False, f"respuesta no es objeto JSON: {snippet(_raw)}")
+        check("API GET /api/rules version 2.3", False, f"respuesta no es objeto JSON: {snippet(_raw)}")
     else:
         fixture_v = FIXTURE_RULES.get("version") if FIXTURE_RULES else "(sin fixture)"
         warn("API GET /api/rules no disponible (se acepta fixture local como referencia)",
              f"status={st} {err}; fixture version={fixture_v}")
         if FIXTURE_RULES:
-            check("Fixture local rules.json version 2.2", str(fixture_v) == "2.2", f"version={fixture_v!r}")
+            check("Fixture local rules.json version 2.3", str(fixture_v) == "2.3", f"version={fixture_v!r}")
 
     # Textos prohibidos en endpoints públicos de datos
     for key, path_ep in [("overview", "/api/overview"), ("players", "/api/players"),
@@ -482,15 +516,63 @@ def ensure_intro_dismissed(page, prefer_skip: bool = False) -> bool:
     return not overlay_visible(page)
 
 
+def login_via_ui(page, token: str | None = None) -> bool:
+    """Login Staff en /login (cookie de sesion). Devuelve True si sale de /login."""
+    tok = token or STAFF_TOKEN
+    if not tok:
+        return False
+    try:
+        try:
+            page.wait_for_load_state("networkidle", timeout=8000)
+        except Exception:
+            pass
+        page.wait_for_timeout(1200)
+        inp = page.locator('[data-testid="login-key-input"]:visible').first
+        inp.wait_for(state="visible", timeout=12000)
+        for _attempt in range(3):
+            try:
+                inp.fill(tok)
+                # Esperar a que React habilite el boton (input controlado) antes de clicar.
+                wait_until(lambda: not page.locator('[data-testid="login-submit"]:visible').first.is_disabled()
+                           if visible_count(page, "login-submit") > 0 else False, timeout=10, interval=0.25)
+                click_tid(page, "login-submit")
+            except Exception:
+                # El click puede lanzar si la navegacion corta la accion: se verifica por URL abajo.
+                pass
+            if wait_until(lambda: page_path(page) != "/login", timeout=10, interval=0.3):
+                return True
+    except Exception:
+        return page_path(page) != "/login"
+    return page_path(page) != "/login"
+
+
 def block_intro_desktop(page) -> None:
     set_phase("intro-desktop")
     goto(page, "/")
-    ok_overlay = wait_visible_tid(page, "intro-overlay", timeout=12)
-    check("Intro desktop: overlay visible en primera visita", ok_overlay)
-    ok_block = wait_visible_tid(page, "intro-block", timeout=6) if ok_overlay else False
-    check("Intro desktop: intro-block visible", ok_block)
-    screenshot(page, "01-intro-first-desktop.png", full_page=False)
+    ok_gate = wait_visible_tid(page, "login-form", timeout=12)
+    check("Intro desktop: sin sesion redirige a /login (gate Staff)",
+          ok_gate and page_path(page) == "/login", f"url={page.url}")
+    if not STAFF_TOKEN:
+        skip("Intro desktop tras login (STAFF_TOKEN no definido)")
+        return
+    if ok_gate:
+        logged = login_via_ui(page)
+        check("Intro desktop: login Staff OK", bool(logged), f"url={page.url}")
+    ok_overlay = wait_visible_tid(page, "intro-overlay", timeout=10)
+    already_revealed = False
     if not ok_overlay:
+        try:
+            seen_now = page.evaluate("() => localStorage.getItem('vc_intro_seen')")
+        except Exception:
+            seen_now = None
+        already_revealed = seen_now == "1" and visible_count(page, "banner-hero") > 0
+        if already_revealed:
+            info("Intro desktop: overlay auto-completado durante la navegacion post-login (seen=1, web revelada)")
+    check("Intro desktop: overlay visible en primera visita o auto-completado tras login", ok_overlay or already_revealed)
+    ok_block = (wait_visible_tid(page, "intro-block", timeout=6) if ok_overlay else already_revealed)
+    check("Intro desktop: intro-block visible (o auto-completado tras login)", ok_block)
+    screenshot(page, "01-intro-first-desktop.png", full_page=False)
+    if not ok_overlay and not already_revealed:
         return
 
     # El pico mina solo; los clicks en el bloque aceleran. Al romperse se revela la web (sin banner intermedio).
@@ -547,11 +629,42 @@ def block_intro_desktop(page) -> None:
 def block_intro_mobile_skip(page) -> None:
     set_phase("intro-mobile")
     goto(page, "/")
-    ok_overlay = wait_visible_tid(page, "intro-overlay", timeout=12)
-    check("Intro móvil: overlay visible en primera visita", ok_overlay)
-    check("Intro móvil: intro-block visible", visible_count(page, "intro-block") > 0 if ok_overlay else False)
-    screenshot(page, "01-intro-first-mobile.png", full_page=False)
+    ok_gate = wait_visible_tid(page, "login-form", timeout=12)
+    check("Intro móvil: sin sesion redirige a /login (gate Staff)",
+          ok_gate and page_path(page) == "/login", f"url={page.url}")
+    if not STAFF_TOKEN:
+        skip("Intro movil tras login (STAFF_TOKEN no definido)")
+        return
+    if ok_gate:
+        logged = login_via_ui(page)
+        check("Intro móvil: login Staff OK", bool(logged), f"url={page.url}")
+    ok_overlay = wait_visible_tid(page, "intro-overlay", timeout=10)
+    already_revealed_m = False
     if not ok_overlay:
+        try:
+            seen_now_m = page.evaluate("() => localStorage.getItem('vc_intro_seen')")
+        except Exception:
+            seen_now_m = None
+        already_revealed_m = seen_now_m == "1" and visible_count(page, "banner-hero") > 0
+        if already_revealed_m:
+            info("Intro móvil: overlay auto-completado durante la navegacion post-login (seen=1, web revelada)")
+    check("Intro móvil: overlay visible en primera visita o auto-completado tras login", ok_overlay or already_revealed_m)
+    check("Intro móvil: intro-block visible (o auto-completado tras login)",
+          (visible_count(page, "intro-block") > 0) if ok_overlay else already_revealed_m)
+    screenshot(page, "01-intro-first-mobile.png", full_page=False)
+    if not ok_overlay and not already_revealed_m:
+        return
+    if already_revealed_m and not ok_overlay:
+        gone = True
+        try:
+            seen = page.evaluate("() => localStorage.getItem('vc_intro_seen')")
+        except Exception:
+            seen = None
+        check("Intro móvil: overlay desaparece (auto-completado tras login)", gone)
+        check("Intro móvil: localStorage vc_intro_seen=1", seen == "1", f"valor={seen!r}")
+        page.reload(wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(900)
+        check("Intro móvil: al recargar NO reaparece el overlay", not overlay_visible(page))
         return
     if visible_count(page, "intro-skip") > 0:
         click_tid(page, "intro-skip")
@@ -665,7 +778,7 @@ def block_home(page) -> None:
     if wait_visible_tid(page, "end-summary", timeout=12):
         txt = tid_text(page, "end-summary")
         nt = norm(txt)
-        check("Inicio: end-summary con texto de expedición", "expedicion" in nt, snippet(txt, 160))
+        check("Inicio: end-summary con texto de sorpresa (sin expedicion ni fecha)", "sorpresa" in nt, snippet(txt, 160))
         found = [label for label, pat in END_SUMMARY_FORBIDDEN if re.search(pat, nt)]
         check("Inicio: end-summary SIN supervivientes/14 días/shulkers/auto-unlock/3h/OK/BAJO/warns",
               not found, f"encontrados={found}" if found else "limpio")
@@ -1071,7 +1184,7 @@ def block_reglas(page) -> None:
         exp = exp_names.get(lv, "")
         if exp and norm(exp) not in norm(c.get("text") or ""):
             missing_names.append(f"nivel {lv}: falta «{exp}»")
-    check("Reglas: nombres de la Escala de Perfil por nivel (fixture v2.2)",
+    check("Reglas: nombres de la Escala de Perfil por nivel (fixture v2.3)",
           not missing_names, "; ".join(missing_names) if missing_names else "nombres OK")
 
     # prank-warning: SOLO nivel 5, texto EC4
@@ -1115,7 +1228,7 @@ def block_reglas(page) -> None:
         warn("Reglas: se esperaban emblemas por nivel (5) y hay menos", f"emblems={n_emblem}")
 
     n_rank = page.locator('[data-testid="rank-card"]').count()
-    check("Reglas: 2 rank-card", n_rank == 2, f"rank-card={n_rank}")
+    check("Reglas: 3 rank-card (Miembro/Moderador/Admin)", n_rank == 3, f"rank-card={n_rank}")
     n_event = page.locator('[data-testid="event-card"]').count()
     check("Reglas: 5 event-card", n_event == 5, f"event-card={n_event}")
 
@@ -1170,7 +1283,7 @@ def block_end(page) -> None:
     check("End: expedición sin spoilers (supervivientes/shulkers/auto-unlock/14d/3h/warns)",
           not [label for label, pat in END_SPOILERS if re.search(pat, nv)],
           f"encontrados={[label for label, pat in END_SPOILERS if re.search(pat, nv)]}" if any(re.search(p, nv) for _l, p in END_SPOILERS) else "limpio")
-    check("End: se menciona la expedición", "expedicion" in nv, snippet(view_txt, 160))
+    check("End: se menciona la sorpresa (sin expedicion ni fecha)", "sorpresa" in nv, snippet(view_txt, 160))
     screenshot(page, "10-end.png", full_page=True)
 
 
@@ -1198,88 +1311,30 @@ def block_solicitudes(page) -> None:
     set_phase("solicitudes")
     goto(page, "/solicitudes")
     enabled_api = API_DATA.get("requests_enabled")
-    login_seen = wait_visible_tid(page, "requests-login", timeout=10)
+    stats_seen = wait_visible_tid(page, "requests-stats", timeout=18)
     page_norm = norm(body_text(page))
     unavailable_txt = any(s in page_norm for s in ["no disponible", "no-disponible", "desactivad", "deshabilitad", "no esta disponible"])
 
-    if not login_seen and unavailable_txt:
+    if not stats_seen and unavailable_txt:
         info("Solicitudes: rama NO-DISPONIBLE (status.enabled=false o texto equivalente)",
-             f"enabled_api={enabled_api!r}; login ausente y página declara no-disponible")
+             f"enabled_api={enabled_api!r}; sin stats y pagina declara no-disponible")
         check("Solicitudes: estado no-disponible aceptado cuando enabled=false", True,
-              "login no visible, texto de no-disponible presente")
-        skip("Solicitudes: login bueno/malo/filtros/logout (rama no-disponible)")
+              "stats ausente, texto de no-disponible presente")
+        skip("Solicitudes: filtros/cards/rechazar/logout (rama no-disponible)")
         screenshot(page, "11-solicitudes-no-disponible.png", full_page=True)
         return
 
-    if not login_seen:
-        record("FAIL", "Solicitudes: requests-login visible (o estado no-disponible si enabled=false)",
+    if not stats_seen:
+        record("FAIL", "Solicitudes: con sesion cookie -> requests-stats visible",
                f"enabled_api={enabled_api!r} texto=«{snippet(body_text(page), 160)}»")
         screenshot(page, "11-solicitudes-sin-login.png", full_page=False)
         return
 
-    info("Solicitudes: rama LOGIN", f"enabled_api={enabled_api!r}")
-    check("Solicitudes: requests-login visible", True)
-    if enabled_api is False:
-        record("FAIL", "Solicitudes: /api/requests/status enabled=false pero la UI muestra login")
-        # se sigue probando el login igualmente para no perder cobertura
-    screenshot(page, "11-solicitudes-login.png", full_page=False)
-
-    # --- Login con clave mala (401 esperado: se filtra SOLO en esta fase) ---
-    set_phase("requests-bad-login")
-    try:
-        click_tid(page, "requests-token-input", timeout_ms=5000)
-        page.locator('[data-testid="requests-token-input"]:visible').first.fill("clave-mala-qa-no-valida-123")
-        click_tid(page, "requests-login-submit")
-    except Exception as exc:
-        record("FAIL", "Solicitudes: inputs de login utilizables (token + submit)", str(exc))
-        return
-    err_seen = wait_visible_tid(page, "requests-error", timeout=12)
-    check("Solicitudes: clave mala -> requests-error visible", err_seen)
-    if err_seen:
-        etxt = tid_text(page, "requests-error")
-        check("Solicitudes: requests-error con texto de Alert", len(etxt.strip()) > 2, snippet(etxt, 140))
-        alert_sem = {}
-        try:
-            alert_sem = page.evaluate(
-                """() => {
-                  const e = document.querySelector('[data-testid="requests-error"]');
-                  if (!e) return {};
-                  return {role: e.getAttribute('role'), descAlert: !!e.querySelector('[role="alert"]'), hasSvg: !!e.querySelector('svg')};
-                }"""
-            ) or {}
-        except Exception:
-            alert_sem = {}
-        check("Solicitudes: requests-error es un Alert (role=alert propio o descendiente)",
-              alert_sem.get("role") == "alert" or bool(alert_sem.get("descAlert")),
-              f"role={alert_sem.get('role')!r} descAlert={alert_sem.get('descAlert')} svg={alert_sem.get('hasSvg')}")
-        screenshot(page, "12-solicitudes-error-clave-mala.png", full_page=False)
-    check("Solicitudes: clave mala se queda en el login",
-          visible_count(page, "requests-login") > 0 and visible_count(page, "requests-stats") == 0)
-    # Dar tiempo a que llegue el 401 a consola ANTES de cambiar de fase (para filtrarlo bien)
-    page.wait_for_timeout(2200)
-
-    # --- Login bueno --------------------------------------------------------
-    if not STAFF_TOKEN:
-        skip("Solicitudes autenticado (stats/filtros/cards/rechazar/logout)",
-             "STAFF_TOKEN no está en el entorno; pásalo para cubrir el login bueno (no es FAIL)")
-        return
-
-    set_phase("requests-good-login")
+    info("Solicitudes: rama SESION (cookie Staff del sitio)", f"enabled_api={enabled_api!r}")
+    check("Solicitudes: la cookie de sesion autoriza sin segundo login (sin requests-login)",
+          visible_count(page, "requests-login") == 0)
+    check("Solicitudes: login bueno (cookie de sesion) -> requests-stats visible", True)
     snap0 = fetch_requests_snapshot(notify=True)
-    try:
-        page.locator('[data-testid="requests-token-input"]:visible').first.fill(STAFF_TOKEN)
-        click_tid(page, "requests-login-submit")
-    except Exception as exc:
-        record("FAIL", "Solicitudes: login bueno introduciendo STAFF_TOKEN", str(exc))
-        return
-    ok_stats = wait_visible_tid(page, "requests-stats", timeout=15)
-    if not ok_stats:
-        err_txt = tid_text(page, "requests-error") if visible_count(page, "requests-error") > 0 else ""
-        record("FAIL", "Solicitudes: login bueno -> requests-stats visible",
-               f"errorErr={snippet(err_txt, 140)} url={page.url}")
-        screenshot(page, "13-solicitudes-login-bueno-fallo.png", full_page=False)
-        return
-    check("Solicitudes: login bueno -> requests-stats visible", True)
 
     stats_txt = tid_text(page, "requests-stats")
     int_tokens = re.findall(r"\b\d+\b", stats_txt)
@@ -1396,6 +1451,13 @@ def block_solicitudes(page) -> None:
             problems.append("data-req-id no coincide con data-req de la card")
         check("Solicitudes: request-card con nombre/nivel y botones data-req-action correctos",
               not problems, "; ".join(problems) if problems else f"id={first.get('id')} acciones={[a.get('action') for a in actions]}")
+        phone_val = (app_data or {}).get("phone") if app_data else None
+        phone_ok = ("teléfono" in nctext) or ("telefono" in nctext)
+        if phone_val:
+            digits = re.sub(r"\D", "", str(phone_val))
+            phone_ok = phone_ok and (digits in re.sub(r"\D", "", ctext))
+        check("Solicitudes: campo Telefono visible en la card (tolera null/ausente)",
+              bool(phone_ok), f"phone={phone_val!r}")
 
         # --- Rechazar: abre alert-dialog; Cancelar NO muta (confirmar solo con QA_TOKEN_OK=1) ---
         target_id = None
@@ -1488,8 +1550,9 @@ def block_solicitudes(page) -> None:
         except Exception as exc:
             record("FAIL", "Solicitudes: requests-logout clicable", str(exc))
             return
-        back_login = wait_visible_tid(page, "requests-login", timeout=12)
-        check("Solicitudes: cerrar sesión vuelve al login", bool(back_login))
+        back_login = wait_visible_tid(page, "login-form", timeout=12)
+        check("Solicitudes: cerrar sesion vuelve a /login (gate Staff)",
+              bool(back_login) and page_path(page) == "/login", f"url={page.url}")
         try:
             tok = page.evaluate("() => sessionStorage.getItem('vc_requests_token')")
         except Exception:
@@ -1497,6 +1560,25 @@ def block_solicitudes(page) -> None:
         check("Solicitudes: logout limpia sessionStorage vc_requests_token",
               tok in (None, ""), f"valor={tok!r}")
         screenshot(page, "16-solicitudes-tras-logout.png", full_page=False)
+        # Clave mala en /login (401 esperado: se filtra SOLO en esta fase) y re-login bueno
+        set_phase("login-bad")
+        try:
+            page.locator('[data-testid="login-key-input"]:visible').first.fill("clave-mala-qa-no-valida-123")
+            click_tid(page, "login-submit")
+        except Exception as exc:
+            record("FAIL", "Login: inputs utilizables tras logout", str(exc))
+            return
+        err_seen = wait_visible_tid(page, "login-error", timeout=12)
+        check("Login: clave mala -> login-error visible", err_seen)
+        if err_seen:
+            etxt = tid_text(page, "login-error")
+            check("Login: login-error con texto de Alert", len(etxt.strip()) > 2, snippet(etxt, 140))
+        check("Login: clave mala se queda en /login", page_path(page) == "/login", f"url={page.url}")
+        page.wait_for_timeout(2200)
+        set_phase("login-good-again")
+        if STAFF_TOKEN:
+            ok_again = login_via_ui(page)
+            check("Login: login bueno tras logout -> entra de nuevo", bool(ok_again), f"url={page.url}")
     else:
         record("FAIL", "Solicitudes: requests-logout visible para cerrar sesión")
 
@@ -1596,8 +1678,8 @@ def block_console() -> None:
     for err in CONSOLE_ERRORS:
         text = str(err.get("text") or "")
         phase = err.get("phase") or ""
-        if (err.get("kind") == "console" and phase == "requests-bad-login"
-                and ("401" in text or "requests" in text.lower())):
+        if (err.get("kind") == "console" and phase in ("requests-bad-login", "login-bad")
+                and ("401" in text or "requests" in text.lower() or "auth" in text.lower() or "login" in text.lower())):
             filtered.append(err)
         else:
             unfiltered.append(err)

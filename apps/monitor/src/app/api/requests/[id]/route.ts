@@ -1,6 +1,6 @@
+import { hasValidRequestsAuth } from "@/lib/server/auth";
 import {
   isRequestStatus,
-  isRequestsTokenValid,
   requestsEnabled,
   updateRequest,
 } from "@/lib/server/requests";
@@ -17,7 +17,7 @@ export async function POST(
     if (!requestsEnabled()) {
       return errorResponse("requests_disabled", 503);
     }
-    if (!isRequestsTokenValid(req.headers.get("x-requests-token"))) {
+    if (!hasValidRequestsAuth(req)) {
       return errorResponse("unauthorized", 401);
     }
 

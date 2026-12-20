@@ -55,7 +55,7 @@ async function parseError(res: Response): Promise<string> {
 export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, { signal, cache: "no-store", headers: { Accept: "application/json" } });
+    res = await fetch(path, { signal, cache: "no-store", credentials: "include", headers: { Accept: "application/json" } });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new ApiError("No se pudo contactar el servidor. Revisa tu conexión e inténtalo de nuevo.", 0);
@@ -79,6 +79,7 @@ export async function apiPost<T>(
       method: "POST",
       signal,
       cache: "no-store",
+      credentials: "include",
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -138,17 +139,31 @@ export function getRequestsStatus(signal?: AbortSignal) {
   return apiGet<RequestsStatusResponse>("/api/requests/status", signal);
 }
 
-export function listRequests(token: string, signal?: AbortSignal) {
-  return apiPost<RequestsListResponse>("/api/requests/list", {}, token, signal);
+export function listRequests(token?: string | null, signal?: AbortSignal) {
+  return apiPost<RequestsListResponse>("/api/requests/list", {}, token ?? null, signal);
 }
 
 export function updateRequest(
   id: number,
-  token: string,
+  token: string | null,
   payload: { status: RequestStatus; admin_notes?: string | null },
   signal?: AbortSignal,
 ) {
   return apiPost<RequestUpdateResponse>(`/api/requests/${id}`, payload, token, signal);
+}
+
+export async function logoutStaff(signal?: AbortSignal): Promise<void> {
+  try {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      signal,
+      cache: "no-store",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    /* la cookie se limpia igualmente en el cliente al redirigir */
+  }
 }
 
 /* ---------- Token Staff (sessionStorage) ---------- */
