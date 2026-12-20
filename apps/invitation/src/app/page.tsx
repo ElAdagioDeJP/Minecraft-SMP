@@ -110,7 +110,7 @@ export default function Page() {
               <p className="hero-status">
                 <span className="status-dot" aria-hidden="true" /> Invitación abierta · 20 plazas · Java 26.4
               </p>
-              <div className="hero-cta" style={{ marginTop: "0.4rem", marginBottom: "1.3rem" }}>
+              <div className="hero-cta" style={{ marginTop: "0.4rem", marginBottom: "0.2rem" }}>
                 <a className="btn btn-primary btn-lg" href="#invitacion">
                   Quiero mi invitación <ArrowRight className="icon icon-sm" aria-hidden="true" />
                 </a>
@@ -118,14 +118,6 @@ export default function Page() {
                   Ver niveles de prank
                 </a>
               </div>
-              <ul className="chips" aria-label="Características del servidor">
-                {content.hero.chips.map((chip) => (
-                  <li key={chip}>
-                    <Terminal className="icon icon-xs" aria-hidden="true" />
-                    {chip}
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
         </section>
@@ -146,11 +138,7 @@ export default function Page() {
 
             <div className="modes-grid">
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/supervivencia.webp)", backgroundPosition: "center" }}>
-                  <span className="badge mode-ribbon" style={{ background: "#f6c445", color: "#181410" }}>
-                    Desde el día 1
-                  </span>
-                </div>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/supervivencia.webp)", backgroundPosition: "center" }} />
                 <div className="mode-body">
                   <h3>Supervivencia vanilla</h3>
                   <p>Un SMP vanilla inspirado en EliteCraft 4, remaster de su primera edición: Fabric 26.4 sin mods obligatorios, bases protegidas (500 del spawn, 200 entre vecinos) y economía que se abre el día 30 para comerciar en comunidad.</p>
@@ -160,11 +148,7 @@ export default function Page() {
                 </div>
               </article>
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/pranks.webp)", backgroundPosition: "center" }}>
-                  <span className="badge mode-ribbon" style={{ background: "#38bdf8", color: "#082f49" }}>
-                    A tu medida
-                  </span>
-                </div>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/pranks.webp)", backgroundPosition: "center" }} />
                 <div className="mode-body">
                   <h3>Pranks con lore</h3>
                   <p>Tú eliges tu Escala de Perfil 1–5 y cuánto vacile aguantas. Los niveles altos necesitan aprobación del admin, las bromas buscan lore y diversión para todos, y el día 1 no hay pranks. El detalle completo está en su sección.</p>
@@ -174,9 +158,7 @@ export default function Page() {
                 </div>
               </article>
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/exploracion.webp)", backgroundPosition: "center" }}>
-                  <span className="badge badge-secondary mode-ribbon">8.000 bloques</span>
-                </div>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/exploracion.webp)", backgroundPosition: "center" }} />
                 <div className="mode-body">
                   <h3>Exploración y Nether</h3>
                   <p>El Overworld llega hasta 8.000 bloques; el Nether está libre desde el día 1 (al volver, respeta el límite). La fortaleza y la trial chamber más cercanas, el templo y los strongholds están protegidos, y el End permanece sellado.</p>
@@ -186,11 +168,7 @@ export default function Page() {
                 </div>
               </article>
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/comunidad.webp)", backgroundPosition: "center" }}>
-                  <span className="badge mode-ribbon" style={{ background: "#a855f7", color: "#ffffff" }}>
-                    Sin mínimo
-                  </span>
-                </div>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/comunidad.webp)", backgroundPosition: "center" }} />
                 <div className="mode-body">
                   <h3>Comunidad chill</h3>
                   <p>Sin mínimo de horas ni exigencia de crear contenido: entras cuando quieres y juegas a tu ritmo. Los sábados a las 6 PM VET es el Día de Élite, el momento de coincidir, y el buen ambiente lo hacemos entre todos.</p>

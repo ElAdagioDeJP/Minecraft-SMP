@@ -99,12 +99,9 @@ function makeCracks(): CrackPx[] {
       y = ny;
     }
   };
-  for (let b = 0; b < 9; b++) {
-    const ang = (b / 9) * Math.PI * 2 + (f(b * 3 + 1) - 0.5) * 0.5;
+  for (let b = 0; b < 8; b++) {
+    const ang = (b / 8) * Math.PI * 2 + (f(b * 3 + 1) - 0.5) * 0.5;
     walk(100, 100, ang, 40, Math.floor(f(b * 5 + 2) * 2), b * 1000);
-    if (f(b * 11 + 4) > 0.5) {
-      walk(100 + Math.round(Math.cos(ang) * 48), 100 + Math.round(Math.sin(ang) * 48), ang + (f(b * 13 + 6) > 0.5 ? 0.9 : -0.9), 12, 3, b * 2000 + 500);
-    }
   }
   return pxs;
 }
@@ -141,7 +138,7 @@ function makeTiles(): TilePiece[] {
         tx: Math.round((col - cx) * 16 + (fr(id * 3 + 1) - 0.5) * 70),
         ty: Math.round(90 + fr(id * 3 + 2) * 180 + (row - cy) * 18),
         rot: Math.round((fr(id * 3 + 3) - 0.5) * 55),
-        delay: Math.round(dist * 55 + fr(id * 7 + 4) * 70),
+        delay: Math.round(dist * 28 + fr(id * 7 + 4) * 40),
         bright: Number((0.88 + fr(id * 5 + 5) * 0.24).toFixed(3)),
       });
     }
@@ -230,8 +227,8 @@ export function Intro() {
     setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? 22 : 10, next >= MAX_STAGE ? 170 : 105));
     if (next >= MAX_STAGE) {
       setBroken(true);
-      later(() => setLeaving(true), 1000);
-      later(() => finish(), 1800);
+      later(() => setLeaving(true), 450);
+      later(() => finish(), 1050);
     }
   }, [finish, later, playHitSound]);
 
@@ -285,7 +282,7 @@ export function Intro() {
         <span className="intro-dirt-bg" style={{ filter: `brightness(${brightness})` }} aria-hidden="true" />
         <svg className="intro-cracks-full" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           {CRACKS.filter((s) => stage >= s.stage).map((s, i) => (
-            <rect key={i} x={s.x - 1} y={s.y - 1} width={2.8} height={2.8} fill={s.fill} />
+            <rect key={i} x={s.x - 0.7} y={s.y - 0.7} width={2.1} height={2.1} fill={s.fill} />
           ))}
         </svg>
         <span className="intro-tiles" aria-hidden="true">

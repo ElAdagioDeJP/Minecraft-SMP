@@ -286,24 +286,30 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
           <p className="noscript">Activa JavaScript en tu navegador para poder enviar la solicitud.</p>
         </noscript>
 
-        <div className="form-stepper" aria-label="Pasos del formulario">
+        <div className="form-progress" role="group" aria-label={`Progreso del formulario: paso ${step} de 3`}>
           {["Paso 1: Sobre ti", "Paso 2: Nivel de prank", "Paso 3: Entrevista y envío"].map((label, i) => {
             const n = i + 1;
             return (
               <button
                 key={label}
                 type="button"
+                aria-label={label}
                 aria-current={n === step ? "step" : undefined}
-                className={`step-tab${n === step ? " is-active" : ""}${n < step ? " is-done" : ""}`}
+                className={`fp-seg fp-${n}${n === step ? " is-active" : ""}${n < step ? " is-done" : ""}`}
                 disabled={n > step}
                 onClick={() => {
                   if (n < step) setStep(n);
                 }}
-              >
-                {label}
-              </button>
+              />
             );
           })}
+        </div>
+        <div className="form-progress-labels" aria-hidden="true">
+          {["Sobre ti", "Nivel de prank", "Entrevista y envío"].map((label, i) => (
+            <span key={label} className={i + 1 === step ? "is-active" : ""}>
+              {i + 1} · {label}
+            </span>
+          ))}
         </div>
 
         <div hidden={step !== 1}>
