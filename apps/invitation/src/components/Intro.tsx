@@ -6,30 +6,44 @@ import { X } from "lucide-react";
 /** Etapas vanilla destroy_stage_0..9: 10 golpes/grietas acumulativas a pantalla completa. */
 const MAX_STAGE = 10;
 
-const CRACK_LAYERS: string[] = [
-  "M95 95 L88 62 L96 38",
-  "M92 78 L70 60 L52 58",
-  "M95 95 L66 118 L44 128",
-  "M95 95 L124 116 L142 140",
-  "M88 62 L112 44 L128 30",
-  "M66 118 L58 142 L62 166",
-  "M124 116 L138 138 L132 164",
-  "M70 60 L58 36 M140 55 L162 48 M44 128 L24 136 M142 140 L164 150",
-  "M95 95 L95 168 M52 58 L30 34 M112 44 L138 22 M58 142 L40 162 M138 138 L158 168",
-  "M38 78 L66 88 M152 78 L124 90 M78 152 L88 124 M116 152 L106 124 M34 100 L58 104 M128 58 L156 62",
-];
-
-function CrackOverlay({ stage }: { stage: number }) {
-  return (
-    <svg className="intro-cracks-full" viewBox="0 0 190 190" style={{ opacity: stage > 0 ? 0.95 : 0 }} aria-hidden="true">
-      <g fill="none" stroke="#160b04" strokeWidth="2.4" strokeLinecap="square">
-        {CRACK_LAYERS.slice(0, Math.max(0, Math.min(MAX_STAGE, stage))).map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
-    </svg>
-  );
+/* Trocitos de tierra repartidos por toda la pantalla: se despegan y caen por etapas (sin lineas de grieta). */
+interface CrumblePiece {
+  id: number;
+  left: string;
+  top: string;
+  size: number;
+  color: string;
+  threshold: number;
+  dx: number;
+  dy: number;
+  rot: number;
+  delay: number;
 }
+
+const CRUMBLE_COLORS = ["#6b4a32", "#79553a", "#866043", "#9b7653", "#5d3f2a", "#a3805d"] as const;
+
+function makeCrumble(count = 130): CrumblePiece[] {
+  return Array.from({ length: count }, (_, i) => {
+    const f = (n: number) => {
+      const v = Math.sin(i * 997 + n * 131) * 10000;
+      return v - Math.floor(v);
+    };
+    return {
+      id: i,
+      left: `${(f(1) * 100).toFixed(2)}%`,
+      top: `${(f(2) * 100).toFixed(2)}%`,
+      size: 7 + Math.floor(f(3) * 12),
+      color: CRUMBLE_COLORS[Math.floor(f(4) * CRUMBLE_COLORS.length) % CRUMBLE_COLORS.length],
+      threshold: 1 + Math.floor(f(5) * MAX_STAGE),
+      dx: Math.round(-90 + f(6) * 180),
+      dy: Math.round(50 + f(7) * 170),
+      rot: Math.round(f(8) * 360 - 180),
+      delay: Number((f(9) * 0.15).toFixed(3)),
+    };
+  });
+}
+
+const CRUMBLE = makeCrumble();
 
 interface Particle {
   id: number;
@@ -163,7 +177,24 @@ export function Intro() {
         aria-label="Picar el bloque de tierra para entrar"
       >
         <span className="intro-dirt-bg" style={{ filter: `brightness(${brightness})` }} aria-hidden="true" />
-        <CrackOverlay stage={stage} />
+        {CRUMBLE.map((p) => (
+          <span
+            key={p.id}
+            className={`intro-crumble${stage >= p.threshold ? " is-off" : ""}`}
+            style={{
+              left: p.left,
+              top: p.top,
+              width: p.size,
+              height: p.size,
+              background: p.color,
+              ["--tx" as string]: `${p.dx}px`,
+              ["--ty" as string]: `${p.dy}px`,
+              ["--rot" as string]: `${p.rot}deg`,
+              animationDelay: `${p.delay}s`,
+            }}
+            aria-hidden="true"
+          />
+        ))}
         {particles.map((p) => (
           <span
             key={p.id}
