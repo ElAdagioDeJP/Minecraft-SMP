@@ -52,6 +52,8 @@ const TILE_ROWS = 7;
 
 interface TilePiece {
   id: number;
+  col: number;
+  row: number;
   tx: number;
   ty: number;
   rot: number;
@@ -73,6 +75,8 @@ function makeTiles(): TilePiece[] {
       const dist = Math.hypot(col - cx, row - cy);
       tiles.push({
         id,
+        col,
+        row,
         tx: Math.round((col - cx) * 16 + (fr(id * 3 + 1) - 0.5) * 70),
         ty: Math.round(90 + fr(id * 3 + 2) * 180 + (row - cy) * 18),
         rot: Math.round((fr(id * 3 + 3) - 0.5) * 55),
@@ -232,6 +236,7 @@ export function Intro() {
               key={t.id}
               className="intro-tile"
               style={{
+                backgroundPosition: `${(t.col / (TILE_COLS - 1)) * 100}% ${(t.row / (TILE_ROWS - 1)) * 100}%`,
                 filter: `brightness(${t.bright})`,
                 ["--tx" as string]: `${t.tx}px`,
                 ["--ty" as string]: `${t.ty}px`,
