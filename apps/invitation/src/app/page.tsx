@@ -94,7 +94,7 @@ export default function Page() {
         {/* ============ HERO (banner de fondo + card central) ============ */}
         <section id="inicio" className="hero hero-banner">
           <div className="hero-bg" aria-hidden="true">
-            <img src="/images/banner.jpg" srcSet="/images/banner-1200.jpg 1200w, /images/banner.jpg 1920w" sizes="100vw" alt="" width={1920} height={1080} fetchPriority="high" />
+            <img src="/images/banner.webp" srcSet="/images/banner-1200.webp 1200w, /images/banner.webp 1920w" sizes="100vw" alt="" width={1920} height={1080} fetchPriority="high" />
           </div>
           <div className="hero-shade" aria-hidden="true" />
           <div className="hero-sparkles" aria-hidden="true">
@@ -593,7 +593,7 @@ export default function Page() {
           <div className="foot-brand">
             <a className="brand" href="#inicio" aria-label="Venecoland Remaster — Inicio">
               <span className="brand-logo" aria-hidden="true">
-                <img src="/images/logo-shield-128.png" alt="" width={40} height={40} />
+                <img src="/images/logo-shield.webp" alt="" width={40} height={40} />
               </span>
               <span className="brand-name">
                 Venecoland <span className="brand-muted">Remaster</span>

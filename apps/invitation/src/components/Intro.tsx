@@ -312,7 +312,7 @@ export function Intro() {
         {stage > 0 && !broken ? (
           <img
             className="intro-crack-img"
-            src={`/textures/cracks/destroy_stage_${Math.min(MAX_STAGE - 1, stage - 1)}.png`}
+            src={`/textures/cracks/destroy_stage_${Math.min(MAX_STAGE - 1, stage - 1)}.webp`}
             alt=""
             aria-hidden="true"
           />

@@ -59,18 +59,12 @@ export function PixelSafari() {
 
   return (
     <div ref={rootRef} className="pixel-safari" aria-hidden="true">
-      <div className="safari-stars" />
-      <div className="safari-drift safari-drift--far" />
-      <div className="safari-drift safari-drift--mist" />
-
       <div className="safari-vines">
         <span className="safari-vine safari-vine--1" />
         <span className="safari-vine safari-vine--2" />
         <span className="safari-vine safari-vine--3" />
         <span className="safari-vine safari-vine--4" />
       </div>
-
-      <div className="safari-ground" />
 
       <div className="safari-lane safari-lane--ground">
         <GroundActor cls="safari-actor--capy-b" />
@@ -86,10 +80,6 @@ export function PixelSafari() {
       </div>
 
       <div className="safari-canopy" />
-
-      <div className="safari-fireflies">
-        <i /><i /><i /><i /><i /><i />
-      </div>
 
       <div className="safari-still">
         <span className="safari-still-actor safari-still__capy">

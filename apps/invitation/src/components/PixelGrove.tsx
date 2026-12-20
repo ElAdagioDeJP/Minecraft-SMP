@@ -7,13 +7,13 @@ function Sheet({ cls, src, frames }: { cls: string; src: string; frames: number 
 }
 
 const BITS = [
-  { cls: "pg-bit--1", src: "/images/grove/wood-chip-a.png" },
-  { cls: "pg-bit--2", src: "/images/grove/wood-chip-a.png" },
-  { cls: "pg-bit--3", src: "/images/grove/wood-chip-b.png" },
-  { cls: "pg-bit--4", src: "/images/grove/wood-chip-b.png" },
-  { cls: "pg-bit--5", src: "/images/grove/leaf-a.png" },
-  { cls: "pg-bit--6", src: "/images/grove/leaf-b.png" },
-  { cls: "pg-bit--7", src: "/images/grove/leaf-a.png" },
+  { cls: "pg-bit--1", src: "/images/grove/wood-chip-a.webp" },
+  { cls: "pg-bit--2", src: "/images/grove/wood-chip-a.webp" },
+  { cls: "pg-bit--3", src: "/images/grove/wood-chip-b.webp" },
+  { cls: "pg-bit--4", src: "/images/grove/wood-chip-b.webp" },
+  { cls: "pg-bit--5", src: "/images/grove/leaf-a.webp" },
+  { cls: "pg-bit--6", src: "/images/grove/leaf-b.webp" },
+  { cls: "pg-bit--7", src: "/images/grove/leaf-a.webp" },
 ];
 
 export function PixelGrove() {
@@ -41,13 +41,13 @@ export function PixelGrove() {
         <span className="pg-slot pg-bush pg-bush--m" />
 
         <div className="pg-slot pg-friend pg-slot--alex">
-          <Sheet cls="pg-sheet--alex" src="/images/grove/friend-alex-wave-sheet.png" frames={4} />
+          <Sheet cls="pg-sheet--alex" src="/images/grove/friend-alex-wave-sheet.webp" frames={4} />
         </div>
         <div className="pg-slot pg-friend pg-slot--steve">
-          <Sheet cls="pg-sheet--steve" src="/images/grove/friend-steve-sit-sheet.png" frames={4} />
+          <Sheet cls="pg-sheet--steve" src="/images/grove/friend-steve-sit-sheet.webp" frames={4} />
         </div>
         <div className="pg-slot pg-friend pg-slot--beanie">
-          <Sheet cls="pg-sheet--beanie" src="/images/grove/friend-beanie-cheer-sheet.png" frames={4} />
+          <Sheet cls="pg-sheet--beanie" src="/images/grove/friend-beanie-cheer-sheet.webp" frames={4} />
         </div>
 
         <span className="pg-slot pg-flower pg-flower--a" />
@@ -61,7 +61,7 @@ export function PixelGrove() {
 
         <div className="pg-slot pg-slot--chopper">
           <span className="pg-chopper-clip">
-            <img className="pg-chopper-strip" src="/images/grove/zzjuan-chop-sheet.png" alt="" loading="lazy" decoding="async" draggable={false} />
+            <img className="pg-chopper-strip" src="/images/grove/zzjuan-chop-sheet.webp" alt="" loading="lazy" decoding="async" draggable={false} />
           </span>
           <span className="pg-impact" />
           <span className="pg-burst">
@@ -72,7 +72,7 @@ export function PixelGrove() {
         </div>
 
         <div className="pg-slot pg-slot--chicken">
-          <Sheet cls="pg-sheet--chicken" src="/images/grove/chicken-peck-sheet.png" frames={4} />
+          <Sheet cls="pg-sheet--chicken" src="/images/grove/chicken-peck-sheet.webp" frames={4} />
         </div>
 
         <span className="pg-slot pg-tuft pg-tuft--2" />
