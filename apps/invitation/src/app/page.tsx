@@ -28,6 +28,8 @@ import {
 import rawContent from "@/content/content.json";
 import { RevealObserver, SiteHeader } from "@/components/Chrome";
 import { Intro } from "@/components/Intro";
+import { PixelGrove } from "@/components/PixelGrove";
+import { PixelSafari } from "@/components/PixelSafari";
 import { PranksTabs } from "@/components/PranksTabs";
 import { ApplyForm } from "@/components/ApplyForm";
 import type { CalendarItem, FaqItem, PrankLevel, RuleSectionData } from "@/components/types";
@@ -233,8 +235,11 @@ export default function Page() {
           </div>
         </section>
 
+        {/* ============ DIVISOR PIXEL-ART: capibaras y monos ============ */}
+        <PixelSafari />
+
         {/* ============ FILOSOFÍA ============ */}
-        <section id="filosofia" className="section section-muted">
+        <section id="filosofia" className="section section-muted section-has-safari">
           <div className="container-x">
             <div className="section-head" data-reveal>
               <h2>
@@ -314,6 +319,9 @@ export default function Page() {
             </div>
           </div>
         </section>
+
+        {/* ============ DIVISOR PIXEL-ART: pasto, raíces, roble y chibis ============ */}
+        <PixelGrove />
 
         {/* ============ PRANKS ============ */}
         <section id="pranks" className="section section-muted">
