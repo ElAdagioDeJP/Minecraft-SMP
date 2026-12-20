@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export function showToast(msg: string) {
   const el = document.getElementById("toast");
@@ -104,26 +106,50 @@ export function SiteHeader() {
 
 export function RevealObserver() {
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const els = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-reveal],[data-reveal-left],[data-reveal-right]"),
+    );
     const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced || !("IntersectionObserver" in window)) {
       els.forEach((el) => el.classList.add("is-in"));
       return;
     }
-    els.forEach((el) => el.classList.add("reveal"));
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    els.forEach((el) => {
+      if (el.hasAttribute("data-reveal-left")) el.classList.add("reveal-left");
+      else if (el.hasAttribute("data-reveal-right")) el.classList.add("reveal-right");
+      else el.classList.add("reveal");
+    });
+    // GSAP + ScrollTrigger: reveals genericos desde abajo y el duo entrando desde los lados hasta chocar en el centro.
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      els.forEach((el) => {
+        const st = { trigger: el, start: "top 92%", once: true } as const;
+        const done = () => {
+          gsap.set(el, { clearProps: "transform" });
+          el.classList.add("reveal-done");
+        };
+        if (el.hasAttribute("data-reveal-left")) {
+          gsap.fromTo(
+            el,
+            { x: -84, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.85, ease: "back.out(1.6)", clearProps: "transform", onComplete: done, scrollTrigger: st },
+          );
+        } else if (el.hasAttribute("data-reveal-right")) {
+          gsap.fromTo(
+            el,
+            { x: 84, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.85, ease: "back.out(1.6)", clearProps: "transform", onComplete: done, scrollTrigger: st },
+          );
+        } else {
+          gsap.fromTo(
+            el,
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.55, ease: "power2.out", clearProps: "transform", onComplete: done, scrollTrigger: st },
+          );
+        }
+      });
+    });
+    return () => ctx.revert();
   }, []);
   return null;
 }

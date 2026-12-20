@@ -179,7 +179,7 @@ export default function Page() {
             </div>
 
             <div className="duo-grid">
-              <article className="card" data-reveal>
+              <article className="card" data-reveal-left>
                 <div className="card-header">
                   <h3 className="card-title">
                     <CalendarDays className="icon" aria-hidden="true" /> Calendario del servidor
@@ -204,7 +204,7 @@ export default function Page() {
                 </div>
               </article>
 
-              <article className="card" data-reveal>
+              <article className="card" data-reveal-right>
                 <div className="card-header">
                   <h3 className="card-title">
                     <ScrollText className="icon" aria-hidden="true" /> Reglas clave

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Check, ExternalLink, Flame, Loader2, Shield } from "lucide-react";
+import gsap from "gsap";
 import { FlameRow, LEVEL_SIGILS } from "./PranksTabs";
 import type { PrankLevel } from "./types";
 import { showToast } from "./Chrome";
@@ -74,6 +75,21 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [step, setStep] = useState(1);
+
+  // GSAP: pulso suave de la barra tricolor del paso actual.
+  useEffect(() => {
+    const tw = gsap.to(".fp-seg.is-active", {
+      filter: "brightness(1.3)",
+      duration: 0.8,
+      yoyo: true,
+      repeat: -1,
+      ease: "sine.inOut",
+    });
+    return () => {
+      tw.kill();
+      gsap.set(".fp-seg.is-active", { clearProps: "filter" });
+    };
+  }, [step]);
 
   const STEP_KEYS: Record<number, string[]> = {
     1: ["name", "mc_nick", "discord", "age", "country"],

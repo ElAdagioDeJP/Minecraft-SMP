@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import gsap from "gsap";
 
 /** Etapas vanilla destroy_stage_0..9: 10 golpes/grietas acumulativas a pantalla completa. */
 const MAX_STAGE = 10;
@@ -117,7 +118,6 @@ function burst(seed: number, count = 10, spread = 110): Particle[] {
 export function Intro() {
   const [visible, setVisible] = useState(false);
   const [stage, setStage] = useState(0);
-  const [shaking, setShaking] = useState(false);
   const [broken, setBroken] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
@@ -149,6 +149,29 @@ export function Intro() {
     if (doneRef.current) return;
     doneRef.current = true;
     document.body.style.overflow = "";
+    document.body.classList.remove("intro-playing");
+    document.body.classList.add("intro-done");
+    try {
+      // El modal del hero surge desde abajo y se queda en su posicion final (GSAP).
+      const heroCard = document.querySelector(".hero-center-card") as HTMLElement | null;
+      if (heroCard) heroCard.style.transition = "none";
+      gsap.fromTo(
+        ".hero-center-card",
+        { y: 56, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.85,
+          ease: "back.out(1.4)",
+          clearProps: "transform,opacity",
+          onComplete: () => {
+            if (heroCard) heroCard.style.transition = "";
+          },
+        },
+      );
+    } catch {
+      /* sin GSAP/DOM: la card queda visible por defecto */
+    }
     setVisible(false);
   }, []);
 
@@ -164,8 +187,7 @@ export function Intro() {
     stageRef.current = next;
     setStage(next);
     playHitSound(next);
-    setShaking(true);
-    later(() => setShaking(false), 150);
+    gsap.fromTo(".intro-dirt-bg", { x: -2, y: 1 }, { x: 0, y: 0, duration: 0.16, ease: "power1.out", overwrite: "auto", clearProps: "transform" });
     setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? 22 : 10, next >= MAX_STAGE ? 170 : 105));
     if (next >= MAX_STAGE) {
       setBroken(true);
@@ -180,7 +202,11 @@ export function Intro() {
   useEffect(() => {
     // El efecto de tierra a pantalla completa sale en cada carga/recarga.
     const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return; // directo a la web
+    if (reduced) {
+      document.body.classList.add("intro-done");
+      return; // directo a la web
+    }
+    document.body.classList.add("intro-playing");
     setVisible(true);
     document.body.style.overflow = "hidden";
     const iv = window.setInterval(() => hitRef.current(), 650);
@@ -188,6 +214,7 @@ export function Intro() {
     return () => {
       window.clearInterval(iv);
       document.body.style.overflow = "";
+      document.body.classList.remove("intro-playing");
     };
   }, []);
 
@@ -200,6 +227,58 @@ export function Intro() {
       });
     };
   }, []);
+
+  // GSAP: al romperse, los tiles caen desde el centro (retardo por distancia, via data-delay).
+  useEffect(() => {
+    if (!broken) return;
+    const tiles = gsap.utils.toArray<HTMLElement>(".intro-tile");
+    if (!tiles.length) return;
+    gsap.to(tiles, {
+      x: (_i, t) => parseFloat(t.style.getPropertyValue("--tx")) || 0,
+      y: (_i, t) => parseFloat(t.style.getPropertyValue("--ty")) || 0,
+      rotation: (_i, t) => parseFloat(t.style.getPropertyValue("--rot")) || 0,
+      opacity: 0,
+      duration: 0.6,
+      ease: "power1.in",
+      delay: (_i, t) => (parseFloat(t.dataset.delay || "0") || 0) / 1000,
+    });
+  }, [broken]);
+
+  // GSAP: los trocitos de esta etapa se despegan y caen.
+  useEffect(() => {
+    if (stage <= 0) return;
+    const els = gsap.utils.toArray<HTMLElement>(`.intro-crumble[data-threshold="${stage}"]`);
+    if (!els.length) return;
+    gsap.to(els, {
+      x: (_i, t) => parseFloat(t.style.getPropertyValue("--tx")) || 0,
+      y: (_i, t) => parseFloat(t.style.getPropertyValue("--ty")) || 0,
+      rotation: (_i, t) => parseFloat(t.style.getPropertyValue("--rot")) || 0,
+      scale: 0.6,
+      opacity: 0,
+      duration: 0.8,
+      ease: "power1.in",
+      delay: (_i, t) => parseFloat(t.dataset.delay || "0") || 0,
+    });
+  }, [stage]);
+
+  // GSAP: estallido de particulas del golpe actual.
+  useEffect(() => {
+    if (!particles.length) return;
+    gsap.fromTo(
+      ".intro-particle",
+      { x: 0, y: 0, rotation: 0, opacity: 1, scale: 1 },
+      {
+        x: (_i, t) => parseFloat(t.style.getPropertyValue("--px")) || 0,
+        y: (_i, t) => parseFloat(t.style.getPropertyValue("--py")) || 0,
+        rotation: (_i, t) => parseFloat(t.style.getPropertyValue("--r")) || 0,
+        scale: 0.35,
+        opacity: 0,
+        duration: 0.75,
+        ease: "power1.out",
+        overwrite: "auto",
+      },
+    );
+  }, [particles]);
 
   if (!visible) return null;
 
@@ -217,7 +296,7 @@ export function Intro() {
       <button
         type="button"
         id="intro-dirt"
-        className={`intro-dirt-full${shaking ? " shaking" : ""}${broken ? " is-broken" : ""}`}
+        className={`intro-dirt-full${broken ? " is-broken" : ""}`}
         onClick={doHit}
         aria-label="Picar el bloque de tierra para entrar"
       >
@@ -235,13 +314,12 @@ export function Intro() {
             <span
               key={t.id}
               className="intro-tile"
+              data-delay={t.delay}
               style={{
-                backgroundPosition: `${(t.col / (TILE_COLS - 1)) * 100}% ${(t.row / (TILE_ROWS - 1)) * 100}%`,
                 filter: `brightness(${t.bright})`,
                 ["--tx" as string]: `${t.tx}px`,
                 ["--ty" as string]: `${t.ty}px`,
                 ["--rot" as string]: `${t.rot}deg`,
-                animationDelay: `${t.delay}ms`,
               }}
             />
           ))}
@@ -249,7 +327,9 @@ export function Intro() {
         {CRUMBLE.map((p) => (
           <span
             key={p.id}
-            className={`intro-crumble${stage >= p.threshold ? " is-off" : ""}`}
+            className="intro-crumble"
+            data-threshold={p.threshold}
+            data-delay={p.delay}
             style={{
               left: p.left,
               top: p.top,
@@ -259,7 +339,6 @@ export function Intro() {
               ["--tx" as string]: `${p.dx}px`,
               ["--ty" as string]: `${p.dy}px`,
               ["--rot" as string]: `${p.rot}deg`,
-              animationDelay: `${p.delay}s`,
             }}
             aria-hidden="true"
           />
