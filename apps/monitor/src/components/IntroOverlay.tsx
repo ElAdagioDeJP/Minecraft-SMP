@@ -8,25 +8,37 @@ const BREAK_AT = 100;
 /* Minado automático: el pico golpea solo; click/hold acelera. */
 const AUTO_MINE_MS = 2600;
 
+/* Etapas de grietas estilo vanilla destroy_stage_0..9 (10 niveles progresivos). */
 const CRACK_PATHS = [
-  "M30 12 L48 30 L44 52 L58 72 L54 94",
-  "M70 16 L58 34 L72 52 L64 74 L78 92",
-  "M50 8 L52 30 L38 48 L50 68 L42 90",
-  "M22 44 L42 52 L58 46 L80 58",
+  "M48 22 L52 36",
+  "M52 36 L44 50",
+  "M44 50 L54 62",
+  "M54 62 L50 78",
+  "M44 50 L30 58",
+  "M52 36 L66 44",
+  "M30 58 L22 70",
+  "M66 44 L78 52",
+  "M54 62 L68 74",
+  "M50 78 L58 90",
 ];
 
-function CrackLayer({ progress, stage }: { progress: number; stage: number }) {
-  const visible = progress >= stage * 25 && progress > 0;
-  if (!visible) return null;
+function CrackLayers({ progress }: { progress: number }) {
+  const shown = progress <= 0 ? 0 : Math.min(10, Math.floor(progress / 10) + 1);
+  if (!shown) return null;
   return (
     <svg viewBox="0 0 100 100" className="intro-crack pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="#1d1208" strokeWidth={stage >= 3 ? 3.4 : 2.2} strokeLinejoin="miter">
-        {stage === 1 ? <path d={CRACK_PATHS[0]} /> : null}
-        {stage === 2 ? <path d={CRACK_PATHS[1]} /> : null}
-        {stage >= 3 ? <path d={CRACK_PATHS[2]} /> : null}
-        {stage >= 4 ? <path d={CRACK_PATHS[3]} /> : null}
-      </g>
-      {stage >= 4 ? (
+      {CRACK_PATHS.slice(0, shown).map((d, index) => (
+        <path
+          key={index}
+          d={d}
+          fill="none"
+          stroke="#1d1208"
+          strokeWidth={1.6 + index * 0.22}
+          strokeLinejoin="miter"
+          opacity={0.45 + index * 0.06}
+        />
+      ))}
+      {shown >= 9 ? (
         <g fill="#1d1208">
           <rect x="28" y="36" width="8" height="6" />
           <rect x="62" y="58" width="9" height="6" />
@@ -184,7 +196,7 @@ export function IntroOverlay() {
 
   if (!open) return null;
 
-  const stage = Math.min(4, Math.floor(progress / 25));
+  const stage = Math.min(9, Math.floor(progress / 10));
 
   return (
     <div
@@ -275,10 +287,7 @@ export function IntroOverlay() {
               draggable={false}
               className="h-48 w-48 [image-rendering:pixelated] drop-shadow-sm sm:h-60 sm:w-60"
             />
-            <CrackLayer progress={progress} stage={1} />
-            <CrackLayer progress={progress} stage={2} />
-            <CrackLayer progress={progress} stage={3} />
-            <CrackLayer progress={progress} stage={4} />
+            <CrackLayers progress={progress} />
           </button>
         </div>
 
@@ -295,7 +304,7 @@ export function IntroOverlay() {
           </div>
           <p id="intro-mine-hint" className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <Pickaxe className="h-4 w-4" aria-hidden />
-            {progress >= 100 ? "¡Bloque roto!" : stage >= 3 ? "Casi… un último golpe" : "Rompiendo el bloque…"}
+            {progress >= 100 ? "¡Bloque roto!" : progress >= 70 ? "Casi… un último golpe" : "Rompiendo el bloque…"}
           </p>
         </div>
       </div>
