@@ -61,6 +61,17 @@ const RULE_ICONS: Record<string, typeof Users> = {
   sanciones: Scale,
 };
 
+const SPARKS = [
+  { left: "8%", top: "22%", color: "#fde68a", delay: "0s" },
+  { left: "18%", top: "62%", color: "#7dd3fc", delay: "1.2s" },
+  { left: "86%", top: "26%", color: "#fca5a5", delay: "0.6s" },
+  { left: "92%", top: "58%", color: "#fde68a", delay: "1.8s" },
+  { left: "68%", top: "14%", color: "#c4b5fd", delay: "2.3s" },
+  { left: "30%", top: "84%", color: "#7dd3fc", delay: "0.9s" },
+  { left: "55%", top: "8%", color: "#fde68a", delay: "1.5s" },
+  { left: "44%", top: "88%", color: "#fca5a5", delay: "2.7s" },
+];
+
 const KEY_RULES = [
   { icon: MapPin, title: "500 bloques del spawn", sub: "Distancia mínima para reclamar tu base", val: "500" },
   { icon: Users, title: "200 bloques entre bases", sub: "Espacio y respeto entre vecinos", val: "200" },
@@ -87,6 +98,11 @@ export default function Page() {
             <img src="/images/banner.jpg" srcSet="/images/banner-1200.jpg 1200w, /images/banner.jpg 1920w" sizes="100vw" alt="" width={1920} height={1080} fetchPriority="high" />
           </div>
           <div className="hero-shade" aria-hidden="true" />
+          <div className="hero-sparkles" aria-hidden="true">
+            {SPARKS.map((s, i) => (
+              <span key={i} className="sparkle-dot" style={{ left: s.left, top: s.top, background: s.color, color: s.color, animationDelay: s.delay }} />
+            ))}
+          </div>
           <div className="container-x">
             <div className="card hero-center-card">
               <div className="badge-row" style={{ justifyContent: "center" }}>
@@ -138,7 +154,7 @@ export default function Page() {
 
             <div className="modes-grid">
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundPosition: "14% 28%" }}>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/supervivencia.webp)", backgroundPosition: "center" }}>
                   <span className="badge mode-ribbon" style={{ background: "#f6c445", color: "#181410" }}>
                     Desde el día 1
                   </span>
@@ -152,7 +168,7 @@ export default function Page() {
                 </div>
               </article>
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundPosition: "44% 10%" }}>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/pranks.webp)", backgroundPosition: "center" }}>
                   <span className="badge mode-ribbon" style={{ background: "#38bdf8", color: "#082f49" }}>
                     A tu medida
                   </span>
@@ -166,7 +182,7 @@ export default function Page() {
                 </div>
               </article>
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundPosition: "72% 30%" }}>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/exploracion.webp)", backgroundPosition: "center" }}>
                   <span className="badge badge-secondary mode-ribbon">8.000 bloques</span>
                 </div>
                 <div className="mode-body">
@@ -178,7 +194,10 @@ export default function Page() {
                 </div>
               </article>
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art" style={{ backgroundPosition: "96% 42%" }}>
+                <div className="mode-art">
+                  <video className="mode-video" autoPlay muted loop playsInline preload="metadata" poster="/images/mobs-poster.png">
+                    <source src="/videos/mobs.mp4" type="video/mp4" />
+                  </video>
                   <span className="badge mode-ribbon" style={{ background: "#a855f7", color: "#ffffff" }}>
                     Sin mínimo
                   </span>
@@ -276,7 +295,9 @@ export default function Page() {
         <section id="filosofia" className="section section-muted">
           <div className="container-x">
             <div className="section-head" data-reveal>
-              <h2>Chill con amigos, no una obligación</h2>
+              <h2>
+                Chill con amigos, <span className="grad-text">no una obligación</span>
+              </h2>
               <p>{philosophy.intro}</p>
             </div>
             <div className="grid-4">
@@ -304,7 +325,9 @@ export default function Page() {
         <section id="como" className="section">
           <div className="container-x">
             <div className="section-head" data-reveal>
-              <h2>Cómo funciona la invitación</h2>
+              <h2>
+                Cómo funciona <span className="grad-text">la invitación</span>
+              </h2>
               <p>Tres pasos sencillos. Sin formularios eternos ni postulaciones masivas: aquí cada solicitud se lee con calma.</p>
             </div>
             <ol className="steps-grid">
@@ -334,7 +357,9 @@ export default function Page() {
         <section id="pranks" className="section section-muted">
           <div className="container-x">
             <div className="section-head" data-reveal>
-              <h2>Escala de Perfil: 5 niveles de prank</h2>
+              <h2>
+                Escala de Perfil: <span className="grad-text">5 niveles de prank</span>
+              </h2>
               <p>{pranks.intro}</p>
             </div>
 
@@ -370,7 +395,9 @@ export default function Page() {
         <section id="reglas" className="section">
           <div className="container-x">
             <div className="section-head" data-reveal>
-              <h2>Reglas del mundo, claras y justas</h2>
+              <h2>
+                Reglas del mundo, <span className="grad-text">claras y justas</span>
+              </h2>
               <p>Este es el resumen que necesitas para jugar tranquilo. El reglamento completo y siempre actualizado vive en el monitor del servidor.</p>
             </div>
 
@@ -476,7 +503,9 @@ export default function Page() {
         <section id="invitacion" className="section section-muted form-section">
           <div className="container-x">
             <div className="section-head" data-reveal>
-              <h2>Formulario de ingreso · Invitación y registro</h2>
+              <h2>
+                Formulario de ingreso · <span className="grad-text">Invitación y registro</span>
+              </h2>
               <p>Completa tus datos para postularte a la invitación y jugar en el servidor.</p>
               <div style={{ marginTop: 14 }}>
                 <span className="badge badge-outline">
@@ -484,6 +513,15 @@ export default function Page() {
                 </span>
               </div>
             </div>
+
+            <img
+              src="/images/modes/comunidad.webp"
+              alt="Jugadores reunidos alrededor de una fogata en una isla de Venecoland al atardecer"
+              width={1344}
+              height={756}
+              loading="lazy"
+              style={{ display: "block", width: "100%", height: "clamp(160px, 26vw, 260px)", objectFit: "cover", borderRadius: "16px", border: "1px solid var(--border)", marginBottom: "1.5rem" }}
+            />
 
             <div className="form-layout">
               <div className="card form-card" id="formCard" data-reveal>
