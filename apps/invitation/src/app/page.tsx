@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Coins,
   Compass,
+  ExternalLink,
   Gamepad2,
   Gift,
   Globe,
@@ -292,7 +293,7 @@ export default function Page() {
               <h2>
                 Cómo funciona <span className="grad-text">la invitación</span>
               </h2>
-              <p>Tres pasos sencillos: rellenas la entrevista, el admin la lee con calma y, si eres aceptado, te avisa al teléfono que facilites en el formulario.</p>
+              <p>Tres pasos sencillos: rellenas la entrevista, el admin la lee con calma y, si eres aceptado, te avisamos para darte la bienvenida.</p>
             </div>
             <div className="como-grid">
               <ol className="steps-list">
@@ -319,18 +320,24 @@ export default function Page() {
                   <ul className="check-list como-checks">
                     <li>
                       <Check className="icon icon-sm" aria-hidden="true" />
-                      <span>El admin revisa tu entrevista y te avisa al <strong>teléfono que facilitaste</strong> en el formulario (0412, 0422, 0414, 0424, 0416 o 0426 + 7 dígitos).</span>
+                      <span>El admin revisa tu entrevista y te damos la respuesta sin prisa, una por una.</span>
                     </li>
                     <li>
                       <Check className="icon icon-sm" aria-hidden="true" />
-                      <span>Recibes el rango <strong>Miembro</strong> y confirmas tu nivel de prank de la Escala 1–5 que elegiste.</span>
+                      <span>Si eres aceptado, te damos la bienvenida, el rango <strong>Miembro</strong> y el acceso al servidor.</span>
                     </li>
                     <li>
                       <Check className="icon icon-sm" aria-hidden="true" />
-                      <span>Entras al mundo con el Nether abierto desde el día 1 y las bases protegidas (500/200).</span>
+                      <span>Entras al mundo confirmando tu nivel de prank de la Escala 1–5, con el Nether abierto desde el día 1 y las bases protegidas (500/200).</span>
                     </li>
                   </ul>
-                  <p className="como-note">La comunidad de Discord llegará más adelante con ayuda para activarla; por ahora no te escribiremos por ahí, el contacto es tu teléfono.</p>
+                  <div className="como-whats">
+                    <a className="btn btn-outline" href="https://chat.whatsapp.com/BVvbye2o0ds2dSKwIpdZPd" target="_blank" rel="noopener noreferrer">
+                      Entrar al grupo de WhatsApp de la comunidad
+                      <ExternalLink className="icon icon-sm" aria-hidden="true" />
+                    </a>
+                    <p className="como-note">Donde coordinamos todo: eventos, avisos y el día a día del servidor.</p>
+                  </div>
                 </div>
               </aside>
             </div>
@@ -538,7 +545,7 @@ export default function Page() {
                   <Gift className="icon" aria-hidden="true" />
                   <div>
                     <h3 className="alert-title">Al ser aceptado</h3>
-                    <p className="alert-desc">El admin te avisa al teléfono que facilitaste. Recibes el rango Miembro, confirmas tu nivel de prank y entras desde el día 1 con el Nether abierto.</p>
+                    <p className="alert-desc">Te avisamos con la respuesta. Recibes el rango Miembro, confirmas tu nivel de prank y entras desde el día 1 con el Nether abierto.</p>
                   </div>
                 </div>
 
@@ -569,7 +576,7 @@ export default function Page() {
                   <div className="card-content" style={{ display: "flex", gap: "0.7rem", alignItems: "flex-start" }}>
                     <MessageCircle className="icon" aria-hidden="true" style={{ color: "var(--muted-foreground)", marginTop: 2 }} />
                     <p style={{ margin: 0, color: "var(--muted-foreground)", fontSize: "0.9rem", lineHeight: 1.55 }}>
-                      Sin mínimo de horas · Revisión personal · Si eres aceptado, te avisamos por tu teléfono.
+                      Sin mínimo de horas · Revisión personal · Si eres aceptado, te avisamos con la respuesta.
                     </p>
                   </div>
                 </div>
@@ -628,7 +635,7 @@ export default function Page() {
             <h4>Servidor</h4>
             <p>Java 26.4 · premium y no premium</p>
             <p>Nether libre desde el día 1 · End sellado (sorpresa)</p>
-            <p className="foot-small">Si eres aceptado, el admin te avisa por el teléfono que facilitaste en el formulario.</p>
+            <p className="foot-small">Si eres aceptado, te avisamos con la respuesta y entras a la comunidad.</p>
           </div>
         </div>
         <div className="container-x footer-bottom">

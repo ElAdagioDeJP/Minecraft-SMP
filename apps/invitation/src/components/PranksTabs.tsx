@@ -12,6 +12,35 @@ export const LEVEL_SIGILS: Record<string, typeof Shield> = {
   skull: Skull,
 };
 
+/* Imagen IA por nivel: ilustra lo que SÍ entra en ese nivel (acotación visual). */
+const PRANK_ART: Record<number, { src: string; alt: string; caption: string }> = {
+  1: {
+    src: "/images/pranks/nivel-1.webp",
+    alt: "Base tranquila de Minecraft decorada con carteles y notas inofensivas junto a la entrada de una casa acogedora al atardecer",
+    caption: "Ejemplo del nivel 1: bromas visuales y carteles que se arreglan en segundos.",
+  },
+  2: {
+    src: "/images/pranks/nivel-2.webp",
+    alt: "Prank alegre e inofensiva en Minecraft: una máquina de redstone lanza confeti sobre una casita mientras un capibara con gorro de fiesta mira sorprendido",
+    caption: "Ejemplo del nivel 2: sustos rápidos y confeti, sin perder nada de valor.",
+  },
+  3: {
+    src: "/images/pranks/nivel-3.webp",
+    alt: "Contraption de redstone ingeniosa en una base de Minecraft que revela un cofre escondido entre pistones y un pequeño laberinto de lana",
+    caption: "Ejemplo del nivel 3: trampas ingeniosas y cofres escondidos, sin destruir construcciones.",
+  },
+  4: {
+    src: "/images/pranks/nivel-4.webp",
+    alt: "Máquina compleja de redstone con pistones, dispensadores y raíles en una cámara de piedra de Minecraft, lista para activarse de forma controlada",
+    caption: "Ejemplo del nivel 4: sabotaje complejo y trampas letales, siempre con aprobación del admin.",
+  },
+  5: {
+    src: "/images/pranks/nivel-5.webp",
+    alt: "Escena épica de Minecraft: silueta lejana de un Wither en un cielo tormentoso sobre islas flotantes y TNT en una isla apartada, sin bases cerca",
+    caption: "Ejemplo del nivel 5: TNT y Withers lejos de las bases, solo con aprobación de la Administración.",
+  },
+};
+
 export function FlameRow({ level }: { level: number }) {
   return (
     <span className="flame-row" role="img" aria-label={`Intensidad de fuego ${level} de 5`}>
@@ -114,6 +143,19 @@ export function PranksTabs({ levels }: { levels: PrankLevel[] }) {
                     <FlameRow level={level.id} />
                   </p>
                   <p className="prank-desc">{level.desc}</p>
+
+                  {PRANK_ART[level.id] ? (
+                    <figure className="prank-art">
+                      <img
+                        src={PRANK_ART[level.id].src}
+                        alt={PRANK_ART[level.id].alt}
+                        width={1344}
+                        height={756}
+                        loading="lazy"
+                      />
+                      <figcaption>{PRANK_ART[level.id].caption}</figcaption>
+                    </figure>
+                  ) : null}
 
                   {level.waiver ? (
                     <div className="alert alert-destructive pp-waiver" role="note">

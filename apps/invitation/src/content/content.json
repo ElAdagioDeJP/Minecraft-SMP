@@ -56,7 +56,7 @@
     {
       "n": "1",
       "title": "Llena tu solicitud-entrevista",
-      "text": "Cuéntanos quién eres, cómo juegas, qué te gusta hacer, qué construirás y qué nivel de prank eliges. Déjanos también un teléfono venezolano válido (0412, 0422, 0414, 0424, 0416 o 0426 + 7 dígitos): es obligatorio porque es el medio por el que te avisaremos. Tu Discord, si lo dejas, es opcional y hoy no lo usamos para contactarte. Tómate tu tiempo: son unas pocas preguntas."
+      "text": "Cuéntanos quién eres, cómo juegas, qué te gusta hacer, qué construirás y qué nivel de prank eliges. Déjanos también un teléfono de contacto: es solo para avisarte de la respuesta. Tómate tu tiempo: son unas pocas preguntas."
     },
     {
       "n": "2",
@@ -65,13 +65,13 @@
     },
     {
       "n": "3",
-      "title": "Si eres aceptado, te avisamos por tu teléfono",
-      "text": "El admin te escribirá al teléfono que facilitaste en el formulario para darte la bienvenida y los datos de acceso. Si aún no es el momento, también te lo hará saber por ese mismo teléfono. Más adelante activaremos la comunidad de Discord; por ahora el contacto es tu teléfono."
+      "title": "Si eres aceptado, entras a la comunidad",
+      "text": "Te avisamos con la respuesta. Si eres aceptado, te damos la bienvenida, te pasamos el acceso al servidor y entras al grupo de WhatsApp de la comunidad, donde coordinamos todo. Si aún no es el momento, también te lo haremos saber."
     }
   ],
   "pranks": {
     "title": "Escala de Perfil: 5 niveles de prank",
-    "intro": "Cada miembro elige su nivel de consentimiento al entrar: en la invitación eliges el tuyo. Cinco niveles, de El Pacifista a El Extremista, cada uno con su icono y su color. Las bromas son parte del humor del servidor, pero siempre dentro de límites claros. El día 1 no se permiten pranks.",
+    "intro": "Al estilo de EliteCraft, aquí las pranks son una institución con reglas escritas, no ocurrencias sueltas: cada miembro elige su Escala de Perfil al entrar —del Pacifista al Extremista, cada nivel con su icono y su color— y ese nivel se respeta siempre. Nadie hace una broma por encima de su nivel ni por encima del nivel de la víctima, y las que necesitan aprobación del admin se aprueban antes de ejecutarse, tal como están pensadas. El día 1 no se permiten pranks: primero se construye la comunidad; después viene el vacile, con lore y diversión para todos.",
     "general_rules": [
       "No puedes hacerle a nadie una prank de nivel superior al tuyo ni al de tu víctima.",
       "La víctima puede pedir que se retire la prank y se retira.",
@@ -91,7 +91,7 @@
         "color_dark": "#B89B62",
         "sigil": "shield",
         "limit": "Solo bromas visuales, carteles o detalles que se arreglan en segundos",
-        "desc": "Cero drama. Solo bromas visuales, carteles o detalles que se arreglan en segundos.",
+        "desc": "Cero drama. Aceptas únicamente bromas visuales, carteles o detalles inocentes que se arreglan en segundos. Tu base, tus cofres y tu progreso quedan fuera de cualquier broma: aquí nadie te toca nada que cueste trabajo reconstruir.",
         "allowed": [
           "Bromas visuales y carteles",
           "Detalles que se arreglan en segundos"
@@ -110,7 +110,7 @@
         "color_dark": "#C98F1C",
         "sigil": "party",
         "limit": "Sustos rápidos, animales sueltos o pequeños obstáculos",
-        "desc": "Aguanta el vacile. Sustos rápidos, animales sueltos o pequeños obstáculos.",
+        "desc": "Aguantas el vacile. Aceptas sustos rápidos, animales sueltos y pequeños obstáculos graciosos que se resuelven sin perder nada de valor. La broma que te toca tiene que dejarte seguir jugando como si nada: susto sí, daño no.",
         "allowed": [
           "Sustos rápidos",
           "Animales sueltos",
@@ -132,7 +132,7 @@
         "color_dark": "#3E9B45",
         "sigil": "wrench",
         "limit": "Trampas de redstone, esconder cofres o arruinar rutinas sin destruir construcciones",
-        "desc": "Ya molesta de verdad. Trampas de redstone, esconder cofres o arruinar rutinas sin destruir construcciones.",
+        "desc": "Ya molesta de verdad. Aceptas trampas de redstone, cofres escondidos o que te arruinen la rutina sin destruir construcciones ni tocar tu progreso. Cada prank de este nivel busca una historia con lore y una reacción divertida, nunca dañar el servidor.",
         "allowed": [
           "Trampas de redstone",
           "Esconder cofres",
@@ -154,7 +154,7 @@
         "color_dark": "#8F241B",
         "sigil": "bomb",
         "limit": "Trampas letales y sabotaje complejo · aprobación del admin",
-        "desc": "Caos pesado. Trampas letales, sabotaje complejo y cero respeto por tu paz mental.",
+        "desc": "Caos pesado, con aprobación del admin. Aceptas trampas letales y un sabotaje complejo e integrado en el lore del servidor, con cero respeto por tu paz mental. Antes de ejecutarse, la broma se aprueba con la Administración tal como está pensada: si se sale de lo acordado, se retira.",
         "allowed": [
           "Trampas letales",
           "Sabotaje complejo",
@@ -176,7 +176,7 @@
         "color_dark": "#4C1D95",
         "sigil": "skull",
         "limit": "TNT, Withers, destrucción de base y consecuencias reales · aprobación del admin",
-        "desc": "Guerra total. TNT, Withers, destrucción de base y consecuencias reales.",
+        "desc": "Guerra total, con aprobación de la Administración. Aceptas TNT, Withers y destrucción de base con consecuencias reales, siempre dentro de lo aprobado y con compensación inmediata si la víctima la considera necesaria. Antes de elegir este nivel, lee el juramento de abajo y asúmelo en serio: cuidado.",
         "waiver": "Acepto bromas destructivas, nocivas y hostiles. Al elegir este nivel, renuncio a responsabilizar a la Administración por los daños causados por terceros durante una prank. Debo disponer de una compensación inmediata equivalente en importancia a la broma, por si la víctima la considera necesaria. También mantengo la obligación de reparar los daños causados si la víctima lo solicita. Cuidado.",
         "allowed": [
           "TNT y Withers",
@@ -381,7 +381,7 @@
     },
     {
       "q": "¿Cómo funciona la invitación?",
-      "a": "Llenas el formulario-entrevista de esta página, incluido tu teléfono venezolano (obligatorio, es como te avisaremos), y el admin revisa tu solicitud con calma, una por una. Si eres aceptado, te escribe a ese teléfono para darte la bienvenida y el acceso. El Discord que puedas dejar es opcional y por ahora no lo usamos para contactarte: la comunidad de Discord llegará más adelante."
+      "a": "Llenas el formulario-entrevista de esta página y el admin revisa tu solicitud con calma, una por una. Si eres aceptado, te avisamos con la respuesta y entras al grupo de WhatsApp de la comunidad, donde coordinamos todo; además recibes el acceso al servidor y el rango Miembro."
     },
     {
       "q": "¿Puedo elegir cualquier nivel de prank?",
@@ -401,7 +401,7 @@
     },
     {
       "q": "¿Qué pasa cuando me aceptan?",
-      "a": "El admin te avisa al teléfono que facilitaste en el formulario. Recibes el rango Miembro, confirmas tu nivel de prank y entras al mundo con el Nether abierto desde el día 1. Los datos de acceso se comparten contigo en ese contacto privado; no se publican en la web."
+      "a": "Te avisamos con la respuesta. Si eres aceptado, recibes el rango Miembro, confirmas tu nivel de prank y entras al servidor y al grupo de WhatsApp de la comunidad. Los datos de acceso al servidor se comparten contigo en privado; no se publican en la web."
     },
     {
       "q": "¿Qué pasa si rompo las reglas?",

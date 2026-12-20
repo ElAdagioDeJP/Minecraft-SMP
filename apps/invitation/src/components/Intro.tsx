@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pickaxe, X } from "lucide-react";
+import { X } from "lucide-react";
 
-const SEEN_KEY = "venecoland_intro_seen_v1";
-/** Etapas vanilla destroy_stage_0..9: 10 golpes/grietas acumulativas. */
+/** Etapas vanilla destroy_stage_0..9: 10 golpes/grietas acumulativas a pantalla completa. */
 const MAX_STAGE = 10;
 
 const CRACK_LAYERS: string[] = [
@@ -20,10 +19,10 @@ const CRACK_LAYERS: string[] = [
   "M38 78 L66 88 M152 78 L124 90 M78 152 L88 124 M116 152 L106 124 M34 100 L58 104 M128 58 L156 62",
 ];
 
-function CrackOverlay({ stage, opacity }: { stage: number; opacity: number }) {
+function CrackOverlay({ stage }: { stage: number }) {
   return (
-    <svg className="intro-cracks" viewBox="0 0 190 190" style={{ opacity }} aria-hidden="true">
-      <g fill="none" stroke="#160b04" strokeWidth="4" strokeLinecap="square">
+    <svg className="intro-cracks-full" viewBox="0 0 190 190" style={{ opacity: stage > 0 ? 0.95 : 0 }} aria-hidden="true">
+      <g fill="none" stroke="#160b04" strokeWidth="2.4" strokeLinecap="square">
         {CRACK_LAYERS.slice(0, Math.max(0, Math.min(MAX_STAGE, stage))).map((d, i) => (
           <path key={i} d={d} />
         ))}
@@ -56,23 +55,12 @@ function burst(seed: number, count = 10, spread = 110): Particle[] {
   });
 }
 
-const DUST = [
-  { left: "12%", top: "22%", delay: "0s" },
-  { left: "78%", top: "18%", delay: "1.4s" },
-  { left: "24%", top: "68%", delay: "2.2s" },
-  { left: "86%", top: "62%", delay: "0.8s" },
-  { left: "58%", top: "12%", delay: "2.9s" },
-  { left: "40%", top: "82%", delay: "1.9s" },
-] as const;
-
 export function Intro() {
   const [visible, setVisible] = useState(false);
   const [stage, setStage] = useState(0);
-  const [swingKey, setSwingKey] = useState(0);
   const [shaking, setShaking] = useState(false);
   const [broken, setBroken] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [flash, setFlash] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
 
   const stageRef = useRef(0);
@@ -82,11 +70,6 @@ export function Intro() {
   const finish = useCallback(() => {
     if (doneRef.current) return;
     doneRef.current = true;
-    try {
-      localStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      /* storage no disponible */
-    }
     document.body.style.overflow = "";
     setVisible(false);
   }, []);
@@ -102,15 +85,13 @@ export function Intro() {
     const next = Math.min(MAX_STAGE, stageRef.current + 1);
     stageRef.current = next;
     setStage(next);
-    setSwingKey((k) => k + 1);
     setShaking(true);
     later(() => setShaking(false), 150);
     setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? 22 : 10, next >= MAX_STAGE ? 170 : 105));
     if (next >= MAX_STAGE) {
       setBroken(true);
-      setFlash(true);
-      later(() => setLeaving(true), 520);
-      later(() => finish(), 1250);
+      later(() => setLeaving(true), 350);
+      later(() => finish(), 1000);
     }
   }, [finish, later]);
 
@@ -118,18 +99,12 @@ export function Intro() {
   hitRef.current = doHit;
 
   useEffect(() => {
-    let seen = false;
-    try {
-      seen = localStorage.getItem(SEEN_KEY) === "1";
-    } catch {
-      seen = false;
-    }
-    if (seen) return;
+    // El efecto de tierra a pantalla completa sale en cada carga/recarga.
     const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return; // directo a la web
     setVisible(true);
     document.body.style.overflow = "hidden";
-    const iv = window.setInterval(() => hitRef.current(), 420);
+    const iv = window.setInterval(() => hitRef.current(), 650);
     timers.current.push(iv);
     return () => {
       window.clearInterval(iv);
@@ -149,6 +124,8 @@ export function Intro() {
 
   if (!visible) return null;
 
+  const brightness = 1 - stage * 0.035;
+
   return (
     <div
       id="intro-overlay"
@@ -158,55 +135,37 @@ export function Intro() {
       aria-modal="true"
       aria-label="Bienvenida a Venecoland Remaster"
     >
+      <button
+        type="button"
+        id="intro-dirt"
+        className={`intro-dirt-full${shaking ? " shaking" : ""}`}
+        onClick={doHit}
+        aria-label="Picar el bloque de tierra para entrar"
+      >
+        <span className="intro-dirt-bg" style={{ filter: `brightness(${brightness})` }} aria-hidden="true" />
+        <CrackOverlay stage={stage} />
+        {particles.map((p) => (
+          <span
+            key={p.id}
+            className="intro-particle"
+            style={{ ["--px" as string]: `${p.x}px`, ["--py" as string]: `${p.y}px`, ["--r" as string]: `${p.r}deg`, width: p.s, height: p.s }}
+            aria-hidden="true"
+          />
+        ))}
+      </button>
+
       <button type="button" id="intro-skip" className="btn btn-ghost btn-sm intro-skip" onClick={finish}>
         Saltar <X className="icon icon-sm" aria-hidden="true" />
       </button>
 
-      <div className="intro-scene">
-        {DUST.map((d, i) => (
-          <span key={i} className="intro-dust" style={{ left: d.left, top: d.top, animationDelay: d.delay }} aria-hidden="true" />
-        ))}
-
-        <div className="intro-cube-wrap">
-          <div className={`intro-cube${shaking ? " shaking" : ""}${broken ? " broken" : ""}`} aria-hidden="true">
-            <div className="cube-face cube-top">
-              <CrackOverlay stage={stage} opacity={0.45} />
-            </div>
-            <div className="cube-face cube-right">
-              <CrackOverlay stage={stage} opacity={0.8} />
-            </div>
-            <div className="cube-face cube-front">
-              <CrackOverlay stage={stage} opacity={0.95} />
-            </div>
-          </div>
-
-          <button type="button" id="intro-dirt" className="intro-hitzone" onClick={doHit} aria-label="Picar el bloque de tierra" />
-
-          {particles.map((p) => (
-            <span
-              key={p.id}
-              className="intro-particle"
-              style={{ ["--px" as string]: `${p.x}px`, ["--py" as string]: `${p.y}px`, ["--r" as string]: `${p.r}deg`, width: p.s, height: p.s }}
-              aria-hidden="true"
-            />
+      <div className="intro-caption">
+        <h2>{broken ? "¡Bienvenido a Venecoland Remaster!" : "Rompe el bloque para entrar"}</h2>
+        <p>{broken ? "Ya puedes pasar." : "La pantalla es un bloque de tierra: haz clic para picarlo más rápido."}</p>
+        <div className="intro-progress" aria-hidden="true">
+          {Array.from({ length: MAX_STAGE }, (_, i) => (
+            <i key={i} className={i < stage ? "on" : ""} />
           ))}
         </div>
-
-        <div className="intro-pickaxe" key={swingKey} aria-hidden="true">
-          <Pickaxe style={{ width: "100%", height: "100%", color: "#67e8f9" }} strokeWidth={1.4} />
-        </div>
-
-        <div className="intro-caption">
-          <h2>{broken ? "¡Bloque roto!" : "Rompe el bloque para entrar"}</h2>
-          <p>{broken ? "Bienvenido a Venecoland Remaster." : "Haz clic en el bloque de tierra para picarlo más rápido."}</p>
-          <div className="intro-progress" aria-hidden="true">
-            {Array.from({ length: MAX_STAGE }, (_, i) => (
-              <i key={i} className={i < stage ? "on" : ""} />
-            ))}
-          </div>
-        </div>
-
-        <div className={`intro-flash${flash ? " go" : ""}`} aria-hidden="true" />
       </div>
     </div>
   );
