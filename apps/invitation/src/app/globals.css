@@ -670,11 +670,11 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------------- Reveal ---------------- */
-.reveal { opacity: 0; transform: translateY(14px); transition: none; }
+.reveal { opacity: 0; transition: none; }
 .reveal.is-in { opacity: 1; transform: none; }
 /* Duo Calendario/Reglas: GSAP los entra desde los lados hasta chocar en el medio (opacidad base anti-flash) */
 .reveal-left, .reveal-right { opacity: 0; transition: none; }
-.reveal-done { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.reveal-done { opacity: 1; transform: none; transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
 .grid-4 .reveal:nth-child(2), .steps-list .reveal:nth-child(2) { transition-delay: 0.06s; }
 .grid-4 .reveal:nth-child(3), .steps-list .reveal:nth-child(3) { transition-delay: 0.12s; }
 .grid-4 .reveal:nth-child(4) { transition-delay: 0.18s; }
