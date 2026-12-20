@@ -274,8 +274,13 @@ export function Intro() {
       </button>
 
       <div className="intro-caption">
-        <h2>{broken ? "¡Bienvenido a Venecoland Remaster!" : "CLIQUEA PARA ROMPER EL BLOQUE"}</h2>
-        <p>{broken ? "Ya puedes pasar." : "Haz clic en cualquier parte para picar más rápido."}</p>
+        <h2>{broken ? "¡Bienvenido a Venecoland Remaster!" : "Rompe el bloque para entrar"}</h2>
+        <p>{broken ? "Ya puedes pasar." : "La pantalla es un bloque de tierra: haz clic para picarlo más rápido."}</p>
+        <div className="intro-progress" aria-hidden="true">
+          {Array.from({ length: MAX_STAGE }, (_, i) => (
+            <i key={i} className={i < stage ? "on" : ""} />
+          ))}
+        </div>
       </div>
     </div>
   );
