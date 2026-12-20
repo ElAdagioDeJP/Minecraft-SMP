@@ -24,9 +24,12 @@ const QUESTION_SPECS = [
 export type QuestionKey = (typeof QUESTION_SPECS)[number]["key"];
 export type ApplicationAnswers = Record<QuestionKey, string>;
 
+export const PHONE_PREFIXES = ["0412", "0422", "0414", "0424", "0416", "0426"] as const;
+
 export type ValidatedApplication = {
   name: string;
   mc_nick: string;
+  phone: string;
   discord: string;
   age: string | null;
   country: string | null;
@@ -123,6 +126,15 @@ function parsePrankLevel(raw: unknown): number | null {
   return null;
 }
 
+/** Teléfono VE obligatorio: prefijo válido + 7 dígitos → normalizado `0412-1234567`. */
+function parsePhone(raw: unknown): { ok: true; value: string } | { ok: false } {
+  if (typeof raw !== "string") return { ok: false };
+  const compact = normalizeLine(raw).replace(/[\s]/g, "");
+  const match = /^(0412|0422|0414|0424|0416|0426)-?(\d{7})$/.exec(compact);
+  if (!match) return { ok: false };
+  return { ok: true, value: `${match[1]}-${match[2]}` };
+}
+
 function parseHoursWeek(raw: unknown): { ok: true; value: string | null } | { ok: false } {
   if (raw === undefined || raw === null) return { ok: true, value: null };
   if (typeof raw !== "string") return { ok: false };
@@ -156,11 +168,15 @@ export function validateApplication(body: Record<string, unknown>): ValidationRe
     fields.mc_nick = "Debe tener 3–16 caracteres: letras, números o guion bajo (_), sin espacios.";
   }
 
-  // discord: req, 2..64
+  // phone: obligatorio, prefijo VE + 7 dígitos (normalizado 0412-1234567)
+  const phone = parsePhone(body.phone);
+  if (!phone.ok) {
+    fields.phone = "Escribe un teléfono venezolano válido: prefijo 0412, 0422, 0414, 0424, 0416 o 0426 y 7 dígitos.";
+  }
+
+  // discord: opcional, 0..64 (puede ir "")
   const discord = normalizeLine(body.discord);
-  if (discord.length < 2) {
-    fields.discord = "Escribe tu usuario de Discord para que el admin pueda contactarte.";
-  } else if (discord.length > 64) {
+  if (discord.length > 64) {
     fields.discord = "Máximo 64 caracteres.";
   }
 
@@ -216,7 +232,7 @@ export function validateApplication(body: Record<string, unknown>): ValidationRe
     fields.accept_rules = "Debes aceptar las reglas para enviar tu solicitud.";
   }
   if (!isTruthyFlag(body.accept_contact)) {
-    fields.accept_contact = "Debes aceptar que el admin te contacte por Discord.";
+    fields.accept_contact = "Debes aceptar que el admin revise tu solicitud y te contacte por el teléfono que facilites.";
   }
 
   if (Object.keys(fields).length > 0) {
@@ -228,6 +244,7 @@ export function validateApplication(body: Record<string, unknown>): ValidationRe
     data: {
       name,
       mc_nick: mcNick,
+      phone: phone.ok ? phone.value : "",
       discord,
       age: age.ok ? age.value : null,
       country: country === "" ? null : country,

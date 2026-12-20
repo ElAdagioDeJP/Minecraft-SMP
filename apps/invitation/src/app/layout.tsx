@@ -7,7 +7,7 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 
 const TITLE = "Venecoland Remaster — Invitación abierta";
 const DESCRIPTION =
-  "SMP vanilla 26.4 chill con amigos, inspirado en EliteCraft 4. Sin mínimo de horas. Elige tu nivel de prank (Escala de Perfil 1-5) y envía tu solicitud: el admin revisa cada entrevista y te contacta por Discord.";
+  "SMP vanilla 26.4 chill con amigos, inspirado en EliteCraft 4. Sin mínimo de horas. Elige tu nivel de prank (Escala de Perfil 1-5) y envía tu solicitud: el admin la revisa a mano y, si eres aceptado, te avisa por el teléfono que facilites.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://invitacion.delfostrading.com"),

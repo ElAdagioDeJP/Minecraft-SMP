@@ -18,6 +18,7 @@ export type ApplicationRow = {
   created_ts: number;
   name: string;
   mc_nick: string;
+  phone: string | null;
   discord: string;
   age: string | null;
   country: string | null;
@@ -38,6 +39,7 @@ export type ApplicationRecord = ApplicationRow & {
 export type NewApplication = {
   name: string;
   mc_nick: string;
+  phone: string | null;
   discord: string;
   age: string | null;
   country: string | null;
@@ -83,7 +85,7 @@ const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS applications (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_ts INTEGER NOT NULL,
-  name TEXT NOT NULL, mc_nick TEXT NOT NULL, discord TEXT NOT NULL,
+  name TEXT NOT NULL, mc_nick TEXT NOT NULL, phone TEXT, discord TEXT NOT NULL,
   age TEXT, country TEXT, prank_level INTEGER NOT NULL,
   answers_json TEXT NOT NULL, hours_week TEXT,
   accept_rules INTEGER NOT NULL DEFAULT 0,
@@ -124,6 +126,11 @@ function openDatabase(dbPath: string): DatabaseSync {
     db.exec("PRAGMA busy_timeout=5000;");
     db.exec("PRAGMA synchronous=NORMAL;");
     db.exec(SCHEMA_SQL);
+    // Migración idempotente: BDs existentes sin columna phone (filas viejas quedan NULL).
+    const columns = db.prepare("PRAGMA table_info(applications)").all() as Array<Record<string, unknown>>;
+    if (!columns.some((c) => String(c.name) === "phone")) {
+      db.exec("ALTER TABLE applications ADD COLUMN phone TEXT");
+    }
   } catch (err) {
     try {
       db.close();
@@ -185,6 +192,7 @@ function toRecord(row: Record<string, unknown>): ApplicationRecord {
     created_ts: Number(row.created_ts),
     name: String(row.name ?? ""),
     mc_nick: String(row.mc_nick ?? ""),
+    phone: row.phone === null || row.phone === undefined ? null : String(row.phone),
     discord: String(row.discord ?? ""),
     age: row.age === null || row.age === undefined ? null : String(row.age),
     country: row.country === null || row.country === undefined ? null : String(row.country),
@@ -205,14 +213,15 @@ export function insertApplication(input: NewApplication): number {
   const createdTs = Math.floor(Date.now() / 1000);
   const stmt = db.prepare(`
     INSERT INTO applications (
-      created_ts, name, mc_nick, discord, age, country, prank_level,
+      created_ts, name, mc_nick, phone, discord, age, country, prank_level,
       answers_json, hours_week, accept_rules, status, ip_hash
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?)
   `);
   const result = stmt.run(
     createdTs,
     input.name,
     input.mc_nick,
+    input.phone,
     input.discord,
     input.age,
     input.country,

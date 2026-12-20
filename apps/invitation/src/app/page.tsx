@@ -5,18 +5,15 @@ import {
   ClipboardList,
   Coins,
   Compass,
-  ExternalLink,
-  Flame,
   Gamepad2,
   Gift,
   Globe,
-  Info,
   Leaf,
   Lock,
   Map,
   MapPin,
   MessageCircle,
-  Monitor,
+  Phone,
   Scale,
   ScrollText,
   ShieldCheck,
@@ -29,14 +26,14 @@ import {
   Users,
 } from "lucide-react";
 import rawContent from "@/content/content.json";
-import { CopyIpHero, RevealObserver, SiteHeader } from "@/components/Chrome";
+import { RevealObserver, SiteHeader } from "@/components/Chrome";
 import { Intro } from "@/components/Intro";
-import { FlameRow, PranksTabs } from "@/components/PranksTabs";
+import { PranksTabs } from "@/components/PranksTabs";
 import { ApplyForm } from "@/components/ApplyForm";
 import type { CalendarItem, FaqItem, PrankLevel, RuleSectionData } from "@/components/types";
 
 interface Content {
-  site: { ip: string };
+  site: { title: string };
   hero: { chips: string[] };
   philosophy: { intro: string; pillars: Array<{ title: string; text: string }> };
   steps: Array<{ title: string; text: string }>;
@@ -73,11 +70,11 @@ const SPARKS = [
 ];
 
 const KEY_RULES = [
-  { icon: MapPin, title: "500 bloques del spawn", sub: "Distancia mínima para reclamar tu base", val: "500" },
-  { icon: Users, title: "200 bloques entre bases", sub: "Espacio y respeto entre vecinos", val: "200" },
-  { icon: Globe, title: "8.000 bloques", sub: "Límite del Overworld (Nether libre)", val: "8k" },
-  { icon: Lock, title: "End sellado", sub: "Expedición especial tras el 7 de enero", val: "Sellado" },
-  { icon: Leaf, title: "Sin mínimo de horas", sub: "Juega a tu ritmo, AFK libre", val: "Libre" },
+  { icon: MapPin, title: "500 bloques del spawn", sub: "Reclama tu base a más de 500 bloques del spawn para que nadie construya encima de ti desde el primer día.", val: "500" },
+  { icon: Users, title: "200 bloques entre bases", sub: "Mantén al menos 200 bloques entre bases: espacio para crecer sin pisarle el patio al vecino.", val: "200" },
+  { icon: Globe, title: "8.000 bloques", sub: "El Overworld llega hasta 8.000 bloques del centro (0,0) en un mundo pre-generado. El Nether es libre, pero al volver respeta el límite.", val: "8k" },
+  { icon: Lock, title: "End sellado", sub: "El portal del End no se abre por tu cuenta: se abrirá con la expedición especial tras el 7 de enero. El Nether, en cambio, sí está abierto desde el día 1.", val: "Sellado" },
+  { icon: Leaf, title: "Sin mínimo de horas", sub: "Sin obligación de horas semanales ni de AFK vigilado: entras cuando quieras y juegas a tu ritmo; solo se pide avisar si vas a estar mucho tiempo fuera.", val: "Libre" },
 ];
 
 export default function Page() {
@@ -115,14 +112,13 @@ export default function Page() {
                 Survival vanilla · Pranks con lore · Eventos y comunidad <span aria-hidden="true">|</span> Java 26.4
               </p>
               <p className="hero-status">
-                <span className="status-dot" aria-hidden="true" /> Servidor en línea · 20 plazas · Java 26.4 · Acceso libre
+                <span className="status-dot" aria-hidden="true" /> Invitación abierta · 20 plazas · Java 26.4
               </p>
-              <CopyIpHero />
-              <div className="hero-cta" style={{ marginTop: "1.1rem", marginBottom: "1.3rem" }}>
-                <a className="btn btn-secondary" href="#invitacion">
+              <div className="hero-cta" style={{ marginTop: "0.4rem", marginBottom: "1.3rem" }}>
+                <a className="btn btn-primary btn-lg" href="#invitacion">
                   Quiero mi invitación <ArrowRight className="icon icon-sm" aria-hidden="true" />
                 </a>
-                <a className="btn btn-outline" href="#pranks">
+                <a className="btn btn-outline btn-lg" href="#pranks">
                   Ver niveles de prank
                 </a>
               </div>
@@ -161,9 +157,9 @@ export default function Page() {
                 </div>
                 <div className="mode-body">
                   <h3>Supervivencia vanilla</h3>
-                  <p>Economía desde el día 30, bases protegidas, eventos y comunidad en un mundo pre-generado de 8k.</p>
+                  <p>Un SMP vanilla inspirado en EliteCraft 4, remaster de su primera edición: Fabric 26.4 sin mods obligatorios, mundo pre-generado de 8k, bases protegidas (500 del spawn, 200 entre vecinos) y economía que se abre el día 30.</p>
                   <a className="btn btn-primary btn-block" href="#invitacion">
-                    Jugar ahora
+                    Solicitar invitación
                   </a>
                 </div>
               </article>
@@ -175,9 +171,9 @@ export default function Page() {
                 </div>
                 <div className="mode-body">
                   <h3>Pranks con lore</h3>
-                  <p>Escala de Perfil 1–5: tú eliges cuánto vacile aguantas, siempre con diversión para todos.</p>
+                  <p>Tú eliges tu Escala de Perfil 1–5 y cuánto vacile aguantas. Los niveles altos necesitan aprobación del admin, las bromas buscan lore y diversión para todos, y el día 1 no hay pranks. El detalle completo está en su sección.</p>
                   <a className="btn btn-secondary btn-block" href="#pranks">
-                    Ver niveles
+                    Ver la Escala 1–5
                   </a>
                 </div>
               </article>
@@ -187,24 +183,21 @@ export default function Page() {
                 </div>
                 <div className="mode-body">
                   <h3>Exploración y Nether</h3>
-                  <p>Mundo de 8.000 bloques listo para explorar, Nether abierto desde el día 1 y estructuras protegidas.</p>
+                  <p>El Overworld llega hasta 8.000 bloques y viene pre-generado; el Nether está libre desde el día 1 (al volver, respeta el límite). La fortaleza y la trial chamber más cercanas, el templo y los strongholds están protegidos, y el End permanece sellado.</p>
                   <a className="btn btn-outline btn-block" href="#reglas">
-                    Ver reglas
+                    Ver reglas del mundo
                   </a>
                 </div>
               </article>
               <article className="card mode-card-v" data-reveal>
-                <div className="mode-art">
-                  <video className="mode-video" autoPlay muted loop playsInline preload="metadata" poster="/images/mobs-poster.png">
-                    <source src="/videos/mobs.mp4" type="video/mp4" />
-                  </video>
+                <div className="mode-art" style={{ backgroundImage: "url(/images/modes/comunidad.webp)", backgroundPosition: "center" }}>
                   <span className="badge mode-ribbon" style={{ background: "#a855f7", color: "#ffffff" }}>
                     Sin mínimo
                   </span>
                 </div>
                 <div className="mode-body">
                   <h3>Comunidad chill</h3>
-                  <p>Sin mínimo de horas ni obligación de crear contenido. Día de Élite los sábados 6 PM VET.</p>
+                  <p>Sin mínimo de horas ni exigencia de crear contenido: entras cuando quieres y juegas a tu ritmo. Los sábados a las 6 PM VET es el Día de Élite, el momento de coincidir, y el buen ambiente lo hacemos entre todos.</p>
                   <a className="btn btn-secondary btn-block" href="#invitacion">
                     Solicitar invitación
                   </a>
@@ -212,12 +205,13 @@ export default function Page() {
               </article>
             </div>
 
-            <div className="triple-grid">
+            <div className="duo-grid">
               <article className="card" data-reveal>
                 <div className="card-header">
                   <h3 className="card-title">
                     <CalendarDays className="icon" aria-hidden="true" /> Calendario del servidor
                   </h3>
+                  <p className="card-desc">Qué pasa el día 1, el día 5 y el día 30, los sábados de Día de Élite y cuándo se abre el End.</p>
                 </div>
                 <div className="card-content mini-list">
                   {calendar.map((item, i) => {
@@ -240,34 +234,9 @@ export default function Page() {
               <article className="card" data-reveal>
                 <div className="card-header">
                   <h3 className="card-title">
-                    <Flame className="icon" aria-hidden="true" /> Niveles de prank
-                  </h3>
-                  <p className="card-desc">Escala de Perfil: elige tu nivel de consentimiento.</p>
-                </div>
-                <div className="card-content mini-list">
-                  {pranks.levels.map((level) => (
-                    <div key={level.id} className="mini-row" data-level={level.id}>
-                      <span className="lvl-dot" aria-hidden="true" style={{ marginTop: 5 }} />
-                      <span className="mini-txt">
-                        <strong>
-                          {level.id}. {level.name}
-                        </strong>
-                        <small>{level.tag}</small>
-                      </span>
-                      <span className="mini-val">
-                        <FlameRow level={level.id} />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </article>
-
-              <article className="card" data-reveal>
-                <div className="card-header">
-                  <h3 className="card-title">
                     <ScrollText className="icon" aria-hidden="true" /> Reglas clave
                   </h3>
-                  <p className="card-desc">Lo esencial, en una fila.</p>
+                  <p className="card-desc">Lo esencial para jugar tranquilo, explicado en frases completas.</p>
                 </div>
                 <div className="card-content mini-list">
                   {KEY_RULES.map((rule) => {
@@ -328,27 +297,47 @@ export default function Page() {
               <h2>
                 Cómo funciona <span className="grad-text">la invitación</span>
               </h2>
-              <p>Tres pasos sencillos. Sin formularios eternos ni postulaciones masivas: aquí cada solicitud se lee con calma.</p>
+              <p>Tres pasos sencillos: rellenas la entrevista, el admin la lee con calma y, si eres aceptado, te avisa al teléfono que facilites en el formulario.</p>
             </div>
-            <ol className="steps-grid">
-              {steps.map((step, i) => (
-                <li key={step.title} className="card step" data-reveal>
-                  <div className="card-header">
-                    <span className="badge badge-secondary step-badge">Paso 0{i + 1}</span>
-                    <h3 className="card-title">{step.title}</h3>
-                  </div>
-                  <div className="card-content">
-                    <p>{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="alert callout" role="note" data-reveal>
-              <Info className="icon" aria-hidden="true" />
-              <div>
-                <h3 className="alert-title">No es una postulación masiva</h3>
-                <p className="alert-desc">El admin revisa cada solicitud con calma y te contacta por Discord si encajas en la comunidad.</p>
-              </div>
+            <div className="como-grid">
+              <ol className="steps-list">
+                {steps.map((step, i) => (
+                  <li key={step.title} className="card step" data-reveal>
+                    <div className="card-header">
+                      <span className="badge badge-secondary">Paso 0{i + 1}</span>
+                      <h3 className="card-title">{step.title}</h3>
+                    </div>
+                    <div className="card-content">
+                      <p>{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <aside className="card como-side" data-reveal>
+                <div className="card-header">
+                  <h3 className="card-title">
+                    <Phone className="icon" aria-hidden="true" /> Al ser aceptado
+                  </h3>
+                  <p className="card-desc">Qué sigue después de que el admin lo revise.</p>
+                </div>
+                <div className="card-content">
+                  <ul className="check-list">
+                    <li>
+                      <Check className="icon icon-sm" aria-hidden="true" />
+                      <span>El admin revisa tu entrevista y te avisa al <strong>teléfono que facilitaste</strong> en el formulario (0412, 0422, 0414, 0424, 0416 o 0426 + 7 dígitos).</span>
+                    </li>
+                    <li>
+                      <Check className="icon icon-sm" aria-hidden="true" />
+                      <span>Recibes el rango <strong>Miembro</strong> y confirmas tu nivel de prank de la Escala 1–5 que elegiste.</span>
+                    </li>
+                    <li>
+                      <Check className="icon icon-sm" aria-hidden="true" />
+                      <span>Entras a un mundo pre-generado de 8.000 bloques, con el Nether abierto desde el día 1 y las bases protegidas (500/200).</span>
+                    </li>
+                  </ul>
+                  <p className="como-note">La comunidad de Discord llegará más adelante con ayuda para activarla; por ahora no te escribiremos por ahí, el contacto es tu teléfono.</p>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
@@ -398,7 +387,7 @@ export default function Page() {
               <h2>
                 Reglas del mundo, <span className="grad-text">claras y justas</span>
               </h2>
-              <p>Este es el resumen que necesitas para jugar tranquilo. El reglamento completo y siempre actualizado vive en el monitor del servidor.</p>
+              <p>Este es el resumen que necesitas para jugar tranquilo. Todo lo esencial está aquí, en esta misma página: calendario, territorio, juego limpio y sanciones, con el nivel de detalle de la sección de reglas de abajo.</p>
             </div>
 
             <div className="card table-card" data-reveal>
@@ -489,13 +478,6 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="rules-more" data-reveal>
-              <a className="btn btn-outline" href="https://monitor.delfostrading.com/#reglas" target="_blank" rel="noopener noreferrer">
-                <Monitor className="icon icon-sm" aria-hidden="true" />
-                Ver el reglamento completo en el monitor
-                <ExternalLink className="icon icon-sm" aria-hidden="true" />
-              </a>
-            </div>
           </div>
         </section>
 
@@ -506,7 +488,7 @@ export default function Page() {
               <h2>
                 Formulario de ingreso · <span className="grad-text">Invitación y registro</span>
               </h2>
-              <p>Completa tus datos para postularte a la invitación y jugar en el servidor.</p>
+              <p>Completa tus datos para pedir tu invitación y jugar en el servidor.</p>
               <div style={{ marginTop: 14 }}>
                 <span className="badge badge-outline">
                   <span className="status-dot" aria-hidden="true" /> Invitación abierta · Revisión personal por el admin
@@ -543,7 +525,7 @@ export default function Page() {
                       </li>
                       <li>
                         <Check className="icon icon-sm" aria-hidden="true" />
-                        <span>Estar en Discord para que el admin te contacte</span>
+                        <span>Facilitar un teléfono venezolano válido para que el admin pueda avisarte</span>
                       </li>
                       <li>
                         <Check className="icon icon-sm" aria-hidden="true" />
@@ -561,7 +543,7 @@ export default function Page() {
                   <Gift className="icon" aria-hidden="true" />
                   <div>
                     <h3 className="alert-title">Al ser aceptado</h3>
-                    <p className="alert-desc">Recibes el rango Miembro, eliges tu nivel de prank y entras desde el día 1 con el Nether abierto.</p>
+                    <p className="alert-desc">El admin te avisa al teléfono que facilitaste. Recibes el rango Miembro, confirmas tu nivel de prank y entras desde el día 1 con el Nether abierto.</p>
                   </div>
                 </div>
 
@@ -577,18 +559,16 @@ export default function Page() {
                   <div className="card-content">
                     <dl className="kv">
                       <div>
-                        <dt>IP</dt>
-                        <dd>
-                          <code>62.171.130.185:25565</code>
-                        </dd>
-                      </div>
-                      <div>
                         <dt>Versión</dt>
-                        <dd>Java 26.4 · acceso libre</dd>
+                        <dd>Java 26.4 · premium y no premium</dd>
                       </div>
                       <div>
                         <dt>Mods</dt>
                         <dd>Opcionales (Sodium, Iris...)</dd>
+                      </div>
+                      <div>
+                        <dt>Mundo</dt>
+                        <dd>Pre-generado · 8.000 bloques</dd>
                       </div>
                     </dl>
                   </div>
@@ -598,7 +578,7 @@ export default function Page() {
                   <div className="card-content" style={{ display: "flex", gap: "0.7rem", alignItems: "flex-start" }}>
                     <MessageCircle className="icon" aria-hidden="true" style={{ color: "var(--muted-foreground)", marginTop: 2 }} />
                     <p style={{ margin: 0, color: "var(--muted-foreground)", fontSize: "0.9rem", lineHeight: 1.55 }}>
-                      Sin mínimo de horas · Revisión personal · Respuesta por Discord si eres aceptado.
+                      Sin mínimo de horas · Revisión personal · Si eres aceptado, te avisamos por tu teléfono.
                     </p>
                   </div>
                 </div>
@@ -655,16 +635,9 @@ export default function Page() {
           </nav>
           <div className="foot-info">
             <h4>Servidor</h4>
-            <p className="foot-ip">
-              <span>IP</span> <code>62.171.130.185:25565</code>
-            </p>
-            <p>Java 26.4 · acceso libre (premium y no premium)</p>
-            <p>
-              <a href="https://monitor.delfostrading.com" target="_blank" rel="noopener noreferrer">
-                Monitor del servidor <ExternalLink className="icon icon-xs" aria-hidden="true" />
-              </a>
-            </p>
-            <p className="foot-small">El contacto tras la solicitud se hace por Discord.</p>
+            <p>Java 26.4 · premium y no premium</p>
+            <p>Mundo pre-generado de 8.000 bloques · Nether libre desde el día 1</p>
+            <p className="foot-small">Si eres aceptado, el admin te avisa por el teléfono que facilitaste en el formulario.</p>
           </div>
         </div>
         <div className="container-x footer-bottom">

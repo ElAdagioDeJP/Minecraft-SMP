@@ -99,6 +99,7 @@ export async function POST(req: Request): Promise<Response> {
       id = insertApplication({
         name: data.name,
         mc_nick: data.mc_nick,
+        phone: data.phone,
         discord: data.discord,
         age: data.age,
         country: data.country,

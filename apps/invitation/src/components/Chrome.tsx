@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Menu, Pickaxe, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 export function showToast(msg: string) {
   const el = document.getElementById("toast");
@@ -61,7 +61,6 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="header-actions">
-          <CopyIpButton variant="chip" />
           <a className="btn btn-primary btn-sm header-cta" href="#invitacion">
             Solicitar invitación
           </a>
@@ -100,113 +99,6 @@ export function SiteHeader() {
         </div>
       )}
     </header>
-  );
-}
-
-export function CopyIpButton({ variant }: { variant?: "chip" }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  const onCopy = async () => {
-    const text = "62.171.130.185:25565";
-    let ok = false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      }
-    } catch {
-      ok = false;
-    }
-    if (!ok) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.top = "-1000px";
-        document.body.appendChild(ta);
-        ta.select();
-        ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch {
-        ok = false;
-      }
-    }
-    if (ok) {
-      setCopied(true);
-      showToast(`IP copiada: ${text}`);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 1900);
-    } else {
-      showToast(`No se pudo copiar. La IP es ${text}`);
-    }
-  };
-
-  if (variant === "chip") {
-    return (
-      <button type="button" className="btn btn-outline btn-sm hide-md" data-copy="62.171.130.185:25565" onClick={onCopy} aria-label="Copiar IP del servidor">
-        <code>62.171.130.185:25565</code>
-        {copied ? <Check className="icon icon-xs" aria-hidden="true" /> : <Copy className="icon icon-xs" aria-hidden="true" />}
-      </button>
-    );
-  }
-
-  return (
-    <button type="button" className="btn btn-outline btn-xs" data-copy="62.171.130.185:25565" onClick={onCopy} aria-label="Copiar IP del servidor">
-      {copied ? <Check className="icon icon-xs" aria-hidden="true" /> : <Copy className="icon icon-xs" aria-hidden="true" />}
-      <span className="copy-label">{copied ? "¡Copiada!" : "Copiar"}</span>
-    </button>
-  );
-}
-
-export function CopyIpHero() {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  const onCopy = async () => {
-    const text = "62.171.130.185:25565";
-    let ok = false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      }
-    } catch {
-      ok = false;
-    }
-    if (!ok) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.top = "-1000px";
-        document.body.appendChild(ta);
-        ta.select();
-        ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch {
-        ok = false;
-      }
-    }
-    if (ok) {
-      setCopied(true);
-      showToast(`IP copiada: ${text}`);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 1900);
-    } else {
-      showToast(`No se pudo copiar. La IP es ${text}`);
-    }
-  };
-
-  return (
-    <button type="button" className="btn btn-primary btn-lg hero-copy-btn" data-copy="62.171.130.185:25565" onClick={onCopy} aria-label="Copiar IP del servidor">
-      <span className="hero-copy-main">
-        <Pickaxe className="icon" aria-hidden="true" /> JUGAR: 62.171.130.185:25565
-      </span>
-      <span className="btn-sub">{copied ? "¡IP copiada! Pégala en Minecraft" : "Clic para copiar la IP · Java 26.4"}</span>
-    </button>
   );
 }
 

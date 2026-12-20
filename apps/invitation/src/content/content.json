@@ -6,10 +6,8 @@
     "title": "Venecoland Remaster — Invitación",
     "name": "Venecoland Remaster",
     "tagline": "SMP vanilla 26.4 · chill con amigos · inspirado en EliteCraft 4",
-    "description": "Servidor SMP vanilla 26.4 chill con amigos, inspirado en EliteCraft 4. Sin mínimo de horas. Elige tu nivel de prank (Escala de Perfil 1-5) y envía tu solicitud: el admin revisa cada entrevista y te contacta por Discord.",
+    "description": "Servidor SMP vanilla 26.4 chill con amigos, inspirado en EliteCraft 4. Sin mínimo de horas. Elige tu nivel de prank (Escala de Perfil 1-5) y envía tu solicitud: el admin revisa cada entrevista a mano y, si eres aceptado, te avisa por el teléfono que facilites.",
     "url": "https://invitacion.delfostrading.com",
-    "monitor_url": "https://monitor.delfostrading.com",
-    "ip": "62.171.130.185:25565",
     "mc_version": "26.4",
     "seed": "5634506169931827248",
     "timezone": "America/Caracas",
@@ -24,13 +22,13 @@
       "Java 26.4",
       "Mundo pre-generado 8k",
       "Auditoría Ledger",
-      "Discord",
+      "Inspirado en EliteCraft 4",
       "Sin mínimo de horas"
     ]
   },
   "philosophy": {
     "title": "Chill con amigos, no una obligación",
-    "intro": "Venecoland Remaster es un SMP vanilla (Fabric 26.4, sin mods obligatorios ni chat de voz obligatorio) con una comunidad basada en el respeto, el humor y los eventos. Aquí las reglas son claras: 5 niveles de prank economía en el día 30, auditoría transparente y consecuencias justas. La idea es disfrutar, no cumplir horarios.",
+    "intro": "Venecoland Remaster es un SMP vanilla inspirado en EliteCraft 4: el remaster de su primera edición, aquel servidor que nos enseñó que se puede jugar serio sin dejar de reír. Corre en Fabric 26.4, sin mods obligatorios ni chat de voz obligatorio, sobre un mundo pre-generado de 8.000 bloques con auditoría transparente (Ledger). Aquí las reglas son claras —territorio, robos, PvP, guerras, End y amonestaciones—, la economía se abre el día 30 y cada quien elige su nivel de prank. La idea es disfrutar, no cumplir horarios.",
     "pillars": [
       {
         "icon": "🌴",
@@ -58,17 +56,17 @@
     {
       "n": "1",
       "title": "Llena tu solicitud-entrevista",
-      "text": "Cuéntanos quién eres, cómo juegas, qué te gusta hacer y qué nivel de prank eliges. Tómate tu tiempo: son unas pocas preguntas."
+      "text": "Cuéntanos quién eres, cómo juegas, qué te gusta hacer, qué construirás y qué nivel de prank eliges. Déjanos también un teléfono venezolano válido (0412, 0422, 0414, 0424, 0416 o 0426 + 7 dígitos): es obligatorio porque es el medio por el que te avisaremos. Tu Discord, si lo dejas, es opcional y hoy no lo usamos para contactarte. Tómate tu tiempo: son unas pocas preguntas."
     },
     {
       "n": "2",
       "title": "El admin la revisa con calma",
-      "text": "Cada solicitud se lee a mano. No es una postulación masiva ni hay prisa: el admin valora tu entrevista y tu buena onda."
+      "text": "Cada solicitud se lee a mano, una por una y sin prisa. El admin valora tu entrevista, tu nivel de prank y tu buena onda antes de decidir; nada entra solo a una lista automática."
     },
     {
       "n": "3",
-      "title": "Si eres aceptado, te escribe por Discord",
-      "text": "El admin te contacta por Discord para darte la bienvenida y añadirte. Si aún no es el momento, también te lo hará saber."
+      "title": "Si eres aceptado, te avisamos por tu teléfono",
+      "text": "El admin te escribirá al teléfono que facilitaste en el formulario para darte la bienvenida y los datos de acceso. Si aún no es el momento, también te lo hará saber por ese mismo teléfono. Más adelante activaremos la comunidad de Discord; por ahora el contacto es tu teléfono."
     }
   ],
   "pranks": {
@@ -198,27 +196,27 @@
     {
       "icon": "🚪",
       "title": "Día 1 · Inauguración",
-      "text": "Comienza la aventura: Nether abierto desde el día 1, End sellado y sin pranks durante el día 1."
+      "text": "Comienza la aventura con el mundo ya listo: el Nether está abierto desde el primer día para explorar y conseguir recursos, el End permanece sellado y en la inauguración no se permiten pranks, para que todos arranquen en igualdad."
     },
     {
       "icon": "🎁",
       "title": "Día 5 · Regalos e intercambio",
-      "text": "Se permite regalar e intercambiar objetos entre jugadores, siempre con acuerdo mutuo."
+      "text": "Desde el día 5 ya puedes regalar e intercambiar objetos con otros jugadores, siempre con acuerdo mutuo: el comercio entre personas empieza a funcionar mucho antes de que exista el mercado del servidor."
     },
     {
       "icon": "🪙",
       "title": "Día 30 · Economía y mercado",
-      "text": "Se abre la economía / mercado del servidor. Sin sistema de medallas ni encargos."
+      "text": "El día 30 se abre la economía del servidor: un mercado para comerciar con toda la comunidad. No hay sistema de medallas ni encargos; comerciar, construir y participar es el juego."
     },
     {
       "icon": "⭐",
       "title": "Sábados · Día de Élite",
-      "text": "6:00 PM VET (opcional): punto de encuentro para coincidir, jugar y grabar en comunidad."
+      "text": "Cada sábado a las 6:00 PM VET, el Día de Élite es un punto de encuentro opcional para coincidir, jugar en grupo y, si te apetece, grabar en comunidad. Sin obligación: la mayoría de la semana se juega a ritmo libre."
     },
     {
       "icon": "🌀",
       "title": "Después del 7 de enero · Expedición al End",
-      "text": "El End está sellado. Se abrirá con una expedición especial organizada por la Administración; los requisitos se revelan en su momento."
+      "text": "El End está sellado hasta entonces y no se puede abrir por cuenta propia. Después del 7 de enero se abrirá con una expedición especial organizada por la Administración; los requisitos se revelan en su momento. El Nether, en cambio, está abierto desde el día 1."
     }
   ],
   "rules": [
@@ -231,7 +229,7 @@
         "Humor sí, bullying no. Las bromas deben ser divertidas para todos, nunca humillantes de verdad.",
         "Prohibido el uso de hacks, cheats, X-ray, macros, exploits o dupes. Mods de rendimiento y shaders (Sodium, Lithium, Iris) permitidos.",
         "No compartas datos personales tuyos ni de otros jugadores.",
-        "La voz por Discord es opcional; no hace falta hablar si no quieres.",
+        "El chat de voz no es obligatorio; no hace falta hablar si no quieres.",
         "Las decisiones del Staff se respetan; si hay inconformidad, se apela con calma y evidencia."
       ]
     },
@@ -373,11 +371,11 @@
     },
     {
       "q": "¿Cómo funciona la invitación?",
-      "a": "Llenas el formulario-entrevista de esta página y el admin revisa tu solicitud con calma. Si eres aceptado, te contacta por Discord. No es una postulación masiva: cada solicitud se lee a mano."
+      "a": "Llenas el formulario-entrevista de esta página, incluido tu teléfono venezolano (obligatorio, es como te avisaremos), y el admin revisa tu solicitud con calma, una por una. Si eres aceptado, te escribe a ese teléfono para darte la bienvenida y el acceso. El Discord que puedas dejar es opcional y por ahora no lo usamos para contactarte: la comunidad de Discord llegará más adelante."
     },
     {
       "q": "¿Puedo elegir cualquier nivel de prank?",
-      "a": "Sí, del 1 al 5. El Pacifista (1) es cero drama; El Bromista (2) aguanta el vacile; El Saboteador (3) ya molesta de verdad; El Anarquista (4) es caos pesado y El Extremista (5) es guerra total. Los niveles 4 y 5 requieren aprobación del admin antes de ejecutarse."
+      "a": "Sí, del 1 al 5: al enviar tu solicitud eliges tu nivel de consentimiento y lo respetamos. Los niveles altos necesitan aprobación del admin antes de ejecutarse. El detalle completo de cada nivel está en la sección Escala de Perfil de esta misma página."
     },
     {
       "q": "¿Qué implica elegir El Extremista (nivel 5)?",
@@ -385,7 +383,7 @@
     },
     {
       "q": "¿Necesito mods para jugar?",
-      "a": "No. Es un SMP vanilla Fabric 26.4 con optimizaciones en el servidor; puedes entrar con Java vanilla. Los mods de rendimiento o cosméticos (Sodium, Iris, Lithium...) están permitidos. El acceso es libre: entran cuentas premium y no premium, y no hay límite de tiempo AFK (sin kick por inactividad)."
+      "a": "No. Es un SMP vanilla Fabric 26.4 con optimizaciones en el servidor; puedes entrar con Java vanilla. Los mods de rendimiento o cosméticos (Sodium, Iris, Lithium...) están permitidos. Entran cuentas premium y no premium, y no hay límite de tiempo AFK (sin kick por inactividad)."
     },
     {
       "q": "¿Cuándo se abre el End?",
@@ -393,7 +391,7 @@
     },
     {
       "q": "¿Qué pasa cuando me aceptan?",
-      "a": "El admin te contacta por Discord para darte la bienvenida y añadirte. La IP del servidor es 62.171.130.185:25565 (Java 26.4, acceso libre premium y no premium)."
+      "a": "El admin te avisa al teléfono que facilitaste en el formulario. Recibes el rango Miembro, confirmas tu nivel de prank y entras a un mundo pre-generado de 8.000 bloques con el Nether abierto desde el día 1. Los datos de acceso se comparten contigo en ese contacto privado; no se publican en la web."
     },
     {
       "q": "¿Qué pasa si rompo las reglas?",

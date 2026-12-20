@@ -20,14 +20,23 @@ const NICK_RE = /^[A-Za-z0-9_]{3,16}$/;
 const ORDER = [
   "name", "mc_nick", "discord", "age", "country", "prank_level",
   "about", "play", "build", "ideas", "prank_why", "how_found", "anything",
-  "accept_rules", "accept_contact",
+  "phone", "accept_rules", "accept_contact",
 ];
 const INPUT_ID: Record<string, string> = {
   name: "f-name", mc_nick: "f-nick", discord: "f-discord", age: "f-age", country: "f-country",
   about: "f-about", play: "f-play", build: "f-build", ideas: "f-ideas",
   prank_why: "f-prank_why", how_found: "f-how_found", anything: "f-anything",
+  phone: "f-phone-number",
   accept_rules: "f-rules", accept_contact: "f-contact",
 };
+const PHONE_PREFIXES = [
+  { value: "0412", label: "0412 · Digitel" },
+  { value: "0422", label: "0422 · Digitel" },
+  { value: "0414", label: "0414 · Movistar" },
+  { value: "0424", label: "0424 · Movistar" },
+  { value: "0416", label: "0416 · Movilnet" },
+  { value: "0426", label: "0426 · Movilnet" },
+] as const;
 
 const TEXT_FIELDS = [
   { key: "mc_nick", id: "f-nick", label: "1. Nickname exacto de Minecraft", required: true, maxLength: 16, autoComplete: "off", placeholder: "Ej. TuNick_123" },
@@ -68,7 +77,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
   const STEP_KEYS: Record<number, string[]> = {
     1: ["name", "mc_nick", "discord", "age", "country"],
     2: ["prank_level"],
-    3: [...ANSWER_KEYS, "hours_week", "accept_rules", "accept_contact"],
+    3: [...ANSWER_KEYS, "hours_week", "phone", "accept_rules", "accept_contact"],
   };
 
   const getValue = (id: string) =>
@@ -86,8 +95,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
       else if (name.length > 80) errs.name = "Máximo 80 caracteres.";
       if (!nick) errs.mc_nick = "Escribe tu usuario de Minecraft.";
       else if (!NICK_RE.test(nick)) errs.mc_nick = "Debe tener 3–16 caracteres: letras, números o guion bajo (_), sin espacios.";
-      if (discord.length < 2) errs.discord = "Escribe tu usuario de Discord para que el admin pueda contactarte.";
-      else if (discord.length > 64) errs.discord = "Máximo 64 caracteres.";
+      if (discord.length > 64) errs.discord = "Máximo 64 caracteres.";
       if (age && (!/^\d{1,3}$/.test(age) || Number(age) < 5 || Number(age) > 99)) errs.age = "Edad inválida (o déjala vacía).";
       if (country.length > 60) errs.country = "Máximo 60 caracteres.";
     } else if (step === 2) {
@@ -168,8 +176,14 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
     else if (name.length > 80) errs.name = "Máximo 80 caracteres.";
     if (!nick) errs.mc_nick = "Escribe tu usuario de Minecraft.";
     else if (!NICK_RE.test(nick)) errs.mc_nick = "Debe tener 3–16 caracteres: letras, números o guion bajo (_), sin espacios.";
-    if (discord.length < 2) errs.discord = "Escribe tu usuario de Discord para que el admin pueda contactarte.";
-    else if (discord.length > 64) errs.discord = "Máximo 64 caracteres.";
+    if (discord.length > 64) errs.discord = "Máximo 64 caracteres.";
+
+    const phonePrefix = get("f-phone-prefix");
+    const phoneDigits = get("f-phone-number").replace(/[\s-]/g, "");
+    const phone = `${phonePrefix}-${phoneDigits}`;
+    if (!PHONE_PREFIXES.some((p) => p.value === phonePrefix) || !/^\d{7}$/.test(phoneDigits)) {
+      errs.phone = "Escribe un teléfono venezolano válido: prefijo 0412, 0422, 0414, 0424, 0416 o 0426 y 7 dígitos.";
+    }
     if (age && (!/^\d{1,3}$/.test(age) || Number(age) < 5 || Number(age) > 99)) errs.age = "Edad inválida (o déjala vacía).";
     if (country.length > 60) errs.country = "Máximo 60 caracteres.";
 
@@ -192,7 +206,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
     const acceptRules = (document.getElementById("f-rules") as HTMLInputElement | null)?.checked ?? false;
     const acceptContact = (document.getElementById("f-contact") as HTMLInputElement | null)?.checked ?? false;
     if (!acceptRules) errs.accept_rules = "Debes aceptar las reglas para enviar tu solicitud.";
-    if (!acceptContact) errs.accept_contact = "Debes aceptar que el admin te contacte por Discord.";
+    if (!acceptContact) errs.accept_contact = "Debes aceptar que el admin revise tu solicitud y te contacte por el teléfono que facilites.";
 
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -216,6 +230,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
         body: JSON.stringify({
           name,
           mc_nick: nick,
+          phone,
           discord,
           age,
           country,
@@ -323,7 +338,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
           <div className="frow frow-discord">
             <div className={`field${errors.discord ? " has-error" : ""}`} data-field="discord">
               <label className="label" htmlFor="f-discord">
-                3. Usuario de Discord <span className="req" aria-hidden="true">*</span>
+                3. Usuario de Discord <span className="opt">(opcional)</span>
               </label>
               <input
                 className="input"
@@ -334,11 +349,11 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                required
                 placeholder="tu_usuario o usuario#0000"
                 onInput={() => clearError("discord")}
                 {...errProps("discord")}
               />
+              <p className="hint">Si lo dejas, lo usaremos más adelante cuando activemos la comunidad de Discord.</p>
               <p className="ferr" id="err-discord" role="alert" hidden={!errors.discord}>
                 {errors.discord ?? ""}
               </p>
@@ -498,7 +513,51 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
 
         <fieldset className="fset">
           <legend className="fset-legend">
-            <span className="step-badge">5</span> Para enviar
+            <span className="step-badge">5</span> Contacto <span className="req" aria-hidden="true">*</span>
+          </legend>
+          <p className="leg-hint">El teléfono es obligatorio: es el medio por el que el admin te avisará si eres aceptado. Elige el prefijo de tu operadora venezolana y escribe los 7 dígitos restantes.</p>
+          <div className={`field${errors.phone ? " has-error" : ""}`} data-field="phone">
+            <label className="label" htmlFor="f-phone-number">
+              Teléfono de Venezuela <span className="req" aria-hidden="true">*</span>
+            </label>
+            <div className="phone-row">
+              <select
+                className="select"
+                id="f-phone-prefix"
+                name="phone_prefix"
+                aria-label="Prefijo telefónico venezolano"
+                defaultValue="0412"
+                onChange={() => clearError("phone")}
+              >
+                {PHONE_PREFIXES.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="input"
+                id="f-phone-number"
+                name="phone_number"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                maxLength={11}
+                placeholder="1234567"
+                onInput={() => clearError("phone")}
+                {...errProps("phone")}
+              />
+            </div>
+            <p className="hint">Ej.: 0412 + 1234567. Puedes escribirlo con espacios o guiones; los quitamos por ti.</p>
+            <p className="ferr" id="err-phone" role="alert" hidden={!errors.phone}>
+              {errors.phone ?? ""}
+            </p>
+          </div>
+        </fieldset>
+
+        <fieldset className="fset">
+          <legend className="fset-legend">
+            <span className="step-badge">6</span> Para enviar
           </legend>
           <div className={`field check-field${errors.accept_rules ? " has-error" : ""}`} data-field="accept_rules">
             <label className="check" htmlFor="f-rules">
@@ -515,7 +574,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
             <label className="check" htmlFor="f-contact">
               <input id="f-contact" name="accept_contact" type="checkbox" required onChange={() => clearError("accept_contact")} />
               <span>
-                Acepto que el admin revise mi solicitud y me contacte por Discord. <span className="req" aria-hidden="true">*</span>
+                Acepto que el admin revise mi solicitud y me contacte por el teléfono que facilité. <span className="req" aria-hidden="true">*</span>
               </span>
             </label>
             <p className="ferr" id="err-accept_contact" role="alert" hidden={!errors.accept_contact}>
@@ -552,7 +611,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
           ) : (
             <button type="submit" className={`btn btn-primary btn-lg btn-submit wizard-submit${loading ? " is-loading" : ""}`} id="submitBtn" disabled={loading}>
               <span className="btn-label">{loading ? "Enviando…" : "Enviar solicitud"}</span>
-              <span className="btn-sub">Recibirás la respuesta por Discord si eres aceptado</span>
+              <span className="btn-sub">Te avisaremos por tu teléfono si eres aceptado</span>
               <Loader2 className="spinner icon" aria-hidden="true" />
             </button>
           )}
@@ -567,7 +626,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
           </span>
         </div>
         <h3>Solicitud enviada</h3>
-        <p className="success-lead">El admin la revisará con calma y te contactará por Discord si eres aceptado.</p>
+        <p className="success-lead">El admin la revisará con calma y, si eres aceptado, te avisará al teléfono que facilitaste en el formulario.</p>
         <div className="success-code">
           <span>Tu código de solicitud</span>
           <strong id="successCode">{code}</strong>
