@@ -5,7 +5,7 @@
   "site": {
     "title": "Venecoland Remaster — Invitación",
     "name": "Venecoland Remaster",
-    "tagline": "SMP vanilla 26.4 · chill con amigos · inspirado en EliteCraft 4",
+    "tagline": "SMP vanilla 26.4 · inspirado en EliteCraft 4",
     "description": "Servidor SMP vanilla 26.4 chill con amigos, inspirado en EliteCraft 4. Sin mínimo de horas. Elige tu nivel de prank (Escala de Perfil 1-5) y envía tu solicitud: el admin revisa cada entrevista a mano y, si eres aceptado, te avisa por el teléfono que facilites.",
     "url": "https://invitacion.delfostrading.com",
     "mc_version": "26.4",
@@ -20,7 +20,7 @@
     "subtitle": "Un SMP vanilla para jugar chill con amigos. Inspirado en EliteCraft 4, con humor sano, pranks con lore y reglas claras.",
     "chips": [
       "Java 26.4",
-      "Mundo pre-generado 8k",
+      "Nether libre desde el día 1",
       "Auditoría Ledger",
       "Inspirado en EliteCraft 4",
       "Sin mínimo de horas"
@@ -28,7 +28,7 @@
   },
   "philosophy": {
     "title": "Chill con amigos, no una obligación",
-    "intro": "Venecoland Remaster es un SMP vanilla inspirado en EliteCraft 4: el remaster de su primera edición, aquel servidor que nos enseñó que se puede jugar serio sin dejar de reír. Corre en Fabric 26.4, sin mods obligatorios ni chat de voz obligatorio, sobre un mundo pre-generado de 8.000 bloques con auditoría transparente (Ledger). Aquí las reglas son claras —territorio, robos, PvP, guerras, End y amonestaciones—, la economía se abre el día 30 y cada quien elige su nivel de prank. La idea es disfrutar, no cumplir horarios.",
+    "intro": "Venecoland Remaster es un SMP vanilla inspirado en EliteCraft 4: el remaster de su primera edición, aquel servidor que nos enseñó que se puede jugar serio sin dejar de reír. Corre en Fabric 26.4, sin mods obligatorios ni chat de voz obligatorio, con auditoría transparente (Ledger) para revertir daños cuando hace falta. Aquí las reglas son claras —territorio, robos, PvP, guerras, End y amonestaciones—, la economía se abre el día 30 y cada quien elige su nivel de prank. La idea es disfrutar, no cumplir horarios.",
     "pillars": [
       {
         "icon": "🌴",
@@ -215,8 +215,8 @@
     },
     {
       "icon": "🌀",
-      "title": "Después del 7 de enero · Expedición al End",
-      "text": "El End está sellado hasta entonces y no se puede abrir por cuenta propia. Después del 7 de enero se abrirá con una expedición especial organizada por la Administración; los requisitos se revelan en su momento. El Nether, en cambio, está abierto desde el día 1."
+      "title": "El End · Sellado (sorpresa)",
+      "text": "El End está sellado y no se puede abrir por cuenta propia. Su apertura es una sorpresa: cómo y cuándo se conocerá en su momento, sin avisos previos. El Nether, en cambio, está abierto desde el día 1."
     }
   ],
   "rules": [
@@ -278,8 +278,7 @@
       "rules": [
         "El portal del End está BLOQUEADO absolutamente: no se puede colocar ningún ojo de ender mientras esté cerrado.",
         "El Nether está abierto desde el día 1.",
-        "La apertura del End será mediante una expedición especial organizada por la Administración después del 7 de enero de 2027.",
-        "Los requisitos y detalles de la expedición se revelan en su momento por la Administración."
+        "La apertura del End es una sorpresa: no se anunciará cómo ni cuándo hasta su momento."
       ]
     },
     {
@@ -297,7 +296,7 @@
     }
   ],
   "ranks": {
-    "note": "Solo existen dos rangos, ambos cosméticos. En esta invitación eliges tu nivel de prank, no un rango.",
+    "note": "Hay tres rangos: Miembro, Moderador y Admin, con ventajas cosméticas y de gestión. En esta invitación eliges tu nivel de prank, no un rango: los rangos los asigna la Administración.",
     "items": [
       {
         "name": "Miembro",
@@ -311,13 +310,24 @@
         ]
       },
       {
+        "name": "Moderador",
+        "tag": "Staff",
+        "color": "#38bdf8",
+        "req": "Miembro de confianza designado por la Administración",
+        "perks": [
+          "Apoya la moderación y la buena convivencia",
+          "Supervisa pranks y eventos junto al Admin",
+          "Cosméticos de Staff"
+        ]
+      },
+      {
         "name": "Admin",
         "tag": "Administración",
         "color": "#f87171",
         "req": "Designación del dueño",
         "perks": [
           "Gestiona eventos, sanciones y auditoría",
-          "Organiza la expedición del End y la economía",
+          "Cuida el cumplimiento de las reglas y la economía",
           "Cosméticos de Staff"
         ]
       }
@@ -350,9 +360,9 @@
       "reward": "Se abre la economía / mercado del servidor."
     },
     {
-      "name": "Expedición al End",
-      "when": "Después del 7 de enero · organizada por la Administración",
-      "reward": "Apertura del End en una expedición especial. Los requisitos se revelan en su momento."
+      "name": "El End (sorpresa)",
+      "when": "Sorpresa · se revelará en su momento",
+      "reward": "El End está sellado y su apertura es una sorpresa, sin detalles previos."
     },
     {
       "name": "Día de Élite (opcional)",
@@ -387,11 +397,11 @@
     },
     {
       "q": "¿Cuándo se abre el End?",
-      "a": "El End está sellado por ahora. Después del 7 de enero de 2027 se abrirá con una expedición especial organizada por la Administración. Los requisitos se revelan en su momento. El Nether, eso sí, está abierto desde el día 1."
+      "a": "Es una sorpresa. El End está sellado por ahora y no se puede abrir por cuenta propia; cómo y cuándo se abrirá se conocerá en su momento, sin detalles previos. El Nether, eso sí, está abierto desde el día 1."
     },
     {
       "q": "¿Qué pasa cuando me aceptan?",
-      "a": "El admin te avisa al teléfono que facilitaste en el formulario. Recibes el rango Miembro, confirmas tu nivel de prank y entras a un mundo pre-generado de 8.000 bloques con el Nether abierto desde el día 1. Los datos de acceso se comparten contigo en ese contacto privado; no se publican en la web."
+      "a": "El admin te avisa al teléfono que facilitaste en el formulario. Recibes el rango Miembro, confirmas tu nivel de prank y entras al mundo con el Nether abierto desde el día 1. Los datos de acceso se comparten contigo en ese contacto privado; no se publican en la web."
     },
     {
       "q": "¿Qué pasa si rompo las reglas?",

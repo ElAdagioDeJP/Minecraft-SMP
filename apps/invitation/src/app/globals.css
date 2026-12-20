@@ -193,10 +193,10 @@ code, kbd { font-family: var(--font-geist-mono), ui-monospace, Consolas, monospa
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
-.header-inner { display: flex; align-items: center; gap: 1rem; height: 64px; }
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--foreground); min-width: 0; }
+.header-inner { display: flex; align-items: center; gap: 1rem; height: 72px; }
+.brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--foreground); min-width: 0; }
 .brand-logo {
-  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; overflow: hidden;
+  display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; overflow: hidden;
   background: var(--primary); color: var(--primary-foreground); border-radius: var(--radius-md);
 }
 .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -355,13 +355,14 @@ button.step-tab:disabled { opacity: 0.55; cursor: default; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .pillar .card-header { gap: 0.85rem; }
 .pillar .card-content p { color: var(--muted-foreground); font-size: 0.92rem; line-height: 1.6; margin: 0; }
-.como-grid { display: grid; grid-template-columns: 1.55fr 0.95fr; gap: 1rem; align-items: start; }
-.steps-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.como-grid { display: grid; gap: 1rem; }
+.steps-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .step .card-header { flex-direction: row; align-items: center; gap: 0.7rem; }
+.steps-list .badge { white-space: nowrap; flex: none; }
 .step .card-content { padding-top: 0.6rem; }
 .step .card-content p { color: var(--muted-foreground); font-size: 0.94rem; line-height: 1.65; margin: 0; }
-.como-side { position: sticky; top: 88px; }
 .como-side .check-list li span { line-height: 1.6; }
+.como-checks { grid-template-columns: repeat(3, 1fr); gap: 0.7rem 1.75rem; }
 .como-note { margin: 1rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.88rem; line-height: 1.6; }
 .alert {
   display: flex; gap: 0.8rem; align-items: flex-start;
@@ -434,7 +435,7 @@ button.step-tab:disabled { opacity: 0.55; cursor: default; }
 .dot-list strong { color: var(--foreground); font-weight: 600; }
 .ranks { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 1.75rem; align-items: center; margin-top: 1rem; padding: 1.5rem; }
 .ranks-copy p { color: var(--muted-foreground); font-size: 0.93rem; line-height: 1.6; margin: 0.5rem 0 0; }
-.rank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.rank-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
 .rank-item { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: oklch(0.985 0 0 / 2%); }
 .rank-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.5rem; }
 .rank-head strong { font-size: 0.95rem; font-weight: 600; }
@@ -674,8 +675,8 @@ button.step-tab:disabled { opacity: 0.55; cursor: default; }
   .main-nav, .header-cta { display: none; }
   .nav-toggle { display: inline-flex; margin-left: auto; }
   .hero-grid { grid-template-columns: 1fr; }
-  .como-grid { grid-template-columns: 1fr; }
-  .como-side { position: static; }
+  .steps-list { grid-template-columns: 1fr; }
+  .como-checks { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .foot-brand { grid-column: 1 / -1; }
   .tabs-list { display: flex; overflow-x: auto; scrollbar-width: thin; }
@@ -704,6 +705,8 @@ button.step-tab:disabled { opacity: 0.55; cursor: default; }
   .frow { grid-template-columns: 1fr; }
   .frow-discord { grid-template-columns: 1fr 112px; }
   .phone-row { grid-template-columns: 132px 1fr; gap: 0.6rem; }
+  .header-inner { height: 64px; }
+  .brand-logo { width: 2.5rem; height: 2.5rem; }
   .form-card { padding: 1.25rem 1.05rem; }
   .footer-grid { grid-template-columns: 1fr; }
   .foot-brand { grid-column: auto; }

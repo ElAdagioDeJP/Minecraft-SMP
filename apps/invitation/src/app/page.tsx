@@ -72,8 +72,8 @@ const SPARKS = [
 const KEY_RULES = [
   { icon: MapPin, title: "500 bloques del spawn", sub: "Reclama tu base a más de 500 bloques del spawn para que nadie construya encima de ti desde el primer día.", val: "500" },
   { icon: Users, title: "200 bloques entre bases", sub: "Mantén al menos 200 bloques entre bases: espacio para crecer sin pisarle el patio al vecino.", val: "200" },
-  { icon: Globe, title: "8.000 bloques", sub: "El Overworld llega hasta 8.000 bloques del centro (0,0) en un mundo pre-generado. El Nether es libre, pero al volver respeta el límite.", val: "8k" },
-  { icon: Lock, title: "End sellado", sub: "El portal del End no se abre por tu cuenta: se abrirá con la expedición especial tras el 7 de enero. El Nether, en cambio, sí está abierto desde el día 1.", val: "Sellado" },
+  { icon: Globe, title: "8.000 bloques", sub: "El Overworld llega hasta 8.000 bloques del centro (0,0). El Nether es libre, pero al volver respeta el límite.", val: "8k" },
+  { icon: Lock, title: "End sellado", sub: "El portal del End no se abre por tu cuenta y permanece sellado: es una sorpresa. El Nether, en cambio, sí está abierto desde el día 1.", val: "Sellado" },
   { icon: Leaf, title: "Sin mínimo de horas", sub: "Sin obligación de horas semanales ni de AFK vigilado: entras cuando quieras y juegas a tu ritmo; solo se pide avisar si vas a estar mucho tiempo fuera.", val: "Libre" },
 ];
 
@@ -102,11 +102,6 @@ export default function Page() {
           </div>
           <div className="container-x">
             <div className="card hero-center-card">
-              <div className="badge-row" style={{ justifyContent: "center" }}>
-                <span className="badge badge-secondary">
-                  <Star className="icon icon-xs" aria-hidden="true" /> SMP vanilla 26.4 · Chill con amigos
-                </span>
-              </div>
               <h1 style={{ fontSize: "clamp(2rem, 4.6vw, 3.2rem)" }}>¡Bienvenido a Venecoland Remaster!</h1>
               <p className="hero-sub">
                 Survival vanilla · Pranks con lore · Eventos y comunidad <span aria-hidden="true">|</span> Java 26.4
@@ -157,7 +152,7 @@ export default function Page() {
                 </div>
                 <div className="mode-body">
                   <h3>Supervivencia vanilla</h3>
-                  <p>Un SMP vanilla inspirado en EliteCraft 4, remaster de su primera edición: Fabric 26.4 sin mods obligatorios, mundo pre-generado de 8k, bases protegidas (500 del spawn, 200 entre vecinos) y economía que se abre el día 30.</p>
+                  <p>Un SMP vanilla inspirado en EliteCraft 4, remaster de su primera edición: Fabric 26.4 sin mods obligatorios, bases protegidas (500 del spawn, 200 entre vecinos) y economía que se abre el día 30 para comerciar en comunidad.</p>
                   <a className="btn btn-primary btn-block" href="#invitacion">
                     Solicitar invitación
                   </a>
@@ -183,7 +178,7 @@ export default function Page() {
                 </div>
                 <div className="mode-body">
                   <h3>Exploración y Nether</h3>
-                  <p>El Overworld llega hasta 8.000 bloques y viene pre-generado; el Nether está libre desde el día 1 (al volver, respeta el límite). La fortaleza y la trial chamber más cercanas, el templo y los strongholds están protegidos, y el End permanece sellado.</p>
+                  <p>El Overworld llega hasta 8.000 bloques; el Nether está libre desde el día 1 (al volver, respeta el límite). La fortaleza y la trial chamber más cercanas, el templo y los strongholds están protegidos, y el End permanece sellado.</p>
                   <a className="btn btn-outline btn-block" href="#reglas">
                     Ver reglas del mundo
                   </a>
@@ -321,7 +316,7 @@ export default function Page() {
                   <p className="card-desc">Qué sigue después de que el admin lo revise.</p>
                 </div>
                 <div className="card-content">
-                  <ul className="check-list">
+                  <ul className="check-list como-checks">
                     <li>
                       <Check className="icon icon-sm" aria-hidden="true" />
                       <span>El admin revisa tu entrevista y te avisa al <strong>teléfono que facilitaste</strong> en el formulario (0412, 0422, 0414, 0424, 0416 o 0426 + 7 dígitos).</span>
@@ -332,7 +327,7 @@ export default function Page() {
                     </li>
                     <li>
                       <Check className="icon icon-sm" aria-hidden="true" />
-                      <span>Entras a un mundo pre-generado de 8.000 bloques, con el Nether abierto desde el día 1 y las bases protegidas (500/200).</span>
+                      <span>Entras al mundo con el Nether abierto desde el día 1 y las bases protegidas (500/200).</span>
                     </li>
                   </ul>
                   <p className="como-note">La comunidad de Discord llegará más adelante con ayuda para activarla; por ahora no te escribiremos por ahí, el contacto es tu teléfono.</p>
@@ -461,7 +456,7 @@ export default function Page() {
                   <span className="icon-box icon-box-sm" aria-hidden="true">
                     <Users className="icon" />
                   </span>
-                  Rangos: solo Miembro y Admin
+                  Rangos: Miembro, Moderador y Admin
                 </h3>
                 <p>{ranks.note}</p>
               </div>
@@ -566,10 +561,6 @@ export default function Page() {
                         <dt>Mods</dt>
                         <dd>Opcionales (Sodium, Iris...)</dd>
                       </div>
-                      <div>
-                        <dt>Mundo</dt>
-                        <dd>Pre-generado · 8.000 bloques</dd>
-                      </div>
                     </dl>
                   </div>
                 </div>
@@ -636,7 +627,7 @@ export default function Page() {
           <div className="foot-info">
             <h4>Servidor</h4>
             <p>Java 26.4 · premium y no premium</p>
-            <p>Mundo pre-generado de 8.000 bloques · Nether libre desde el día 1</p>
+            <p>Nether libre desde el día 1 · End sellado (sorpresa)</p>
             <p className="foot-small">Si eres aceptado, el admin te avisa por el teléfono que facilitaste en el formulario.</p>
           </div>
         </div>
