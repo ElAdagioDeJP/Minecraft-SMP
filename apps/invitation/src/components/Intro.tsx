@@ -69,31 +69,41 @@ function makeCracks(): CrackPx[] {
     let dir = Math.round((((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
     let x = sx;
     let y = sy;
+    const pushPx = (px: number, py: number, stage: number, seed: number) => {
+      const key = `${Math.round(px * 2)},${Math.round(py * 2)}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      pxs.push({
+        x: px,
+        y: py,
+        stage,
+        fill: CRACK_FILLS[Math.floor(f(seed) * CRACK_FILLS.length) % CRACK_FILLS.length],
+      });
+    };
     for (let s = 0; s < steps; s++) {
-      const key = `${x},${y}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        const stage = Math.min(MAX_STAGE, Math.max(1, stageOffset + 1 + Math.floor(s / 3)));
-        pxs.push({
-          x,
-          y,
-          stage,
-          fill: CRACK_FILLS[Math.floor(f(seedBase + s * 13) * CRACK_FILLS.length) % CRACK_FILLS.length],
-        });
-      }
+      const stage = Math.min(MAX_STAGE, Math.max(1, stageOffset + 1 + Math.floor(s / 3)));
+      pushPx(x, y, stage, seedBase + s * 13);
       const jitter = f(seedBase + s * 7 + 1);
-      if (jitter < 0.3) dir = (dir + 1) % 8;
-      else if (jitter > 0.7) dir = (dir + 7) % 8;
-      x += DIRS8[dir][0] * 4;
-      y += DIRS8[dir][1] * 4;
-      if (x < 4 || x > 196 || y < 4 || y > 196) break;
+      if (jitter < 0.14) dir = (dir + 1) % 8;
+      else if (jitter > 0.86) dir = (dir + 7) % 8;
+      const nx = x + DIRS8[dir][0] * 4;
+      const ny = y + DIRS8[dir][1] * 4;
+      if (nx < 4 || nx > 196 || ny < 4 || ny > 196) break;
+      // Interpola cuadraditos entre paso y paso para que la grieta quede continua, sin huecos.
+      const dist = Math.hypot(nx - x, ny - y);
+      const count = Math.max(1, Math.ceil(dist / 1.5));
+      for (let k = 1; k <= count; k++) {
+        pushPx(x + ((nx - x) * k) / count, y + ((ny - y) * k) / count, stage, seedBase + s * 13 + k * 3);
+      }
+      x = nx;
+      y = ny;
     }
   };
-  for (let b = 0; b < 12; b++) {
-    const ang = (b / 12) * Math.PI * 2 + (f(b * 3 + 1) - 0.5) * 0.5;
-    walk(100, 100, ang, 34, Math.floor(f(b * 5 + 2) * 2), b * 1000);
-    if (f(b * 11 + 4) > 0.35) {
-      walk(100 + Math.round(Math.cos(ang) * 36), 100 + Math.round(Math.sin(ang) * 36), ang + (f(b * 13 + 6) > 0.5 ? 0.9 : -0.9), 13, 3, b * 2000 + 500);
+  for (let b = 0; b < 9; b++) {
+    const ang = (b / 9) * Math.PI * 2 + (f(b * 3 + 1) - 0.5) * 0.5;
+    walk(100, 100, ang, 40, Math.floor(f(b * 5 + 2) * 2), b * 1000);
+    if (f(b * 11 + 4) > 0.5) {
+      walk(100 + Math.round(Math.cos(ang) * 48), 100 + Math.round(Math.sin(ang) * 48), ang + (f(b * 13 + 6) > 0.5 ? 0.9 : -0.9), 12, 3, b * 2000 + 500);
     }
   }
   return pxs;
@@ -275,7 +285,7 @@ export function Intro() {
         <span className="intro-dirt-bg" style={{ filter: `brightness(${brightness})` }} aria-hidden="true" />
         <svg className="intro-cracks-full" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           {CRACKS.filter((s) => stage >= s.stage).map((s, i) => (
-            <rect key={i} x={s.x} y={s.y} width={2.6} height={2.6} fill={s.fill} />
+            <rect key={i} x={s.x - 1} y={s.y - 1} width={2.8} height={2.8} fill={s.fill} />
           ))}
         </svg>
         <span className="intro-tiles" aria-hidden="true">
