@@ -9,6 +9,10 @@ import type {
   RequestsListResponse,
   RequestsStatusResponse,
   RulesData,
+  LogsMetaResponse,
+  LedgerSearchResponse,
+  ConsoleSearchResponse,
+  ActivityLogsResponse,
 } from "./types";
 
 /* Cliente HTTP de la UI contra las API routes del propio Next. */
@@ -33,6 +37,12 @@ const ERROR_MESSAGES_ES: Record<string, string> = {
   invalid_json: "La solicitud enviada no es válida.",
   internal_error: "Error interno del servidor.",
   player_not_found: "No se encontró a ese jugador.",
+  bad_range: "El rango de fechas u horas no es válido: revisa «Desde» y «Hasta».",
+  bad_file: "El archivo de log seleccionado ya no existe.",
+  unavailable: "Los registros no están disponibles en este momento.",
+  bad_length: "La solicitud enviada no es válida.",
+  bad_size: "La solicitud enviada no es válida.",
+  bad_json: "La solicitud enviada no es válida.",
 };
 
 async function parseError(res: Response): Promise<string> {
@@ -150,6 +160,53 @@ export function updateRequest(
   signal?: AbortSignal,
 ) {
   return apiPost<RequestUpdateResponse>(`/api/requests/${id}`, payload, token, signal);
+}
+
+/* ---------- Registros del servidor (Staff) ---------- */
+
+export function getLogsMeta(signal?: AbortSignal) {
+  return apiGet<LogsMetaResponse>("/api/logs/meta", signal);
+}
+
+export interface LedgerSearchPayload {
+  from?: string | null;
+  to?: string | null;
+  player?: string | null;
+  actions?: string[];
+  object?: string | null;
+  world?: string | null;
+  order?: "desc" | "asc";
+  limit?: number;
+  offset?: number;
+}
+
+export function searchLedgerLogs(payload: LedgerSearchPayload, signal?: AbortSignal) {
+  return apiPost<LedgerSearchResponse>("/api/logs/ledger", payload, null, signal);
+}
+
+export interface ConsoleLogsPayload {
+  file?: string | null;
+  q?: string | null;
+  limit?: number;
+  offset?: number;
+}
+
+export function fetchConsoleLogs(payload: ConsoleLogsPayload, signal?: AbortSignal) {
+  return apiPost<ConsoleSearchResponse>("/api/logs/console", payload, null, signal);
+}
+
+export interface ActivityLogsPayload {
+  kind?: string;
+  player?: string | null;
+  q?: string | null;
+  from?: string | null;
+  to?: string | null;
+  limit?: number;
+  offset?: number;
+}
+
+export function fetchActivityLogs(payload: ActivityLogsPayload, signal?: AbortSignal) {
+  return apiPost<ActivityLogsResponse>("/api/logs/activity", payload, null, signal);
 }
 
 export async function logoutStaff(signal?: AbortSignal): Promise<void> {

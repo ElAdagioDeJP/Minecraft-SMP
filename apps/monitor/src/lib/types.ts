@@ -331,3 +331,144 @@ export interface ApiError {
 }
 
 export interface ActivityResponse extends RecentFeeds {}
+
+/* ---------- Registros del servidor (solo Staff): Ledger, consola y actividad ---------- */
+
+export interface LedgerMetaPlayer {
+  name: string;
+  count: number;
+  lastVet: string | null;
+}
+
+export interface LedgerMetaAction {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface LedgerMetaWorld {
+  id: string;
+  label: string;
+}
+
+export interface LedgerMeta {
+  available: boolean;
+  total: number;
+  minVet: string | null;
+  maxVet: string | null;
+  players: LedgerMetaPlayer[];
+  actions: LedgerMetaAction[];
+  worlds: LedgerMetaWorld[];
+}
+
+export interface ConsoleFileInfo {
+  name: string;
+  sizeBytes: number;
+  mtimeMs: number;
+  mtimeVet: string;
+  current: boolean;
+  dateLabel: string | null;
+}
+
+export interface AuditMeta {
+  available: boolean;
+  counts: { sessions: number; deaths: number; pvp: number; chat: number; advancements: number; events: number };
+  players: string[];
+}
+
+export interface LogsMetaResponse {
+  now: { epochMs: number; vet: string; vetInput: string };
+  ledger: LedgerMeta;
+  console: { available: boolean; files: ConsoleFileInfo[] };
+  audit: AuditMeta;
+}
+
+export interface LedgerActionRow {
+  id: number;
+  ts: number;
+  iso: string;
+  vet: string;
+  timeRaw: string;
+  action: string;
+  actionLabel: string;
+  player: string | null;
+  target: string | null;
+  targetName: string | null;
+  object: string | null;
+  oldObject: string | null;
+  world: string;
+  worldLabel: string;
+  x: number;
+  y: number;
+  z: number;
+  source: string;
+  sourceLabel: string;
+  rolledBack: boolean;
+}
+
+export interface LedgerSummaryRow {
+  player: string;
+  removals: number;
+  inserts: number;
+  breaks: number;
+  places: number;
+  changes: number;
+  picks: number;
+  drops: number;
+  entities: number;
+  total: number;
+  lastVet: string | null;
+}
+
+export interface LedgerSearchResponse {
+  from: string | null;
+  to: string | null;
+  fromVet: string | null;
+  toVet: string | null;
+  total: number;
+  limit: number;
+  offset: number;
+  order: "desc" | "asc";
+  actions: LedgerActionRow[];
+  summary: LedgerSummaryRow[];
+}
+
+export interface ConsoleLine {
+  n: number;
+  text: string;
+}
+
+export interface ConsoleSearchResponse {
+  file: string;
+  q: string;
+  totalLines: number;
+  matched: number;
+  lines: ConsoleLine[];
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+  truncated: boolean;
+  mtimeVet: string | null;
+}
+
+export type ActivityKind = "sessions" | "deaths" | "pvp" | "chat" | "advancements" | "events";
+
+export interface ActivityItem {
+  key: string;
+  ts: number;
+  iso: string;
+  vet: string;
+  kind: ActivityKind;
+  kindLabel: string;
+  player: string | null;
+  text: string;
+}
+
+export interface ActivityLogsResponse {
+  kind: string;
+  q: string;
+  total: number;
+  limit: number;
+  offset: number;
+  items: ActivityItem[];
+}

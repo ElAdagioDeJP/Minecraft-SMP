@@ -32,6 +32,8 @@ export const env = {
   LEDGER_DB: envString("LEDGER_DB", "/opt/minecraft/server/ledger-data/ledger.sqlite"),
   END_STATE_FILE: envString("END_STATE_FILE", "/opt/minecraft/end_state.json"),
   RULES_FILE: envString("RULES_FILE", "/opt/venecoland-web/rules.json"),
+  // Logs de consola de Minecraft (latest.log + rotados .log.gz, solo lectura)
+  MC_LOGS_DIR: envString("MC_LOGS_DIR", "/opt/minecraft/server/logs"),
 
   // Solicitudes (web de invitación, mismo VPS)
   INVITE_DIR: inviteDir,
@@ -84,6 +86,7 @@ export const AUDIT_DB = env.AUDIT_DB;
 export const LEDGER_DB = env.LEDGER_DB;
 export const END_STATE_FILE = env.END_STATE_FILE;
 export const RULES_FILE = env.RULES_FILE;
+export const MC_LOGS_DIR = env.MC_LOGS_DIR;
 export const INVITE_DIR = env.INVITE_DIR;
 export const INVITE_DB = env.INVITE_DB;
 export const INVITE_TOKEN_FILE = env.INVITE_TOKEN_FILE;

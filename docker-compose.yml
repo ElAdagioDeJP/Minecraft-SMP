@@ -54,6 +54,7 @@ services:
       # Datos del servidor Minecraft y plugins
       AUDIT_DB: /opt/minecraft/server/audit/audit.sqlite
       LEDGER_DB: /opt/minecraft/server/ledger-data/ledger.sqlite
+      MC_LOGS_DIR: /opt/minecraft/server/logs
       END_STATE_FILE: /opt/minecraft/end_state.json
       # Servicios locales del host (stats4us, API de invitación y RCON)
       STATS4US_URL: http://127.0.0.1:8765/api/stats
@@ -65,6 +66,7 @@ services:
       # Todos los montajes del monitor son de solo lectura (:ro).
       - /opt/minecraft/server/audit:/opt/minecraft/server/audit:ro
       - /opt/minecraft/server/ledger-data:/opt/minecraft/server/ledger-data:ro
+      - /opt/minecraft/server/logs:/opt/minecraft/server/logs:ro
       - /opt/minecraft/end_state.json:/opt/minecraft/end_state.json:ro
       - /opt/minecraft/reports:/opt/minecraft/reports:ro
       - /opt/venecoland-web:/opt/venecoland-web:ro

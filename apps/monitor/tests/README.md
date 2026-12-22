@@ -128,3 +128,24 @@ dice que las hay.
   Rechazar abre `alert-dialog` con `alert-cancel`/`alert-confirm`, aceptar/reabrir no confirman.
 - Cero errores de consola/pageerror en uso normal (incluido favicon y futuros 404 de recursos):
   la batería es estricta salvo el 401 del login malo durante esa fase.
+
+## QA del módulo de Registros (`tests/qa_registros.py`)
+
+Batería Playwright del módulo Staff `/registros` (Ledger + consola + actividad) en la app levantada:
+
+```powershell
+cd apps/monitor
+$env:MONITOR_URL = "http://127.0.0.1:8770"   # o https://monitor.delfostrading.com
+$env:STAFF_TOKEN = "<clave-staff>"           # en el VPS: /opt/venecoland-web/requests_token.txt
+python tests/qa_registros.py
+```
+
+- Comprueba 401 sin sesión en `/api/logs/meta|ledger|console|activity`, gate de `/registros`, búsqueda por rango
+  en hora de Venezuela (VET) y filtros de Ledger, resumen por jugador, paginación, consola (`latest.log` y
+  `.log.gz`, filtro con resaltado y líneas antiguas), actividad (tabs, filtros, jugador), overflow 1440/390 y
+  0 errores de consola.
+- Para desarrollo local se apuntan `LEDGER_DB`, `AUDIT_DB`, `MC_LOGS_DIR` y `REQUESTS_TOKEN_FILE` a fixtures.
+  El bloque de actividad usa un fixture sintético (10 registros: 2 sesiones, 2 muertes de las cuales 1 PvP,
+  2 chat, 2 avances y 2 eventos); contra los datos reales de producción se verifica con el script de producción.
+- Capturas: `tests/shots/registros_ledger_1440.png`, `registros_consola_1440.png`, `registros_actividad_1440.png`,
+  `registros_ledger_390.png`, `registros_actividad_390.png`.

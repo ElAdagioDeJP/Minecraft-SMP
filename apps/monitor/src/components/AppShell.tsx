@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Scale,
+  ScrollText,
   Server,
   Users,
   X,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { href: "/reglas", label: "Reglas y rangos", testId: "sidebar-link-reglas", icon: Scale },
   { href: "/end", label: "El End", testId: "sidebar-link-end", icon: Lock },
   { href: "/solicitudes", label: "Solicitudes", testId: "sidebar-link-solicitudes", icon: Inbox },
+  { href: "/registros", label: "Registros", testId: "sidebar-link-registros", icon: ScrollText },
 ] as const;
 
 function breadcrumbLabel(pathname: string): string {
@@ -160,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   >
                     <Icon className="h-5 w-5 shrink-0" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    {item.testId === "sidebar-link-solicitudes" ? <span className="badge-mc badge-mc-gold shrink-0">Staff</span> : null}
+                    {item.testId === "sidebar-link-solicitudes" || item.testId === "sidebar-link-registros" ? <span className="badge-mc badge-mc-gold shrink-0">Staff</span> : null}
                   </a>
                 </li>
               );
