@@ -6,8 +6,11 @@ import gsap from "gsap";
 
 /** Etapas vanilla destroy_stage_0..9: 10 golpes/grietas acumulativas a pantalla completa. */
 const MAX_STAGE = 10;
+const AUTO_HIT_MS = 650;
 const LEAVE_DELAY_MS = 450;
 const OVERLAY_FADE_MS = 650;
+const SOUND_URL = "/sounds/breaking-stone.mp3";
+const SOUND_VOLUME = 0.55;
 
 interface CrumblePiece {
   id: number;
@@ -105,8 +108,371 @@ function burst(seed: number, count: number, spread: number): Particle[] {
   });
 }
 
+/** Estado público (solo lectura) para QA/Playwright: sin datos sensibles. */
+interface IntroAudioDebug {
+  unlocked: boolean;
+  context: string;
+  hits: number;
+  attempts: number;
+  plays: number;
+  blockedBeforeGesture: number;
+  activeSources: number;
+  playing: boolean;
+  stopped: boolean;
+  stoppedReason: string | null;
+  lastPlayAt: number | null;
+  lastStopAt: number | null;
+}
+
+declare global {
+  interface Window {
+    __venecolandIntroAudio?: IntroAudioDebug;
+  }
+}
+
+interface IntroAudioEngine {
+  preload: () => void;
+  unlock: () => void;
+  playHit: (stage: number, fromGesture: boolean) => void;
+  stop: (reason: string) => void;
+  dispose: () => void;
+}
+
+/**
+ * Motor de audio WebAudio para la intro.
+ * - No crea el AudioContext hasta el primer gesto (pointerdown/keydown), así no hay
+ *   warnings ni intentos bloqueados por la política de autoplay.
+ * - El MP3 se descarga y decodifica en un OfflineAudioContext al montar: en el primer
+ *   golpe el buffer ya está listo y el sonido arranca síncrono con el impacto.
+ * - Cada golpe reproduce una fuente nueva (sin loop) y reinicia la anterior.
+ * - stop() detiene todas las fuentes, lleva la ganancia a 0, desconecta y suspende
+ *   el contexto en el mismo tick; dispose() además lo cierra y limpia listeners.
+ */
+function createIntroAudioEngine(): IntroAudioEngine {
+  const debug: IntroAudioDebug = {
+    unlocked: false,
+    context: "none",
+    hits: 0,
+    attempts: 0,
+    plays: 0,
+    blockedBeforeGesture: 0,
+    activeSources: 0,
+    playing: false,
+    stopped: false,
+    stoppedReason: null,
+    lastPlayAt: null,
+    lastStopAt: null,
+  };
+  if (typeof window !== "undefined") window.__venecolandIntroAudio = debug;
+
+  let ctx: AudioContext | null = null;
+  let master: GainNode | null = null;
+  let buffer: AudioBuffer | null = null;
+  let rawBuffer: ArrayBuffer | null = null;
+  let preloadPromise: Promise<AudioBuffer | null> | null = null;
+  let pendingRate: number | null = null;
+  let flushing = false;
+  let stopped = false;
+  let disposed = false;
+  const sources = new Set<AudioBufferSourceNode>();
+
+  const syncDebug = () => {
+    debug.activeSources = sources.size;
+    debug.playing = sources.size > 0;
+    if (ctx) debug.context = ctx.state;
+  };
+
+  const stopSourcesNow = () => {
+    for (const src of Array.from(sources)) {
+      try {
+        src.onended = null;
+      } catch {
+        /* noop */
+      }
+      try {
+        src.stop(0);
+      } catch {
+        /* ya detenida */
+      }
+      try {
+        src.disconnect();
+      } catch {
+        /* noop */
+      }
+    }
+    sources.clear();
+    syncDebug();
+  };
+
+  const ensureContext = () => {
+    if (ctx || stopped || disposed) return;
+    try {
+      const Ctor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) {
+        debug.context = "unavailable";
+        return;
+      }
+      ctx = new Ctor();
+      master = ctx.createGain();
+      master.gain.value = SOUND_VOLUME;
+      master.connect(ctx.destination);
+      ctx.addEventListener("statechange", syncDebug);
+      syncDebug();
+    } catch {
+      ctx = null;
+      master = null;
+      debug.context = "unavailable";
+    }
+  };
+
+  const decodeRaw = async (raw: ArrayBuffer): Promise<AudioBuffer | null> => {
+    // Preferimos OfflineAudioContext para decodificar antes del gesto sin crear
+    // un AudioContext real (que el navegador dejaría suspendido o avisaría).
+    try {
+      const Offline =
+        window.OfflineAudioContext ||
+        (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+      if (Offline) {
+        const offline = new Offline(1, 1, 44100);
+        const decoded = await offline.decodeAudioData(raw.slice(0));
+        if (decoded) return decoded;
+      }
+    } catch {
+      /* probamos con el contexto real si existe */
+    }
+    if (ctx) {
+      try {
+        return await ctx.decodeAudioData(raw.slice(0));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const preload = () => {
+    if (preloadPromise) return;
+    preloadPromise = (async () => {
+      try {
+        const res = await fetch(SOUND_URL, { cache: "force-cache" });
+        if (!res.ok) return null;
+        const raw = await res.arrayBuffer();
+        if (stopped || disposed) return null;
+        const decoded = await decodeRaw(raw);
+        if (stopped || disposed) return null;
+        if (decoded) {
+          buffer = decoded;
+          return decoded;
+        }
+        rawBuffer = raw;
+        return null;
+      } catch {
+        return null;
+      }
+    })();
+  };
+
+  const getBuffer = async (): Promise<AudioBuffer | null> => {
+    if (buffer) return buffer;
+    if (preloadPromise) await preloadPromise;
+    if (buffer) return buffer;
+    if (rawBuffer && ctx) {
+      try {
+        const decoded = await ctx.decodeAudioData(rawBuffer.slice(0));
+        if (decoded) {
+          buffer = decoded;
+          return buffer;
+        }
+      } catch {
+        /* sin audio disponible */
+      }
+    }
+    return null;
+  };
+
+  const startSource = (rate: number) => {
+    if (stopped || disposed || !ctx || !master || !buffer || ctx.state !== "running") return;
+    stopSourcesNow();
+    let src: AudioBufferSourceNode;
+    try {
+      src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = false;
+      src.playbackRate.value = rate;
+      src.connect(master);
+    } catch {
+      return;
+    }
+    sources.add(src);
+    debug.plays += 1;
+    debug.lastPlayAt = Date.now();
+    syncDebug();
+    src.onended = () => {
+      sources.delete(src);
+      try {
+        src.disconnect();
+      } catch {
+        /* noop */
+      }
+      syncDebug();
+    };
+    try {
+      src.start(0);
+    } catch {
+      sources.delete(src);
+      try {
+        src.disconnect();
+      } catch {
+        /* noop */
+      }
+      syncDebug();
+    }
+  };
+
+  const flushPending = async () => {
+    if (flushing) return;
+    flushing = true;
+    try {
+      while (pendingRate !== null && !stopped && !disposed) {
+        const rate = pendingRate;
+        pendingRate = null;
+        if (!ctx) ensureContext();
+        if (!ctx) break;
+        if (ctx.state !== "running") {
+          try {
+            await ctx.resume();
+          } catch {
+            break;
+          }
+        }
+        if (stopped || disposed) break;
+        if (ctx.state !== "running") break;
+        const buf = await getBuffer();
+        if (stopped || disposed || !ctx || ctx.state !== "running" || !buf) break;
+        if (pendingRate !== null) continue; // un golpe más reciente reemplaza a este
+        startSource(rate);
+      }
+    } finally {
+      flushing = false;
+    }
+  };
+
+  const unlock = () => {
+    if (stopped || disposed) return;
+    ensureContext();
+    if (!ctx) return;
+    const markRunning = () => {
+      syncDebug();
+      debug.unlocked = !!ctx && ctx.state === "running";
+      if (pendingRate !== null) void flushPending();
+    };
+    if (ctx.state === "suspended") {
+      void ctx
+        .resume()
+        .then(markRunning)
+        .catch(() => {
+          debug.unlocked = false;
+        });
+    } else {
+      markRunning();
+    }
+  };
+
+  const playHit = (stage: number, fromGesture: boolean) => {
+    if (stopped || disposed) return;
+    debug.hits += 1;
+    debug.attempts += 1;
+    const rate = 0.94 + (stage % 5) * 0.03;
+    if (!fromGesture) {
+      // Golpe automático antes de un gesto: el navegador lo bloquearía por autoplay.
+      if (!ctx || ctx.state !== "running" || !buffer) {
+        debug.blockedBeforeGesture += 1;
+        return;
+      }
+      startSource(rate);
+      return;
+    }
+    unlock();
+    // Camino rápido: dentro del gesto, con contexto corriendo y buffer listo,
+    // la fuente arranca síncrona con la animación de impacto.
+    if (ctx && ctx.state === "running" && buffer) {
+      startSource(rate);
+      return;
+    }
+    pendingRate = rate;
+    void flushPending();
+  };
+
+  const stop = (reason: string) => {
+    if (stopped) return;
+    stopped = true;
+    pendingRate = null;
+    debug.stopped = true;
+    debug.stoppedReason = reason;
+    debug.lastStopAt = Date.now();
+    debug.unlocked = false;
+    stopSourcesNow();
+    if (master && ctx) {
+      try {
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(0, now);
+      } catch {
+        /* noop */
+      }
+      try {
+        master.disconnect();
+      } catch {
+        /* noop */
+      }
+      master = null;
+    }
+    if (ctx) {
+      try {
+        void ctx.suspend().catch(() => undefined);
+      } catch {
+        /* noop */
+      }
+    }
+    syncDebug();
+  };
+
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    if (!stopped) stop("unmount");
+    pendingRate = null;
+    const closing = ctx;
+    ctx = null;
+    master = null;
+    if (closing) {
+      try {
+        closing.removeEventListener("statechange", syncDebug);
+      } catch {
+        /* noop */
+      }
+      try {
+        void closing.close().catch(() => undefined);
+      } catch {
+        /* noop */
+      }
+    }
+    debug.context = "closed";
+    debug.unlocked = false;
+    debug.activeSources = 0;
+    debug.playing = false;
+    if (typeof window !== "undefined") window.__venecolandIntroAudio = debug;
+  };
+
+  return { preload, unlock, playHit, stop, dispose };
+}
+
 export function Intro() {
-  const [visible, setVisible] = useState(false);
+  // El overlay se renderiza también en SSR (primer paint = intro, sin flash de la web).
+  // La parte cliente hidrata encima y controla minado, sonido y salida.
+  const [visible, setVisible] = useState(true);
   const [stage, setStage] = useState(0);
   const [broken, setBroken] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -120,31 +486,28 @@ export function Intro() {
   const doneRef = useRef(false);
   const smallRef = useRef(false);
   const intervalRef = useRef<number | null>(null);
-  const timers = useRef<number[]>([]);
-  const soundRef = useRef<HTMLAudioElement | null>(null);
-
-  const playHitSound = useCallback((stage: number) => {
-    try {
-      if (!soundRef.current) {
-        soundRef.current = new Audio("/sounds/breaking-stone.mp3");
-        soundRef.current.volume = 0.55;
-        soundRef.current.preload = "auto";
-      }
-      const a = soundRef.current;
-      a.playbackRate = 0.94 + (stage % 5) * 0.03;
-      a.currentTime = 0;
-      void a.play().catch(() => {
-        /* El navegador puede bloquearlo hasta el primer clic: sin error visible. */
-      });
-    } catch {
-      /* Sin audio disponible: la intro sigue en silencio. */
-    }
-  }, []);
+  const timeoutsRef = useRef<Set<number>>(new Set());
+  const audioRef = useRef<IntroAudioEngine | null>(null);
 
   const later = useCallback((fn: () => void, ms: number) => {
-    const t = window.setTimeout(fn, ms);
-    timers.current.push(t);
+    const t = window.setTimeout(() => {
+      timeoutsRef.current.delete(t);
+      fn();
+    }, ms);
+    timeoutsRef.current.add(t);
     return t;
+  }, []);
+
+  const clearLater = useCallback(() => {
+    timeoutsRef.current.forEach((t) => window.clearTimeout(t));
+    timeoutsRef.current.clear();
+  }, []);
+
+  const clearMining = useCallback(() => {
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
   }, []);
 
   const revealPage = useCallback(() => {
@@ -167,45 +530,82 @@ export function Intro() {
     }
   }, []);
 
-  const leave = useCallback(() => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    if (intervalRef.current !== null) {
-      window.clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    revealPage();
-    setLeaving(true);
-    later(() => {
-      document.body.style.overflow = "";
-      setVisible(false);
-    }, OVERLAY_FADE_MS + 80);
-  }, [later, revealPage]);
+  const leave = useCallback(
+    (reason: string) => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      clearMining();
+      clearLater();
+      // Al romper, saltar o desmontar: silencio inmediato (fuentes stop + gain 0).
+      audioRef.current?.stop(reason);
+      revealPage();
+      setLeaving(true);
+      later(() => {
+        // El overlay desaparece: cerramos el AudioContext y liberamos el motor.
+        audioRef.current?.dispose();
+        audioRef.current = null;
+        setVisible(false);
+      }, OVERLAY_FADE_MS + 80);
+    },
+    [clearLater, clearMining, later, revealPage],
+  );
 
-  const doHit = useCallback(() => {
-    if (doneRef.current || stageRef.current >= MAX_STAGE) return;
-    const next = Math.min(MAX_STAGE, stageRef.current + 1);
-    stageRef.current = next;
-    setStage(next);
-    playHitSound(next);
-    gsap.fromTo(".intro-dirt-bg", { x: -2, y: 1 }, { x: 0, y: 0, duration: 0.16, ease: "power1.out", overwrite: "auto", clearProps: "transform" });
-    const small = smallRef.current;
-    setParticles(burst(next * 13 + 7, next >= MAX_STAGE ? (small ? 14 : 22) : small ? 7 : 10, next >= MAX_STAGE ? (small ? 120 : 170) : small ? 80 : 105));
-    if (next >= MAX_STAGE) {
-      setBroken(true);
-      later(() => leave(), LEAVE_DELAY_MS);
-    }
-  }, [leave, later, playHitSound]);
+  const doHit = useCallback(
+    (fromGesture: boolean) => {
+      if (doneRef.current || stageRef.current >= MAX_STAGE) return;
+      const next = Math.min(MAX_STAGE, stageRef.current + 1);
+      stageRef.current = next;
+      setStage(next);
+      try {
+        gsap.fromTo(
+          ".intro-dirt-bg",
+          { x: -2, y: 1 },
+          { x: 0, y: 0, duration: 0.16, ease: "power1.out", overwrite: "auto", clearProps: "transform" },
+        );
+      } catch {
+        /* sin GSAP/DOM: sin shake */
+      }
+      const small = smallRef.current;
+      setParticles(
+        burst(
+          next * 13 + 7,
+          next >= MAX_STAGE ? (small ? 14 : 22) : small ? 7 : 10,
+          next >= MAX_STAGE ? (small ? 120 : 170) : small ? 80 : 105,
+        ),
+      );
+      if (next >= MAX_STAGE) {
+        // El bloque se rompe: cortamos minado y audio en el mismo tick.
+        clearMining();
+        audioRef.current?.stop("break");
+        setBroken(true);
+        later(() => leave("break"), LEAVE_DELAY_MS);
+        return;
+      }
+      audioRef.current?.playHit(next, fromGesture);
+    },
+    [clearMining, later, leave],
+  );
 
   const hitRef = useRef(doHit);
   hitRef.current = doHit;
 
   useEffect(() => {
+    const audio = createIntroAudioEngine();
+    audioRef.current = audio;
+
     const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
+      // reduced-motion: sin intro (el CSS crítico ya la oculta desde el primer paint).
+      audio.stop("reduced-motion");
+      document.body.classList.remove("intro-playing");
       document.body.classList.add("intro-done");
-      return;
+      setVisible(false);
+      return () => {
+        audio.dispose();
+        if (audioRef.current === audio) audioRef.current = null;
+      };
     }
+
     const small = !!window.matchMedia?.("(max-width: 680px)").matches;
     smallRef.current = small;
     const cols = small ? 6 : 8;
@@ -215,25 +615,26 @@ export function Intro() {
     setTiles(makeTiles(cols, rows));
     setCrumble(makeCrumble(small ? 24 : 64));
     document.body.classList.add("intro-playing");
-    setVisible(true);
-    document.body.style.overflow = "hidden";
-    const iv = window.setInterval(() => hitRef.current(), 650);
+    document.body.classList.remove("intro-done");
+
+    audio.preload();
+    const onGesture = () => audio.unlock();
+    window.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", onGesture, { capture: true });
+
+    const iv = window.setInterval(() => hitRef.current(false), AUTO_HIT_MS);
     intervalRef.current = iv;
+
     return () => {
       window.clearInterval(iv);
-      intervalRef.current = null;
-      document.body.style.overflow = "";
+      if (intervalRef.current === iv) intervalRef.current = null;
+      window.removeEventListener("pointerdown", onGesture, { capture: true });
+      window.removeEventListener("keydown", onGesture, { capture: true });
+      timeoutsRef.current.forEach((t) => window.clearTimeout(t));
+      timeoutsRef.current.clear();
+      audio.dispose();
+      if (audioRef.current === audio) audioRef.current = null;
       document.body.classList.remove("intro-playing");
-    };
-  }, []);
-
-  useEffect(() => {
-    const list = timers.current;
-    return () => {
-      list.forEach((t) => {
-        window.clearTimeout(t);
-        window.clearInterval(t);
-      });
     };
   }, []);
 
@@ -252,7 +653,7 @@ export function Intro() {
         type="button"
         id="intro-dirt"
         className={`intro-dirt-full${broken ? " is-broken" : ""}`}
-        onClick={doHit}
+        onClick={() => hitRef.current(true)}
         aria-label="Picar el bloque de tierra para entrar"
       >
         <span className="intro-dirt-bg" aria-hidden="true" />
@@ -313,7 +714,7 @@ export function Intro() {
         ))}
       </button>
 
-      <button type="button" id="intro-skip" className="btn btn-ghost btn-sm intro-skip" onClick={leave}>
+      <button type="button" id="intro-skip" className="btn btn-ghost btn-sm intro-skip" onClick={() => leave("skip")}>
         Saltar <X className="icon icon-sm" aria-hidden="true" />
       </button>
 

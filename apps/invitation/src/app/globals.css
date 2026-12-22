@@ -244,6 +244,7 @@ code, kbd { font-family: var(--font-geist-mono), ui-monospace, Consolas, monospa
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.65);
 }
+body.intro-playing { overflow: hidden; }
 body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); }
 .hero-center-card .hero-sub { margin-inline: auto; }
 .hero-center-card .hero-cta { justify-content: center; }
@@ -617,7 +618,7 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
 /* ---------------- Intro: picar bloque de tierra (pantalla completa) ---------------- */
 .intro-overlay {
   position: fixed; inset: 0; z-index: 250; overflow: hidden;
-  background: transparent;
+  background: #79553a;
   display: flex; align-items: center; justify-content: center;
   transition: opacity 0.65s ease;
 }
@@ -770,6 +771,9 @@ body.intro-playing .hero-center-card { opacity: 0; transform: translateY(56px); 
 /* ---------------- Reduced motion ---------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .intro-overlay { display: none !important; }
+  body.intro-playing { overflow: auto; }
+  body.intro-playing .hero-center-card { opacity: 1 !important; transform: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
