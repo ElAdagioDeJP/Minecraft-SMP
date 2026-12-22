@@ -71,6 +71,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [code, setCode] = useState("#000000");
+  const [discordUrl, setDiscordUrl] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -263,12 +264,14 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
         ok?: boolean;
         id?: number;
         code?: string;
+        discord_url?: string;
         whatsapp_url?: string;
         error?: string;
         fields?: Record<string, string>;
       };
       if (res.status === 201 && data.ok) {
         setCode(data.code ?? `#${String(data.id ?? 0).padStart(6, "0")}`);
+        setDiscordUrl(data.discord_url ?? "");
         setWhatsappUrl(data.whatsapp_url ?? "");
         setSubmitted(true);
         showToast("Solicitud enviada ✓");
@@ -378,7 +381,7 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
                 onInput={() => clearError("discord")}
                 {...errProps("discord")}
               />
-              <p className="hint">Si lo dejas, lo usaremos más adelante cuando activemos la comunidad de Discord.</p>
+              <p className="hint">Opcional: si lo pones, te reconoceremos en el Discord de la comunidad.</p>
               <p className="ferr" id="err-discord" role="alert" hidden={!errors.discord}>
                 {errors.discord ?? ""}
               </p>
@@ -657,16 +660,26 @@ export function ApplyForm({ levels, hoursOptions }: { levels: PrankLevel[]; hour
           <strong id="successCode">{code}</strong>
         </div>
         <p className="success-note">Guarda tu código por si necesitas consultar el estado. No hace falta que envíes otra solicitud.</p>
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", alignItems: "center" }}>
-          {whatsappUrl ? (
-            <a className="btn btn-primary" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              Entrar al grupo de WhatsApp <ExternalLink className="icon icon-sm" aria-hidden="true" />
-            </a>
-          ) : null}
-          <a className="btn btn-outline" href="#inicio">
-            Volver al inicio
-          </a>
-        </div>
+        {discordUrl || whatsappUrl ? (
+          <div className="success-community">
+            <p className="success-community-title">Ya puedes entrar a la comunidad</p>
+            <div className="success-community-actions">
+              {discordUrl ? (
+                <a className="btn btn-primary" id="successDiscord" href={discordUrl} target="_blank" rel="noopener noreferrer">
+                  Entrar al Discord <ExternalLink className="icon icon-sm" aria-hidden="true" />
+                </a>
+              ) : null}
+              {whatsappUrl ? (
+                <a className="btn btn-whatsapp" id="successWhatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  Entrar al grupo de WhatsApp <ExternalLink className="icon icon-sm" aria-hidden="true" />
+                </a>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+        <a className="btn btn-outline" href="#inicio">
+          Volver al inicio
+        </a>
       </div>
     </>
   );
