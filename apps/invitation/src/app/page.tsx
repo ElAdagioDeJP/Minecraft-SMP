@@ -28,6 +28,7 @@ import {
 import rawContent from "@/content/content.json";
 import { RevealObserver, SiteHeader } from "@/components/Chrome";
 import { Intro } from "@/components/Intro";
+import { DirectFormMode } from "@/components/DirectFormMode";
 import { PixelGrove } from "@/components/PixelGrove";
 import { PixelSafari } from "@/components/PixelSafari";
 import { PranksTabs } from "@/components/PranksTabs";
@@ -79,15 +80,33 @@ const KEY_RULES = [
   { icon: Leaf, title: "Sin mínimo de horas", sub: "Sin obligación de horas semanales ni de AFK vigilado: entras cuando quieras y juegas a tu ritmo; solo se pide avisar si vas a estar mucho tiempo fuera.", val: "Libre" },
 ];
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { philosophy, steps, pranks, calendar, rules, ranks, faq, form } = content;
+
+  const sp = searchParams ? await searchParams : undefined;
+  const directRaw = sp?.directo;
+  const direct = (Array.isArray(directRaw) ? directRaw[0] : directRaw) === "formulario";
 
   return (
     <>
+      {direct ? (
+        // /formulario (rewrite a /?directo=formulario): sin intro, directo al formulario.
+        // El <style> evita el bloqueo de scroll del primer paint (body.intro-playing del layout).
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              "body.intro-playing{overflow:auto}body.intro-playing .hero-center-card{opacity:1!important;transform:none!important}",
+          }}
+        />
+      ) : null}
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
-      <Intro />
+      {direct ? <DirectFormMode /> : <Intro />}
       <SiteHeader />
 
       <main id="contenido">
@@ -109,7 +128,7 @@ export default function Page() {
                 Survival vanilla · Pranks con lore · Eventos y comunidad <span aria-hidden="true">|</span> Java 26.4
               </p>
               <p className="hero-status">
-                <span className="status-dot" aria-hidden="true" /> Invitación abierta · 20 plazas · Java 26.4
+                <span className="status-dot" aria-hidden="true" /> Invitación abierta · Java 26.4
               </p>
               <div className="hero-cta" style={{ marginTop: "0.4rem", marginBottom: "0.2rem" }}>
                 <a className="btn btn-primary btn-lg" href="#invitacion">
