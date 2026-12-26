@@ -73,7 +73,7 @@ const SPARKS = [
 ];
 
 const KEY_RULES = [
-  { icon: MapPin, title: "500 bloques del spawn", sub: "Reclama tu base a más de 500 bloques del spawn para que nadie construya encima de ti desde el primer día.", val: "500" },
+  { icon: MapPin, title: "350 bloques del spawn", sub: "Reclama tu base a más de 350 bloques del spawn para que nadie construya encima de ti desde el primer día.", val: "350" },
   { icon: Users, title: "200 bloques entre bases", sub: "Mantén al menos 200 bloques entre bases: espacio para crecer sin pisarle el patio al vecino.", val: "200" },
   { icon: Globe, title: "8.000 bloques", sub: "El Overworld llega hasta 8.000 bloques del centro (0,0). El Nether es libre, pero al volver respeta el límite.", val: "8k" },
   { icon: Lock, title: "End sellado", sub: "El portal del End no se abre por tu cuenta y permanece sellado: es una sorpresa. El Nether, en cambio, sí está abierto desde el día 1.", val: "Sellado" },
@@ -171,7 +171,7 @@ export default async function Page({
                 </div>
                 <div className="mode-body">
                   <h3>Supervivencia vanilla</h3>
-                  <p>Un SMP vanilla inspirado en EliteCraft 4, remaster de su primera edición: Fabric 26.4 sin mods obligatorios, bases protegidas (500 del spawn, 200 entre vecinos) y economía que se abre el día 30 para comerciar en comunidad.</p>
+                  <p>Un SMP vanilla inspirado en EliteCraft 4, remaster de su primera edición: Fabric 26.4 sin mods obligatorios, bases protegidas (350 del spawn, 200 entre vecinos) y economía que se abre el día 30 para comerciar en comunidad.</p>
                   <hr className="card-hr" />
                   <a className="btn btn-primary btn-block" href="#invitacion">
                     Solicitar invitación
@@ -366,7 +366,7 @@ export default async function Page({
                     </li>
                     <li>
                       <Check className="icon icon-sm" aria-hidden="true" />
-                      <span>Entras al mundo confirmando tu nivel de prank de la Escala 1–5, con el Nether abierto desde el día 1 y las bases protegidas (500/200).</span>
+                      <span>Entras al mundo confirmando tu nivel de prank de la Escala 1–5, con el Nether abierto desde el día 1 y las bases protegidas (350/200).</span>
                     </li>
                   </ul>
 

@@ -239,7 +239,7 @@
       "title": "Mundo, territorio y exploración",
       "rules": [
         "No explores más allá de 8.000 bloques del centro (0,0) en el Overworld. El Nether es libre, pero recuerda respetar el límite al volver al Overworld.",
-        "Distancias: reclama tu base a más de 500 bloques del spawn y mantén al menos 200 bloques entre bases.",
+        "Distancias: reclama tu base a más de 350 bloques del spawn y mantén al menos 200 bloques entre bases.",
         "Señaliza tus zonas reclamadas con bloques y carteles. Una base reclamada y señalizada se respeta.",
         "Estructuras protegidas: la fortaleza del Nether más cercana al spawn, la trial chamber más cercana, el templo más cercano y los strongholds / portal del End. Las aldeas no están protegidas.",
         "Nether wart: máximo 5 por plantación en las fortalezas.",
