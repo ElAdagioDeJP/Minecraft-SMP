@@ -114,7 +114,7 @@ export default function HomePage() {
   const totals = data.totals;
   const inviteUrl = data.invite_url || INVITE_URL;
   const address = formatServerAddress(server?.ip, server?.port);
-  const maxPlayers = server?.max_players || 20;
+  const maxPlayers = server?.max_players || 32;
   const weeklyPlayers = [...(data.weekly?.players ?? [])].sort((a, b) => (b.hours ?? b.seconds / 3600) - (a.hours ?? a.seconds / 3600));
   const maxWeeklyHours = weeklyPlayers.reduce((max, player) => Math.max(max, player.hours ?? player.seconds / 3600), 0);
   const rankingEntries = [...(data.leaderboards?.[tab] ?? [])].sort((a, b) => b.value - a.value);

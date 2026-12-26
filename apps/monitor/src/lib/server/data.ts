@@ -215,11 +215,11 @@ async function fetchServerStatus(): Promise<ServerStatus> {
   const out = await rconCommand("list");
   const online = out !== null;
   let names: string[] = [];
-  let maxPlayers = 20;
+  let maxPlayers = 32;
   if (out) {
     const m = out.match(/There are (\d+) of a max of (\d+) players online:?(.*)/);
     if (m) {
-      maxPlayers = Number.parseInt(m[2], 10) || 20;
+      maxPlayers = Number.parseInt(m[2], 10) || 32;
       names = m[3]
         .trim()
         .split(",")
@@ -667,7 +667,7 @@ export async function overview(nowSec: number = nowSeconds()): Promise<Overview>
   const server = await serverStatus().catch(() => ({
     online: false,
     players_online: 0,
-    max_players: 20,
+    max_players: 32,
     player_names: [] as string[],
     version: env.SERVER_VERSION,
     motd: env.MOTD,
